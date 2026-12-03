@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沙河老周唠计算机 · 老爷爷直播体生成器</title>
+<style>
+:root{--paper:#f6efe1;--ink:#2b2118;--dim:#8a7457;--line:#e2d3b6;--seal:#b4402e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+background-image:radial-gradient(#00000008 1px,transparent 1px);background-size:4px 4px}
+header{max-width:720px;margin:0 auto;padding:34px 22px 6px}
+h1{font-size:30px;margin:0;letter-spacing:4px;display:flex;align-items:center;gap:14px}
+h1 .seal{display:inline-grid;place-items:center;width:42px;height:42px;background:var(--seal);color:#fff4e6;font-size:24px;border-radius:6px;transform:rotate(-4deg)}
+.sub{color:var(--dim);margin:10px 0 0;font-size:14px;line-height:1.8}
+main{max-width:720px;margin:0 auto;padding:14px 22px 60px}
+.panel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);font-family:system-ui,"Noto Sans SC",sans-serif;font-size:14px}
+select,button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fffaf0;color:var(--ink);cursor:pointer}
+button.go{background:var(--seal);color:#fff4e6;border-color:var(--seal);font-weight:600;padding:8px 22px}
+button:disabled{opacity:.45;cursor:default}
+label{display:flex;align-items:center;gap:6px;color:var(--dim)}
+.count{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+#out{margin-top:26px;font-size:19px;line-height:2.05;letter-spacing:.5px}
+#out p{margin:0 0 .95em}
+#out p:first-child{font-size:21px;color:var(--seal)}
+.caret::after{content:"▍";color:var(--dim);animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.hint{margin-top:34px;color:var(--dim);font-size:13px;line-height:1.9;border-top:1px dashed var(--line);padding-top:14px;font-family:system-ui,"Noto Sans SC",sans-serif}
+footer{max-width:720px;margin:0 auto;padding:0 22px 40px;color:var(--dim);font-size:12px;font-family:system-ui,sans-serif}
+</style>
+</head>
+<body>
+<header>
+<h1><span class="seal">唠</span>沙河老周唠计算机</h1>
+<p class="sub">一个不调用任何大模型的老爷爷直播体生成器。词表 + 话头搭桥，一段一段往外冒，越划越长。</p>
+</header>
+<main>
+<div class="panel">
+<label>这回唠<select id="n"><option value="30">30 段（刚起兴）</option><option value="66">66 段（划一屏半）</option><option value="120" selected>120 段（真老人）</option><option value="188">188 段（被算法夺舍）</option></select></label>
+<label><input type="checkbox" id="sell"> 唠着唠着带个货</label>
+<button class="go" id="go">开唠</button>
+<button id="stop" disabled>喝口水歇会儿</button>
+<button id="copy" disabled>复制全文</button>
+<span class="count" id="cnt">已唠 0 段</span>
+</div>
+<div id="out"></div>
+<div class="hint">玩法说明：老周讲的全是剧本里的旧事，哪件都没真发生过。可以点击老人听一段就刷新一次，每次顺序不一样。<br>写这个纯粹是拆穿「AI 老爷爷」的写法——真有人拿这套去哄老年人下单，那就不幽默了。</div>
+</main>
+<footer>大肥狗 2026 · 词表全凭本人一张嘴，没联网、没烧一度电 · bigfatdog2026.github.io</footer>
+<script>
+var OPEN=["哎，你来啦。","又刷到我了吧？坐，陪老头子说会儿话。","今天精神头好，给你唠唠我们那会儿摆弄机器的事。","人老了觉少，天不亮就醒，醒着也是醒着，跟你说说话。"][0];
+var OPEN2=["从哪儿说起呢……哦对，就从打算盘说起吧。","你别嫌我啰嗦啊，我这人一开口就收不住。"];
+var ITEMS=[
+{t:"算盘",p:["我们那会儿算账靠算盘，我师父那双手，噼里啪啦一打，一屋子人都听得见","算盘珠子错了不响对了才响，我练了三年才敢在人前打"]},
+{t:"计算尺",p:["后来厂里来了几个大学生，兜里别一把计算尺，拉出来推回去，乘除法就出来了，神了","我借来摸过一回，刻度细得跟头发丝似的，人家说这叫对数，我说这不就是滑动的尺子嘛"]},
+{t:"手摇计算机",p:["再后来有一台手摇计算机，摇一圈算一次加法，摇得胳膊酸，我们几个人轮着摇","那机器金贵，用完拿布盖着，谁要是手上有汗都不让碰"]},
+{t:"磁芯存储器",p:["我第一次见磁芯存储器都傻了，一块板子上密密麻麻的小磁环，每一颗都得工人拿线穿过去，跟绣花一样","那玩意儿存的东西现在一个表情包都装不下，可当年是宝贝，穿坏一颗整块板子返工"]},
+{t:"纸带",p:["那会儿写程序没有屏幕，先在纸上打好孔，卷成一盘纸带，再塞进机器里读","纸带怕潮怕折，我兜里揣着自己那段程序，走路都不敢大步，跟揣着介绍信似的"]},
+{t:"穿孔卡",p:["比纸带更早的是穿孔卡，一张卡一行，程序长了抱着厚厚一摞，掉地上就全完了，得按顺序一张张排回去","我看过老电影里有人把卡片往机器里喂，手一抖顺序错了，一晚上白干，那真不是编的"]},
+{t:"磁带机",p:["磁带机一转起来呜呜地响，跟现在洗衣机甩干差不多，数据就在那声音里头","我们管那叫听机器说话，声音不对了就知道要出事"]},
+{t:"大机柜",p:["一台机器占一间屋，柜子一排排立着，走进去嗡嗡响，说话得贴着耳朵喊","地板是架空的，掀开一块底下全是线，跟地道似的"]},
+{t:"机房白大褂",p:["进机房要换白大褂换拖鞋，跟大夫进手术室一样，其实里头就是几台机器","你说怪不怪，空调是给机器吹的，人热得满头汗也不敢调，机器比人金贵"]},
+{t:"晶体管收音机",p:["我年轻时候自己攒过一台晶体管收音机，一个个零件照着图插上去，天线拿铁丝拉在窗户外头","晚上躲被窝里听，呲啦呲啦一阵响，忽然冒出个人声，那一下比现在抢到红包还高兴"]},
+{t:"电子管",p:["晶体管之前是电子管，玻璃泡子一个个亮着，跟小灯泡似的，冬天摸着还暖和","那东西爱坏，坏了就抱着机器去修，修机器的师傅比厂长还横"]},
+{t:"半导体",p:["后来听说外国人把一堆管子做到一小片硅上了，指甲盖那么大一粒，顶一屋子柜子，我第一反应是不信","我说这么小一粒，热都散不出去，非烧了不可。结果人家没烧。"]},
+{t:"286",p:["厂里进第一台286那天，好几个人围着看，主机横着放桌上，底下一个大键盘咔嗒咔嗒响","开机要等它自检，屏幕上数字一格一格跳，我们就在旁边数，谁也不说话"]},
+{t:"软盘",p:["一张软盘五寸大，存的东西还没现在一张照片多，可当年揣一张在兜里，觉得自己兜着个图书馆","那玩意儿怕磁，不能跟手表放一起，我专门给它做了个硬纸套"]},
+{t:"绿屏",p:["显示器是绿字黑底，一屏能显示的字还没你现在一条评论多，我们就盯着那点绿字看一天","夏天屋里闷，绿光映在脸上，同事说我下班走出来脸都是绿的"]},
+{t:"BASIC",p:["那时候学编程先学BASIC，英文单词似的，十行二十行进位都得自己编，敲错一个字母重来","我英语底子差，把PRINT认成打印，念叨了一礼拜，后来才知道它就念打印"]},
+{t:"跑一夜的程序",p:["写好一段程序，敲一行命令回车，机器开始跑，一跑一晚上，我们几个就搬凳子守着","第二天早上结果打出来，一看数不对，就知道中间哪一步错了，也不恼，回去再改"]},
+{t:"针式打印机",p:["那会儿打结果用针式打印机，吱嘎吱嘎一行一行往外吐纸，边上还带孔","声音难听得要命，可一听它响我们就踏实，说明活干完了"]},
+{t:"机房重地",p:["机房门上贴四个大字，机房重地，闲人免进，我头一回进去腿都有点软","出来的时候舍不得，还回头看一眼，心里想这辈子要是能天天跟这东西打交道就好了"]},
+{t:"汉卡",p:["电脑刚进来的时候认不得汉字，有人琢磨着把几千个方块字塞进机器里，一张卡插上去，屏幕上才蹦出中国字","第一次在屏幕上看见自己的名字是打印机打出来的铅字那个样，我眼眶有点热，说出来你笑我"]},
+{t:"五笔打字",p:["后来单位培训打字，背字根，横竖撇捺折，背得比我孙子背古诗还苦","我那会儿一分钟打十几个字就算好手了，现在你们手机上划拉两下比我一天打的都多"]},
+{t:"386和486",p:["再往后386、486，数字越大越快，单位里谁屋里换了新机器，中午吃饭大家都得去摸一把","我记得有一台486带光驱，放一张碟进去能听歌，我们围着听了一中午"]},
+{t:"电脑游戏室",p:["九几年街上冒出电脑游戏室，一块钱一个小时，屋里乌烟瘴气，一排小孩脑袋挤在屏幕前头打红色警戒","我不玩，我就在边上看，看那帮孩子调兵遣将，心想我当年守着那么大一台机器，也没他们这么会用"]},
+{t:"打字复印社",p:["我家楼下开过一家打字复印社，一台电脑一台打印机，帮人写信打合同，一张纸收好几块钱","老板娘天天抱怨机器慢，我说你这脾气搁我们机房，早被师傅撵出去了"]},
+{t:"BB机",p:["后来流行BB机，别在腰上，一响就得找电话亭回电话，数字还有暗语，几几几代表啥意思","我老伴那时候不认字儿多，我给她发个数字，她能琢磨半天"]},
+{t:"大哥大",p:["大哥大像块砖头，拿在手里得有派头，打电话得把天线拉出来，喂喂喂喊半天","那玩意儿话费贵得吓人，说两句赶紧挂，不像现在抱着手机能唠一下午"]},
+{t:"拨号上网",p:["头一回上网是拿电话线拨号，嘟——滋啦滋啦一阵怪叫，跟传真机打架一样，还不敢接家里电话","那声音我到现在还记得，年轻人管它叫猫叫，我说那哪是猫，那是机器在跟远方打招呼"]},
+{t:"网吧包夜",p:["再后来街面上全是网吧，包夜十块钱，一屋子小伙子通宵，天亮出来眼睛通红","我们单位老李的儿子就在网吧被他揪回来过，一路上骂，第二天自己偷偷去问怎么上网"]},
+{t:"千禧年",p:["九九年那阵子到处说千年虫，说电脑认两位数的年份，到了两千年要集体犯糊涂，银行飞机都得停","单位让我们连夜加班查程序，结果零点的钟一过，啥事没有，大家对视一眼，又好笑又有点失落"]},
+{t:"宽带与QQ",p:["千年虫没来，宽带来了，不用拨号了，开机就挂着QQ，有人上线咳嗽一声，那一声咳得人心里痒","我头一个QQ号是给儿子申请的，他上学没空，我替他挂着，替他收菜"]},
+{t:"诺基亚",p:["那几年人手一个诺基亚，摔地上电池蹦出来，捡起来按回去接着打，说是能砸核桃，我真试过","后来智能机来了，我还舍不得换，觉得按键踏实，按一下是一下"]},
+{t:"扫码",p:["现在倒好，买菜扫码，坐车扫码，连楼下卖红薯的都挂个牌牌让你扫，我头一回扫还把手机举反了","有回手机没电了，我站在超市收银台前头，硬是赊了一回账，第二天一早去还"]},
+{t:"视频通话",p:["儿子在外地，现在能视频了，小孙子在屏幕里头喊爷爷，伸手去摸还摸不着玻璃","我嘴上说不稀罕，其实每回挂了都得坐一会儿"]},
+{t:"人工智能",p:["这两年又冒出来个什么人工智能，会写文章会画画，我孙子管它叫大模型，我管它叫掐的","我跟它说过一回话，问它粮票是哪年的，它答得比我还快，可我总觉得它像在背课文"]},
+{t:"机器人送餐",p:["你们学校食堂里是不是有那种满地跑的小车送饭？我在手机上刷到过，晃晃悠悠还知道躲人","我看着新鲜，又有点替那帮孩子难受，吃口热饭连人都不用见了，我们那会儿打饭得排队敲饭盆"]}
+];
+var BRIDGE=["说到这儿我想起另一档子事。","哎这就得往回倒了。","扯远了扯远了，拉回来说。","你别急，这事儿后头还有。","对了，还有一样东西我差点忘了说。","你猜后来怎么着？","这话说来就长了。","我喝口水啊，你等我一下。"];
+var REACT=["你别笑，就这么个东西。","现在说出来跟讲笑话一样。","那时候没人觉得苦，都那样。","你说怪不怪。","我那时候还年轻，熬得住。","现在想想，跟做梦似的。","搁今天的小孩听，准以为是编的。","我当时就觉得，这玩意儿以后了不得。"];
+var FAM=["老伴在厨房喊我了，等会儿啊。","我那小孙子昨天还问我，爷爷你那时候真没手机啊？我说有，手摇的。","炉子上坐着水呢，我瞅一眼就回来。","阳台那盆吊兰又该浇水了，人老了就惦记这点事。","楼下老张头前天还跟我念叨这机器的事，他比我还大两岁。","我这老寒腿一到阴天就提醒我要下雨，比天气预报准。","人一上岁数就爱翻旧账，你别嫌烦。","我血压药刚吃过，唠嗑不耽误。"];
+var MOD=["现在倒好，你们一个手机啥都有了，查个啥一点就出来，可没人稀罕了。","我不是说现在不好，现在好啊，太好了，好得你们不知道以前是啥样。","你们这一代生下来就有电脑，我们那会儿见了以为是算命的机器。","可话说回来，那股劲儿，现在少了。人跟机器，没以前亲了。"];
+var CLOSE=["不说了不说了，锅上还炖着东西呢。","行了行了，老伴喊我下楼买菜了，回见啊。","今儿就唠到这儿，嘴都干了，我去倒口水。","哎呀一说话就忘了点，孙子快放学了，我得去接。"];
+var CARE=["你们年轻人也别老熬夜，早点睡。","天冷了多穿点，别嫌我啰嗦。","好好吃饭，别老点那个外卖。"];
+var SELL=["对了，顺手给老周点亮下面那一排小心心，让我知道你来了。","橱窗里那个黑芝麻丸是老家人自己搓的，想要的点下方小黄车看看，给孩子们捧个场。","不买的也没事，点个关注，陪老周说说话就行。"];
+
+var $=function(s){return document.querySelector(s)};
+var out=$("#out"),cnt=$("#cnt"),timer=null,seq=[],idx=0,total=0;
+function r(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[r(a.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=r(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function build(n,sell){
+  var list=[OPEN,pick(OPEN2)],pool=shuffle(ITEMS),k=0;
+  while(list.length<n-3){
+    if(k>=pool.length)pool=shuffle(ITEMS),k=0;
+    var it=pool[k++],ps=shuffle(it.p);
+    if(Math.random()<.42)list.push(pick(BRIDGE));
+    list.push(ps[0].replace(/[。！]$/,"")+"。");
+    for(var i=1;i<ps.length;i++)list.push(ps[i].replace(/[。！]$/,"")+"。");
+    if(Math.random()<.5)list.push(pick(REACT));
+    if(Math.random()<.16)list.push(pick(FAM));
+    if(Math.random()<.09)list.push(pick(MOD));
+  }
+  list.push(pick(MOD),pick(CLOSE),pick(CARE));
+  if(sell)list.push(pick(SELL),pick(SELL));
+  return list;
+}
+function tick(){
+  if(idx>=seq.length){done();return}
+  var p=document.createElement("p");p.textContent=seq[idx++];out.appendChild(p);
+  cnt.textContent="已唠 "+idx+" 段";
+  timer=setTimeout(tick,seq[idx-1].length>36?420:190);
+}
+function done(){clearTimeout(timer);timer=null;$("#go").disabled=false;$("#stop").disabled=true;$("#copy").disabled=false;cnt.textContent="唠完了 · 共 "+idx+" 段"}
+$("#go").onclick=function(){
+  if(timer)done();
+  out.innerHTML="";idx=0;seq=build(+$("#n").value,$("#sell").checked);
+  this.disabled=true;$("#stop").disabled=false;$("#copy").disabled=true;tick();
+};
+$("#stop").onclick=done;
+$("#copy").onclick=function(){
+  var t=Array.prototype.map.call(out.children,function(p){return p.textContent}).join("\n\n");
+  navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){cnt.textContent="全选复制好了 · "+idx+" 段"},function(){cnt.textContent="复制不了，长按自己选吧"});
+};
+</script>
+</body>
+</html>
