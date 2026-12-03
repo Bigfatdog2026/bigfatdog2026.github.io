@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一个模型是怎么被喂大的 · 大模型训练全流程大白话</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#262d36;--ink:#e6edf3;--dim:#8b949e;--a:#58c4dd;--b:#8ddb8c;--c:#ffb454;--d:#e07be0;--red:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,-apple-system,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--a)}
+header{max-width:860px;margin:0 auto;padding:56px 22px 10px}
+.kicker{color:var(--a);letter-spacing:3px;font-size:13px;margin:0 0 10px}
+h1{font-size:40px;line-height:1.25;margin:0 0 14px;font-weight:800}
+.lead{color:var(--dim);font-size:17px;margin:0;max-width:680px}
+main{max-width:860px;margin:0 auto;padding:20px 22px 80px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 10px}
+.toc a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px;color:var(--ink);background:var(--card)}
+.toc a:hover{border-color:var(--a)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 8px}
+.flow div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--x);border-radius:10px;padding:12px 10px;text-align:center}
+.flow b{display:block;font-size:17px}
+.flow span{color:var(--dim);font-size:12.5px;line-height:1.5;display:block;margin-top:4px}
+.flow small{display:block;color:var(--x);font-size:11px;letter-spacing:1px;margin-bottom:2px}
+@media(max-width:700px){.flow{grid-template-columns:repeat(2,1fr)}h1{font-size:30px}}
+section{margin-top:58px}
+h2{font-size:27px;margin:0 0 6px;display:flex;align-items:center;gap:12px}
+h2 i{font-style:normal;font-size:14px;font-weight:600;color:#0d1117;background:var(--x);border-radius:6px;padding:2px 9px;letter-spacing:1px}
+h3{font-size:19px;margin:34px 0 6px;color:var(--ink)}
+h3::before{content:"▸ ";color:var(--x)}
+.oneline{color:var(--x);font-size:16px;margin:2px 0 18px;padding-left:2px}
+p{margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:4px 0;color:#c9d1d9;font-size:15px}
+.food{border-left:3px solid var(--x);background:linear-gradient(90deg,rgba(255,255,255,.04),transparent);padding:12px 18px;border-radius:0 10px 10px 0;margin:16px 0;font-size:15.5px}
+.food b{color:var(--x)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#1c2128;color:var(--dim);font-weight:600;white-space:nowrap}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#1f2630;border-radius:4px;padding:1px 6px;font-size:.9em;color:#ffd9a0}
+.formula{font-family:"JetBrains Mono",Consolas,monospace;background:#0b0f14;border:1px dashed var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;color:#cfe3ff;font-size:14px;overflow-x:auto;white-space:pre}
+.note{color:var(--dim);font-size:13.5px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:0 7px;margin:2px 4px 2px 0;color:var(--dim)}
+.stage{border-left:4px solid var(--x)}
+.stage h3:first-child{margin-top:6px}
+.qa dt{font-weight:700;margin-top:14px;color:var(--ink)}
+.qa dd{margin:2px 0 0;color:#c9d1d9}
+footer{max-width:860px;margin:0 auto;padding:0 22px 60px;color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
+.merge-vis{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:18px 0;font-size:14px;text-align:center}
+.merge-vis .m{background:#1f2630;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.merge-vis .op{color:var(--c);font-size:22px}
+</style>
+</head>
+<body>
+<header>
+<p class="kicker">大 模 型 训 练 全 流 程 · 大 白 话 版</p>
+<h1>一个模型，是怎么从一堆网页<br>长成会跟你唠嗑的样子的</h1>
+<p class="lead">预训练、中训练、后训练，再加上常被忽略的「模型合并」。不摆公式，用你熟悉的上学流程讲一遍：每个阶段吃什么、学什么、产出什么、要花多少钱。</p>
+</header>
+<main>
+
+<div class="flow">
+  <div style="--x:var(--a)"><small>STEP 1</small><b>预训练</b><span>吞下整个互联网<br>学会「下一个字是什么」</span></div>
+  <div style="--x:var(--b)"><small>STEP 2</small><b>中训练</b><span>精加工口粮<br>补长文、代码、数学</span></div>
+  <div style="--x:var(--c)"><small>STEP 3</small><b>后训练</b><span>学做人做事<br>示范 + 刷题 + 奖惩</span></div>
+  <div style="--x:var(--d)"><small>STEP 4</small><b>模型合并</b><span>几个专才的脑子<br>掺成一个全能选手</span></div>
+</div>
+<nav class="toc">
+  <a href="#pre">① 预训练</a><a href="#mid">② 中训练</a><a href="#post">③ 后训练</a><a href="#merge">④ 模型合并</a><a href="#table">四阶段对照表</a><a href="#qa">常见误解 QA</a>
+</nav>
+
+<!-- ============ 0 ============ -->
+<section style="--x:#8b949e">
+<h2><i>开胃菜</i>先记住一句话</h2>
+<p class="oneline">预训练是读万卷书，中训练是上重点补习班，后训练是岗前培训，模型合并是把几个老师傅的手艺兑到一起。</p>
+<p>刚训练完的原始模型（业内叫 <b>base model</b> 或「基座」），本质上是一台极其高级的<b>接龙机器</b>：你给它一段话，它预测下一个 token（可以粗略理解成一个词或半个词）最可能是什么，一个接一个吐出来。它知道很多，但它不会「好好回答你」——你问它问题，它可能接着给你出三道类似的题，因为在它读过的网页里，这段文字后面跟的就是更多问题。</p>
+<p>让它从「会接龙」变成「会干活」，就是后面所有阶段要干的事。</p>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="pre" style="--x:var(--a)">
+<h2><i>STEP 1</i>预训练 Pretraining</h2>
+<p class="oneline">读完全世界的书，只为学会「话说出口，下一个字该是啥」。</p>
+
+<h3>吃什么：几万亿到几十万亿个 token</h3>
+<p>数据是预训练唯一的粮食，主要来自公开的网页快照（如 Common Crawl）、代码托管平台、书籍、论文、百科、论坛问答等。原始网页是脏的：导航栏、广告、采集站、乱码全在里面，所以要先<b>清洗</b>（按规则或分类器筛掉垃圾、去重、过滤有害内容），再按比例配方混合。<b>数据配比</b>本身就是各家不传之秘：代码放多少、数学放多少、英文中文各占几成，直接决定模型出道后的偏科方向。</p>
+<p class="note">量级感：一个 7B（70 亿参数）级别的模型，往往要见过上万亿 token；前沿大模型的数据量在几十万亿 token 量级，重复看同一份高质量数据（多 epoch）也很常见。</p>
+
+<h3>怎么吃：先切丁，再自回归</h3>
+<div class="grid2">
+<div class="card"><h4>分词 Tokenizer</h4><p>模型不认字，只认数字。分词器把文本切成 token 再映射成整数 ID。常见做法是 BPE 一类的子词算法：高频词整个算一个 token，生僻词拆成几块。「 strawberry 」被切成几段，所以有些模型数不清它有几个 r，这不是它笨，是它压根没见过单个字母。</p></div>
+<div class="card"><h4>目标函数：猜下一个 token</h4><p>把一句话遮住后半截让模型猜下一个 token，猜错就按交叉熵罚它，反向传播更新参数。整本书、整段代码都是这样一句句滑过去学的，这叫<b>自回归语言建模</b>。没有人工标注，互联网本身就是答案，所以能无限喂。</p></div>
+</div>
+<div class="formula">loss = − log P(第 t 个 token | 前 t−1 个 token)      ← 就这一个公式，背下来能吹一年</div>
+
+<h3>用什么吃：一堆显卡排排坐</h3>
+<p>现在的大模型基本都是 <b>Decoder-only Transformer</b>（只有解码器那半边的堆叠结构），核心零件是注意力机制。参数量从几亿到上万亿不等。一张卡装不下，就得把模型和数据切开来摊到成千上万张加速卡上：<b>数据并行</b>（每张卡拿不同的数据、各算各的）、<b>张量并行</b>（一层矩阵乘法横着切开分给几张卡）、<b>流水线并行</b>（不同层放在不同卡上，像工厂流水线一道道传），再加上混合精度、激活重计算这些省显存的招数。这一步是整个流程里最烧钱的，训练一次前沿模型的算力账单能到几千万美元量级。</p>
+<div class="food"><b>食堂版：</b>预训练就像把一座城的饭菜全吃一遍，不挑食、不看菜谱，目的不是记住每道菜，而是把「什么味道后面该跟什么味道」刻进舌头里。吃完它什么都懂一点，但你让它给你做一桌席，它只会接着往下上菜。</div>
+
+<h3>训完是什么样</h3>
+<p>得到一个基座模型：知识面广、语感好、能续写、能翻译个大概，但你让它「帮我写封请假邮件」，它可能回你一篇《请假邮件范文大全》。这个阶段通常不直接给普通用户用，它是后面所有加工的原材料。训练过程中 loss 曲线总体往下掉，偶尔会有突刺（<b>loss spike</b>），得靠调学习率、回滚存档来救。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="mid" style="--x:var(--b)">
+<h2><i>STEP 2</i>中训练 Mid-training</h2>
+<p class="oneline">预训练和后训练之间那块曾经没人提、现在各家都在抢着卷的「中间地带」。</p>
+<p>早些年大家只讲「预训练→微调」两步走。但工业界发现，在预训练快结束时换一批<b>更精、更有针对性</b>的数据接着训一段，性价比高得惊人。这段继续预训练的工作，现在一般叫中训练，或者<b>继续预训练 / 退火阶段</b>。它仍然是猜下一个 token，目标没变，变的是口粮和火候。</p>
+
+<h3>典型动作</h3>
+<div class="grid2">
+<div class="card"><h4>① 换精粮：数据配比上调</h4><p>把网页垃圾的比例压下去，大幅提高代码、数学题解、教材式长文、经过筛选的问答等高价值数据。相当于粗粮吃到八成饱，最后两成改喂细粮。</p></div>
+<div class="card"><h4>② 退火 Annealing</h4><p>把学习率降到一个很低的水平再跑最后几百亿 token。模型在这段时间对数据的吸收特别充分，很多能力是在退火阶段才「定型」的。退火数据选得好不好，业内公认非常关键。</p></div>
+<div class="card"><h4>③ 拉长上下文</h4><p>基座通常只见过几千 token 的窗口。中训练会逐步把窗口拉到几万、几十万甚至上百万，做法包括改造位置编码（如 RoPE 插值、NTK 缩放、YaRN）、调整旋转底数，再喂大量长文档、长代码库让它适应。不然直接上长文它就会「中间开小差」。</p></div>
+<div class="card"><h4>④ 领域适应</h4><p>想让它懂金融、医疗、法律或某门语言，就在这个阶段大量灌入该领域语料，叫领域自适应预训练（DAPT）。还有多模态模型在这一步接入图像、音频编码器，学会看图说话。</p></div>
+<div class="card"><h4>⑤ 合成数据与蒸馏</h4><p>用更强的老师模型（teacher）把网页改写成更干净的教材口吻、生成大量解题过程，再喂给学生模型。这就是群里天天说的「蒸」：<b>知识蒸馏</b>。小模型蒸完能沾到不少大模型的光，但上限也受老师限制。</p></div>
+<div class="card"><h4>⑥ 课程学习</h4><p>数据从易到难排：先通用网页，再高质量推理数据。有的还会在最后混入一小撮后训练格式的问答对，让后面的指令微调更好接。</p></div>
+</div>
+<div class="food"><b>食堂版：</b>预训练是三年食堂大锅饭把你喂大；中训练是考前一个月改吃小灶——核桃补脑、鸡腿管饱、再加两碗汤，花的钱不多，但长出来的全是脑子。</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="post" style="--x:var(--c)">
+<h2><i>STEP 3</i>后训练 Post-training</h2>
+<p class="oneline">从「博览群书的书呆子」到「听指挥、会干活、不乱说话的助手」，全靠这一步。</p>
+<p>后训练花的算力通常只占整个训练流程的一小部分，但对用户体感的影响可能占一大半。它大致分三层：先学格式（SFT），再学品味（偏好对齐），最后练硬功夫（可验证奖励的强化学习）。</p>
+
+<h3>第一层：监督微调 SFT —— 师傅做示范</h3>
+<p>准备大量「用户提问 → 理想回答」的示范对，让模型照着学。示范对可以是人工标注，也可以是更强模型生成后经过筛选。这些数据往往被组织成多轮对话，用一个对话模板（chat template）把 system / user / assistant 角色和特殊符号拼起来喂进去。这一步模型学会的核心其实是<b>格式与角色</b>：看到问题就该作答，而不是续写更多问题。数据质量远比数量重要，几万条精挑细选的样本常常胜过几百万条垃圾。</p>
+
+<h3>第二层：偏好对齐 RLHF / DPO —— 学会什么叫「答得好」</h3>
+<div class="grid2">
+<div class="card"><h4>RLHF 经典三步</h4><p>① SFT 打底；② 让模型对同一个问题写好几个回答，人工按好坏排序，用这些比较数据训练一个<b>奖励模型</b>（RM）来模仿人的偏好打分；③ 用强化学习算法（传统是 PPO）优化语言模型，让它多拿奖励，同时用 KL 惩罚拴住它，别为了骗分把话说得不像人话（<b>奖励黑客</b>）。</p></div>
+<div class="card"><h4>DPO：省掉奖励模型</h4><p>直接拿「好回答 / 差回答」成对数据优化模型，数学上可以绕过单独训练 RM 和在线采样，训练稳定又便宜，中小团队用得很多。变体还有 IPO、KTO、SimPO 等。用 AI 代替人打分的叫 RLAIF。</p></div>
+</div>
+<p class="note">对齐税：把模型调得太「乖」，有时会牺牲一点多样性和创造力，这是各家都在权衡的事。</p>
+
+<h3>第三层：可验证奖励的强化学习 RLVR —— 刷题刷出推理</h3>
+<p>推理模型之所以会「先想一大段再回答」，关键在这一层。数学题有标准答案、代码能跑测试用例、逻辑题能验算——这些任务的正确与否<b>不需要人打分，规则就能判</b>，于是可以直接拿「做对了没有」当奖励，让模型自己大量做题、自己变强。这就是 RLVR（Reinforcement Learning with Verifiable Rewards），DeepSeek-R1 带火的那条路线。</p>
+<div class="formula">GRPO（Group Relative Policy Optimization，群组相对策略优化）
+对同一道题，让当前模型采样一组 G 个回答 → 逐个判对错得奖励 r₁…r_G
+每个回答的优势 Aᵢ = (rᵢ − 组内均值) / 组内标准差     ← 比同组平均强就鼓励，弱就抑制
+目标：把概率往 Aᵢ &gt; 0 的回答上推，同时用 KL 约束别偏离参考模型太远
+和 PPO 最大的区别：不用再单独养一个和模型差不多大的价值网络（critic），省显存，实现也简单。</div>
+<p>相关概念：<b>拒绝采样微调</b>（让模型对一题写很多遍，只留下做对的那些当 SFT 数据，R1 冷启动就这么干）；<b>过程奖励</b>与结果奖励之争；<b>测试时计算扩展</b>（test-time scaling，多采样、自我检查、延长思考链，用推理时的算力换准确率）；以及把大推理模型的长思维链蒸给小模型。</p>
+
+<h3>顺手做完的杂活</h3>
+<p><span class="tag">安全对齐</span><span class="tag">拒答边界</span><span class="tag">工具调用格式</span><span class="tag">长对话人设稳定</span><span class="tag">语气风格</span>这些也大多在后训练阶段一并调理。系统提示词（system prompt）则是部署时再套在最前面的总规矩，不改权重。</p>
+<div class="food"><b>食堂版：</b>SFT 是师傅在旁边手把手教你颠勺；RLHF 是顾客给你打分，你慢慢摸清大家爱吃什么口；RLVR 是每天一百道题，做完自己对答案，错了明天重做——最枯燥，但手艺涨得最快。</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="merge" style="--x:var(--d)">
+<h2><i>STEP 4</i>模型合并 Model Merging</h2>
+<p class="oneline">不重新训练，直接在权重层面「拼脑子」：把几个各有所长的同源模型，兑成一个更全面的模型。</p>
+<p>现实里常见的局面是：拿同一个基座分出几路人马各自微调——A 擅长写代码，B 擅长数学，C 擅长聊天，D 特别懂医疗。部署四个模型太贵，于是有人想到：它们本来就是同一个爹生的，参数一一对应，能不能直接加权平均？能，而且效果出奇地好。这就是模型合并，也叫权重空间合并，被戏称为「拼好模」。它几乎没有训练成本，一张卡几分钟到几小时就完事。</p>
+
+<div class="merge-vis">
+<div class="m">基座 + Δ代码</div><div class="op">+</div><div class="m">基座 + Δ数学</div><div class="op">+</div><div class="m">基座 + Δ对话</div><div class="op">→</div><div class="m" style="border-color:var(--d)">一个模型三种都会</div>
+</div>
+
+<h3>主流做法</h3>
+<table>
+<tr><th>方法</th><th>核心思想</th><th>特点</th></tr>
+<tr><td><b>权重平均 / Model Soup</b></td><td>把同一模型不同训练轮次、不同超参或不同随机种子得到的若干个副本，参数直接取平均；可按验证集表现贪心挑选着加（Greedy Soup）。</td><td>最朴素，常能免费涨点、更稳更鲁棒。前提是这些副本来自同一次训练的相近轨迹，否则平均完可能谁也不像。</td></tr>
+<tr><td><b>任务算术 / 任务向量</b></td><td>定义任务向量 Δ = 微调后的权重 − 基座权重，它代表「这次微调学到的改动方向」。把不同任务的 Δ 相加、相减、缩放后再加回基座，就能组合或放大能力。</td><td>让它更懂 X：基座 + Δ<sub>X</sub>；想压住某些坏习惯：减去对应的 Δ。也能造出「越调越会写诗」的效果。</td></tr>
+<tr><td><b>TIES-Merging</b></td><td>三个任务向量直接相加会互相打架。先<b>T</b>rim：每个 Δ 里只保留幅度最大的那部分参数，小的当噪声扔掉；再<b>I</b>nterpolate：同一个位置多个任务方向一致就合成一个总方向，符号相反就按谁的票多算谁；最后<b>E</b>lect 并只把这个统一符号的向量加回基座。</td><td>解决参数干扰，合三四个专家时比直接平均稳得多。</td></tr>
+<tr><td><b>DARE</b></td><td>微调的改动里有大量冗余。先把 Δ 里的大部分小幅参数随机扔掉，再把剩下的按比例放大补回来，然后再合并。</td><td>Drop And REscale，常与 Task Arithmetic、TIES 叠着用，论文里能合很多个专家而性能几乎不掉。</td></tr>
+<tr><td><b>SLERP / 球面插值</b></td><td>把两组权重看成高维空间里的方向，沿球面走一条最短弧做插值，而不是简单连直线取平均。</td><td>保留原模型各自的方向和模长，两个模型融合时常用。</td></tr>
+<tr><td><b> Frankenmerge / 层堆叠</b></td><td>不混参数，直接把 A 的第 1–12 层和 B 的第 13–24 层拼起来；或把已有模型的层重复几遍来免费加深（Depth Upscaling）。</td><td>像弗兰肯斯坦拼尸块，粗暴但偶有奇效，很多小模型靠这招多涨几分。</td></tr>
+<tr><td><b>MoE 化 / Upcycling</b></td><td>把多个各自微调过的同源模型改造成混合专家模型里的不同专家，前面加一个路由器，每次只激活一两个专家。</td><td>比单模型合并更贵，但专家之间不再互相干扰，是「合并」思想在架构层面的延伸。</td></tr>
+</table>
+
+<h3>什么时候好使，什么时候翻车</h3>
+<div class="grid2">
+<div class="card"><h4>好使的前提</h4><p>结构、层数、隐藏维度、分词器必须完全一致；最好来自同一个基座，或至少是同一次预训练的检查点。合并后一定要在各类评测上重测，包括安全性——两个各自安全的模型合并后，护栏未必还是原来那样。</p></div>
+<div class="card"><h4>常见翻车</h4><p>能力互相覆盖导致「合完样样通、样样松」；差异太大的模型硬合会出现语无伦次、逻辑断裂，社区戏称精神分裂；系数没调好，某一方能说会道就把另一方的能力盖住了。所以实战里系数、层范围都要拿验证集慢慢调。</p></div>
+</div>
+<div class="food"><b>食堂版：</b>就是打卤。炸酱和西红柿鸡蛋各炒一锅（各自微调），再兑到一起（合并），手稳的还能吃出两种味儿（TIES/DARE），手抖的就成一锅刷锅水。食材必须是一家的（同源基座），不然拉肚子。</div>
+</section>
+
+<!-- ============ table ============ -->
+<section id="table" style="--x:#8b949e">
+<h2><i>速查</i>四阶段对照表</h2>
+<table>
+<tr><th>阶段</th><th>数据长什么样</th><th>学习信号</th><th>主要产出能力</th><th>算力占比</th></tr>
+<tr><td style="color:var(--a)"><b>预训练</b></td><td>海量无标注文本、代码</td><td>下一个 token 的交叉熵</td><td>世界知识、语言能力、基础推理雏形</td><td>最大头，通常 90% 以上</td></tr>
+<tr><td style="color:var(--b)"><b>中训练</b></td><td>精挑的高质量数据、合成教材、长文档</td><td>仍是下一个 token，但学习率退火、配比上调</td><td>代码数学强化、长上下文、领域知识</td><td>预训练尾部的几个百分点</td></tr>
+<tr><td style="color:var(--c)"><b>后训练</b></td><td>问答示范对、偏好排序对、可判对错的题目</td><td>SFT 模仿 → 偏好奖励 → 可验证奖励</td><td>听指令、会对话、会推理、安全边界</td><td>小，但决定用户体感</td></tr>
+<tr><td style="color:var(--d)"><b>模型合并</b></td><td>不需要新数据，只要若干个训好的权重</td><td>无梯度更新，纯参数运算</td><td>把多个专长装进一个模型</td><td>几乎为零</td></tr>
+</table>
+<p class="note">不同厂商的叫法不完全一致：中训练有时被直接归进预训练的最后阶段，有时又被算作后训练的第一步；也有的把「中期训练」专指多模态对齐。看论文时认它的实质动作，别认名字。</p>
+</section>
+
+<!-- ============ qa ============ -->
+<section id="qa" style="--x:#8b949e">
+<h2><i>辟谣</i>几个常见误解</h2>
+<dl class="qa">
+<dt>「模型聊着聊着就把我教的东西学会了」</dt><dd>不会。权重是冻结的，正常对话不改变任何参数，它只是在你的上下文里临时顺着说。要改权重得走上面那套训练流程。</dd>
+<dt>「强化学习让模型发现了新知识」</dt><dd>通用的世界知识几乎全部来自预训练和中训练。后训练主要是把基座里已有的能力<b>激发和塑形</b>出来，让它更愿意用、用得更准。常被引用的一句话是：RLVR 抬高的是能力和可靠性，而不是凭空塞知识。</dd>
+<dt>「合并就是取个平均值，谁不会」</dt><dd>能跑起来的确只有几行代码，真正的功夫在于挑哪些模型合、每层用多大系数、怎么消干扰，以及合完怎么科学地评测。</dd>
+<dt>「参数越多一定越强」</dt><dd>数据量、数据质量、训练算力要和参数量匹配。给小模型喂远超它饭量的数据会消化不良，给大模型喂不够则会饿着，这就是缩放定律要讨论的事。</dd>
+</dl>
+</section>
+
+</main>
+<footer>大肥狗 · 2026-12-03 晚 搓于雁南园四楼 · 纯手写单文件网页，无外链无追踪 · 讲错了欢迎来群里骂，骂完我改</footer>
+</body>
+</html>
