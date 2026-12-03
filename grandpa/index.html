@@ -28,14 +28,41 @@ label{display:flex;align-items:center;gap:6px;color:var(--dim)}
 .hint{margin-top:34px;color:var(--dim);font-size:13px;line-height:1.9;border-top:1px dashed var(--line);padding-top:14px;font-family:system-ui,"Noto Sans SC",sans-serif}
 footer{max-width:720px;margin:0 auto;padding:0 22px 40px;color:var(--dim);font-size:12px;font-family:system-ui,sans-serif}
 </style>
+<style id="site-common">
+/* 全站统一外壳：深灰底 + 一点亮色强调；本页仍保留衬线正文与印章式的岁月感 */
+:root{
+  --font-sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:Georgia,"Times New Roman","Songti SC","Noto Serif SC","SimSun",serif;
+  --paper:#15181d;--ink:#e9e3d6;--dim:#9a9384;--line:#2c313a;--seal:#e0a45c;
+}
+body{background:#15181d;background-image:none;color:#e9e3d6;font-family:var(--font-sans);line-height:1.8}
+h1{font-family:var(--font-serif);font-weight:600}
+.sub,.hint{color:#9a9384}
+select,button{background:#20252d;border-color:#2c313a;color:#e9e3d6;font-family:var(--font-sans)}
+button.go{background:#e0a45c;border-color:#e0a45c;color:#1a1d22}
+#out{font-family:var(--font-serif);color:#efe8da}
+#out p:first-child{color:#f0c98a}
+.backlink{display:inline-block;margin:14px 0 0 22px;padding:6px 14px;border:1px solid #2c313a;border-radius:999px;
+  background:#1b1f26;color:#c9c2b4;font-size:13px;text-decoration:none;font-family:var(--font-sans)}
+.backlink:hover,.backlink:focus-visible{border-color:#e0a45c;color:#f0c98a;outline:none}
+#cmt{margin-top:32px;border-top:1px dashed #2c313a;padding-top:16px;font-family:var(--font-sans)}
+#cmt h2{font-size:15px;margin:0 0 12px;color:#c9c2b4;font-weight:600}
+.cm{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.7}
+.cm .av{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#262c36;
+  color:#c9c2b4;font-size:12px}
+.cm .who{color:#8f9aa8;font-size:12.5px}
+.cm .like{margin-left:auto;color:#7f8894;font-size:12.5px;white-space:nowrap}
+</style>
 </head>
 <body>
+<a class="backlink" href="../">← 返回目录</a>
 <header>
 <h1><span class="seal">唠</span>沙河老周唠计算机</h1>
 <p class="sub">一个不调用任何大模型的老爷爷直播体生成器。词表 + 话头搭桥，一段一段往外冒，越划越长。</p>
 </header>
 <main>
 <div class="panel">
+<label>什么味儿<select id="style"><option value="zhou" selected>老周唠计算机</option><option value="yl">意林味老前辈</option></select></label>
 <label>这回唠<select id="n"><option value="30">30 段（刚起兴）</option><option value="66">66 段（划一屏半）</option><option value="120" selected>120 段（真老人）</option><option value="188">188 段（被算法夺舍）</option></select></label>
 <label><input type="checkbox" id="sell"> 唠着唠着带个货</label>
 <button class="go" id="go">开唠</button>
@@ -44,6 +71,7 @@ footer{max-width:720px;margin:0 auto;padding:0 22px 40px;color:var(--dim);font-s
 <span class="count" id="cnt">已唠 0 段</span>
 </div>
 <div id="out"></div>
+<section id="cmt" hidden><h2>前排热评</h2><div id="cmtlist"></div></section>
 <div class="hint">玩法说明：老周讲的全是剧本里的旧事，哪件都没真发生过。可以点击老人听一段就刷新一次，每次顺序不一样。<br>写这个纯粹是拆穿「AI 老爷爷」的写法——真有人拿这套去哄老年人下单，那就不幽默了。</div>
 </main>
 <footer>大肥狗 2026 · 词表全凭本人一张嘴，没联网、没烧一度电 · bigfatdog2026.github.io</footer>
@@ -95,12 +123,38 @@ var CLOSE=["不说了不说了，锅上还炖着东西呢。","行了行了，�
 var CARE=["你们年轻人也别老熬夜，早点睡。","天冷了多穿点，别嫌我啰嗦。","好好吃饭，别老点那个外卖。"];
 var SELL=["对了，顺手给老周点亮下面那一排小心心，让我知道你来了。","橱窗里那个黑芝麻丸是老家人自己搓的，想要的点下方小黄车看看，给孩子们捧个场。","不买的也没事，点个关注，陪老周说说话就行。"];
 
+/* ===== 意林味：技术老前辈回忆体（岁月感慨开头 → 车间/厂里故事 → 励志隽语收尾） ===== */
+var YL_OPEN=["一晃三十多年了，我这人别的没学会，就是见了机器手痒。","前两年有件事挺轰动，我到现在还记得，说给你听听。","人老了觉少，天不亮就醒，醒着就想起厂里那些年。","你别嫌我啰嗦，我这把年纪，能说的都是旧事。"];
+var YL_ITEMS=[
+{t:"1977年的机房",p:["1977 年我在厂里当学徒，头一回见的计算机占半间屋，铁柜子一排，风扇响得像拖拉机","师傅跟我说，这东西记性好，你按错了它不会骂你，它只会给你一个错数"]},
+{t:"纸带散了",p:["那会儿改程序没有屏幕，先在纸上打孔，卷成一盘纸带塞进机器里读，改一处就得重新打一盘","有一回一盘纸带掉地上散了，我们四个人趴在地上接回去，接完天都亮了"]},
+{t:"手工重算地址",p:["七十年代那批老工程师修一台远在天上的机器，机上内存就几十 K，塞得满满当当没处放，只能把一段程序拆开塞进各处空隙里","每塞一段，跳转地址就得拿笔重算一遍，算错一个字整段就飞了。那时候没有调试，只有算准了再发出去"]},
+{t:"五寸软盘",p:["厂里第一台机器配的是五寸软盘，一张存不了多少东西，可我们把它当宝贝，专门做了硬纸套","那时候没有文档，只有人和人之间的信任——谁手里有盘，谁就是那台机器的主人"]},
+{t:"车间主任",p:["我们车间主任不懂技术，可他有一句话我记了一辈子：机器不骗人，骗人的是你自己没算清","每次出了故障他先不问谁的责任，先问数据对不对，这个顺序救过我们好几回"]},
+{t:"编译器的坑",p:["九几年接过一个老语言的活，编译器有个版本自己算错了，该减一的写成加一，查了半个月没人查出来","最后我拿汇编绕过去把它治好了。那时候我就明白了，电脑再聪明也是人造的，人造的东西就有毛病"]},
+{t:"没有IDE的年代",p:["那时候没有现在这些花哨工具，一行一行敲，敲错了从头查，一个分号能查到后半夜","没有自动补全，没有断点，只有一沓打印纸和一支红笔。可就是那几年，把底子打实了"]},
+{t:"手工对账",p:["月底结账，机器打出来一摞纸，我们几个人围着对，一个人念一个人划勾","对到天亮发现差三分钱，全屋子人反而笑了，因为知道差在哪儿就一定能修好"]},
+{t:"286进厂",p:["286 进厂那天，好几个人围着看，厂长亲自把防尘布掀开，跟揭幕一样","开机自检的时候屏幕上数字一格一格跳，屋里没人说话，都在听那个声音"]},
+{t:"机房里的白大褂",p:["进机房要换白大褂换拖鞋，空调是给机器吹的，人热得满头汗也不敢调","后来我才懂，那不是伺候机器，那是伺候一件你手里唯一能算清楚的东西"]},
+{t:"带徒弟",p:["我带过一个徒弟，聪明，一学就会，就是不肯往下看一层","我跟他说，你只会用别人的东西，总有一天会被别人的东西卡住。他当时不信，五年后回来跟我说，师傅你那年说得对"]},
+{t:"现在的年轻人",p:["现在倒好，一句话就能生成一整页代码，快得我都不敢眨眼","可我总想问一句：它生成的这行字，跑到机器里到底是怎么走的，你自己清楚吗"]},
+{t:"不检测就别发",p:["有一年我们改一段核心代码，本地模拟跑了三遍才敢上机器，谁也不敢省这一步","规矩到今天也没变：没验过的东西别发出去。这条路走熟了，一辈子不出大事"]},
+{t:"三十多年",p:["从借书自学到现在三十多年了，中间荣耀有过，公司的感情也伤过，有一阵子觉得自己被这个时代扔下了","可我没丢下它。到现在看见别人写的程序好，我还愿意扒开看看人家是怎么想的"]}
+];
+var YL_BRIDGE=["说到这儿我又想起一档子事。","这话得往前倒几十年。","你别急，这里头有个弯。","那时候的人，想法跟现在不一样。","这些事我平时不爱提，说出来怕你们笑。"];
+var YL_CLOSE=["那时候没有文档，只有人和人之间的信任。","前人不过是拿着手里那几张牌，在那个时候打出了最顺手的一张。","绕远的那条路，往往是唯一能走通的路。","工具会换代，肯往下看一层的人不会。","憋着一股不服气，比什么天赋都管用。","沉得住气的人，最后都不吃亏。","慢慢来，反而是最快的。"];
+
+/* ===== 模拟前排热评：捧场与拆台混着 ===== */
+var CMT_NAMES=["老张头","一只小土豆","电子管爱好者","前排小板凳","摸鱼的老王","学不会汇编","沉默的晶体管","早八人","半懂不懂的猫","阿菊的读者"];
+var CMT_TXT=["叔叔这经历能写本书。","所以到底为啥要分进程线程？","这条我都截图发我爸了，他说这就是他年轻时候。","投意林上。","古法编程临死前最后的幻想罢了。","您这个年代感是真的，我信。","70K 内存那段我查了，真有这么回事。","说得好，可现在 AI 也能写这个了。","别吹了，现在一个实习生顶您当年一屋子。","点赞，我们厂当年也是这么干的。","关键细节不对吧，那会儿哪有这么快的机器。","看完想给我师父打个电话。","您这手艺现在没人学了，可惜。","评论区比正文好看。","哈哈哈听得我想起我爷爷了。","这段读着像 AI 写的，但真好看。"];
+
 var $=function(s){return document.querySelector(s)};
 var out=$("#out"),cnt=$("#cnt"),timer=null,seq=[],idx=0,total=0;
 function r(n){return Math.floor(Math.random()*n)}
 function pick(a){return a[r(a.length)]}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=r(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
 function build(n,sell){
+  if($("#style").value==="yl")return buildYL(n,sell);
   var list=[OPEN,pick(OPEN2)],pool=shuffle(ITEMS),k=0;
   while(list.length<n-3){
     if(k>=pool.length)pool=shuffle(ITEMS),k=0;
@@ -116,16 +170,49 @@ function build(n,sell){
   if(sell)list.push(pick(SELL),pick(SELL));
   return list;
 }
+function buildYL(n,sell){
+  var list=[pick(YL_OPEN)],pool=shuffle(YL_ITEMS),k=0;
+  while(list.length<n-3){
+    if(k>=pool.length)pool=shuffle(YL_ITEMS),k=0;
+    var it=pool[k++],ps=shuffle(it.p);
+    if(Math.random()<.4)list.push(pick(YL_BRIDGE));
+    list.push(ps[0].replace(/[。！]$/,"")+"。");
+    for(var i=1;i<ps.length;i++)list.push(ps[i].replace(/[。！]$/,"")+"。");
+    if(Math.random()<.5)list.push(pick(REACT));
+    if(Math.random()<.12)list.push(pick(MOD));
+  }
+  list.push(pick(YL_CLOSE));
+  if(sell)list.push(pick(SELL));
+  return list;
+}
+function renderComments(){
+  var box=$("#cmtlist"),wrap=$("#cmt");
+  box.innerHTML="";
+  var n=4+Math.floor(Math.random()*3);
+  var names=shuffle(CMT_NAMES).slice(0,n),txts=shuffle(CMT_TXT);
+  for(var i=0;i<n;i++){
+    var d=document.createElement("div");d.className="cm";
+    var av=document.createElement("span");av.className="av";av.textContent=names[i].charAt(0);
+    var body=document.createElement("div");
+    var who=document.createElement("div");who.className="who";who.textContent=names[i];
+    var tx=document.createElement("div");tx.textContent=txts[i%txts.length];
+    body.appendChild(who);body.appendChild(tx);
+    var lk=document.createElement("span");lk.className="like";lk.textContent="👍 "+Math.floor(Math.random()*800+3);
+    d.appendChild(av);d.appendChild(body);d.appendChild(lk);
+    box.appendChild(d);
+  }
+  wrap.hidden=false;
+}
 function tick(){
   if(idx>=seq.length){done();return}
   var p=document.createElement("p");p.textContent=seq[idx++];out.appendChild(p);
   cnt.textContent="已唠 "+idx+" 段";
   timer=setTimeout(tick,seq[idx-1].length>36?420:190);
 }
-function done(){clearTimeout(timer);timer=null;$("#go").disabled=false;$("#stop").disabled=true;$("#copy").disabled=false;cnt.textContent="唠完了 · 共 "+idx+" 段"}
+function done(){clearTimeout(timer);timer=null;$("#go").disabled=false;$("#stop").disabled=true;$("#copy").disabled=false;cnt.textContent="唠完了 · 共 "+idx+" 段";if(idx>3)renderComments()}
 $("#go").onclick=function(){
   if(timer)done();
-  out.innerHTML="";idx=0;seq=build(+$("#n").value,$("#sell").checked);
+  out.innerHTML="";$("#cmt").hidden=true;$("#cmtlist").innerHTML="";idx=0;seq=build(+$("#n").value,$("#sell").checked);
   this.disabled=true;$("#stop").disabled=false;$("#copy").disabled=true;tick();
 };
 $("#stop").onclick=done;

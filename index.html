@@ -1,65 +1,69 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>北邮沙河干饭转盘（剔除教工三楼版）</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(circle at 50% 0,#2b1d3a 0,#120c1a 60%,#0a0710 100%);color:#f5eee6;display:flex;flex-direction:column;align-items:center;padding:18px 14px 28px}
-h1{font-size:22px;margin:4px 0 2px;letter-spacing:1px;text-shadow:0 0 12px #ff4fa3,0 0 26px #ff4fa3}
-.sub{font-size:12px;color:#c9a7d8;margin-bottom:12px}
-.modes{display:flex;gap:8px;margin-bottom:12px}
-.modes button{border:1px solid #ff7ac0;background:transparent;color:#ffb3dc;padding:6px 14px;border-radius:999px;font-size:13px}
-.modes button.on{background:#ff4fa3;color:#1a0f22;font-weight:700;box-shadow:0 0 14px #ff4fa3}
-.wrap{position:relative;width:min(88vw,360px);aspect-ratio:1}
-canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 0 18px rgba(255,79,163,.45))}
-#go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:82px;height:82px;border-radius:50%;border:3px solid #fff;background:linear-gradient(145deg,#ff4fa3,#ff8a3d);color:#fff;font-size:20px;font-weight:800;letter-spacing:2px;cursor:pointer;box-shadow:0 0 20px #ff4fa3}
-#go:disabled{opacity:.6;cursor:wait}
-.card{margin-top:16px;width:min(92vw,420px);background:rgba(255,255,255,.06);border:1px solid rgba(255,122,192,.35);border-radius:16px;padding:14px 16px;text-align:center;min-height:96px}
-#name{font-size:22px;font-weight:800;color:#ffe08a}
-#tip{margin-top:6px;font-size:15px;line-height:1.5}
-#price{margin-top:6px;font-size:13px;color:#9be7c4}
-.stats{margin-top:14px;width:min(92vw,420px);font-size:12px;color:#cbb8d6}
-.stats h2{font-size:13px;margin:0 0 6px;color:#ffb3dc;font-weight:600}
-.row{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
-.egg{margin-top:16px;font-size:11px;color:#8f7aa0;text-align:center;max-width:420px;line-height:1.6}
-footer{margin-top:10px;font-size:11px;color:#7d6c8c}
-</style></head><body>
-<h1>北邮沙河干饭转盘</h1><div class="sub">剔除教工三楼版 · 转一转，今晚吃啥不纠结</div>
-<div class="modes"><button id="m0" class="on">月初富裕版</button><button id="m1">月底吃土版</button></div>
-<div class="wrap"><canvas id="cv" width="600" height="600"></canvas><button id="go">开转</button></div>
-<div class="card"><div id="name">今晚吃啥</div><div id="tip">点中间的开转，让命运替你选窗口</div><div id="price"></div></div>
-<div class="stats"><h2>本次会话命中统计</h2><div id="st">还没有转过</div></div>
-<div class="egg">检测到你在找教工三楼？那边只对教职工开放，已被本转盘永久拉黑。</div>
-<footer>大肥狗 2026 · 数据全凭本人一张嘴，各窗口营业时间以现场为准</footer>
-<script>
-var ALL=[
-["学生餐厅一楼·基本伙",13,"踏实便宜，不知道吃啥就来这打两个菜",1,5],
-["学生餐厅二楼·智慧餐厅",15,"自己夹红烧鸡腿炒青菜，米饭一坨一坨但香",1,4.5],
-["学生餐厅三楼·南北风味",14,"特色窗口开到20:00，去晚了只剩汤",1,3],
-["风味一楼·肯德基/肯悦咖啡",25,"开到22点，疯狂星期四之外都嫌贵",0,2.5],
-["风味一楼·必胜客",45,"饭点取餐慢，团购券大多不能用",0,1],
-["风味二楼·小笼包/桂林米粉",15,"早餐午餐都扛得住",1,3],
-["风味三楼·烤盘饭/石锅拌饭",18,"滋啦一声，碳水快乐",0,3],
-["风味四楼·烤鸭饭/水煮",20,"想吃肉来这，别贪辣",0,2],
-["风味五楼·点菜包厢炒菜烤串",60,"晚餐到21:30，月初有钱才敢上楼",0,1.5],
-["教工餐厅一楼·蜜雪库迪醉面",12,"招牌肥肠面，9:30到21:30，雪王跟库迪挤一间小屋",1,3.5],
-["教工餐厅四楼·学生可去风味菜",16,"开到20:00，别走错楼层",0,2],
-["地超·虎头军煎饼",10,"小程序先下单，饭点排长队",1,4],
-["地超·永年新超市",8,"24小时，23点后无人扫码开门，关东煮烤肠冬天有烤红薯",1,3.5],
-["优鲜语烘焙·晚间打折面包",7,"晚上捡漏，跟我在好邻居顺面包一个路数",1,3],
-["雁西好邻居便利店",9,"雁西3号楼负一层，7:00到23:00，早上顺个面包",1,3],
-["宿舍楼下·白象老母鸡汤面",3.5,"三块多一包，汤还行，月底靠它顶夜宵",1,3],
-["西门外500m·比格披萨自助/烤肉",80,"出西门往南走，聚餐才去",0,0.8],
-["西门外1km·隆兴物美商圈",40,"呷哺达美乐紫光园都在那，来回一小时起步",0,0.8]];
-var POOR=[0,1,11,12,13,14,15];
-var COLORS=["#ff4fa3","#ff8a3d","#ffd23f","#3ddc97","#3ab0ff","#8b6cff","#ff6b6b","#2ec4b6","#f7a1c4","#ffb85c","#7ae582","#6cd4ff"];
-var mode=0,hits={},rot=0,busy=false,cv=document.getElementById("cv"),ctx=cv.getContext("2d");
-function pool(){return mode?POOR.map(function(i){return ALL[i]}):ALL}
-function draw(){var p=pool(),n=p.length,seg=Math.PI*2/n;ctx.clearRect(0,0,600,600);ctx.save();ctx.translate(300,300);ctx.rotate(rot);
-for(var i=0;i<n;i++){ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,280,i*seg,(i+1)*seg);ctx.closePath();ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();ctx.strokeStyle="#1a0f22";ctx.lineWidth=3;ctx.stroke();
-ctx.save();ctx.rotate(i*seg+seg/2);ctx.fillStyle="#1a0f22";ctx.font="bold 22px system-ui,sans-serif";ctx.textAlign="right";ctx.textBaseline="middle";var t=p[i][0].split("·");ctx.fillText(t[0].slice(0,8),258,0);if(t[1]){ctx.font="16px system-ui,sans-serif";ctx.fillText(t[1].slice(0,9),258,24)}ctx.restore()}
-ctx.beginPath();ctx.arc(0,0,292,0,Math.PI*2);ctx.strokeStyle="#ff4fa3";ctx.lineWidth=6;ctx.stroke();ctx.restore();
-ctx.beginPath();ctx.moveTo(300,16);ctx.lineTo(282,52);ctx.lineTo(318,52);ctx.closePath();ctx.fillStyle="#fff";ctx.fill()}
-function pick(){var p=pool(),tot=0,i;for(i=0;i<p.length;i++)tot+=p[i][4];var r=Math.random()*tot;for(i=0;i<p.length;i++){r-=p[i][4];if(r<=0)return i}return 0}
-function stat(){var k=Object.keys(hits);if(!k.length){document.getElementById("st").textContent="还没有转过";return}var s=k.sort(function(a,b){return hits[b]-hits[a]}).map(function(a){return '<div class="row"><span>'+a+'</span><span>'+hits[a]+' 次</span></div>'});document.getElementById("st").innerHTML=s.join("")}
-document.getElementById("go").onclick=function(){if(busy)return;busy=true;this.disabled=true;var p=pool(),n=p.length,seg=Math.PI*2/n,idx=pick(),target=-Math.PI/2-(idx*seg+seg/2)+Math.PI*2*6+(Math.random()-.5)*seg*.6,start=rot% (Math.PI*2),t0=performance.now(),dur=4200;
-(function step(t){var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4);rot=start+(target-start)*e;draw();if(k<1){requestAnimationFrame(step)}else{var it=p[idx];document.getElementById("name").textContent=it[0];document.getElementById("tip").textContent=it[2];document.getElementById("price").textContent="参考人均 ¥"+it[1];hits[it[0]]=(hits[it[0]]||0)+1;stat();busy=false;document.getElementById("go").disabled=false}})(t0)};
-document.getElementById("m0").onclick=function(){if(busy)return;mode=0;this.classList.add("on");document.getElementById("m1").classList.remove("on");draw()};
-document.getElementById("m1").onclick=function(){if(busy)return;mode=1;this.classList.add("on");document.getElementById("m0").classList.remove("on");draw()};
-draw();
-</script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大肥狗的小破站 · 作品目录</title>
+<meta name="description" content="北邮沙河大一男生的折腾页：干饭转盘、老爷爷生成器、大模型训练科普、简历 PDF。">
+<style>
+:root{
+  --font-sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:Georgia,"Times New Roman","Songti SC","Noto Serif SC","SimSun",serif;
+  --bg:#15181d;--card:#1c2027;--card2:#22272f;--line:#2c313a;
+  --ink:#e9ecf1;--dim:#98a1ad;--accent:#ffb454;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);line-height:1.75;
+  background-image:radial-gradient(circle at 20% -10%,#2a2116 0,transparent 45%),radial-gradient(circle at 90% 0,#1b2430 0,transparent 40%)}
+a{color:var(--accent)}
+.wrap{max-width:880px;margin:0 auto;padding:64px 20px 40px}
+.kicker{color:var(--accent);font-size:13px;letter-spacing:3px;margin:0 0 12px}
+h1{font-family:var(--font-serif);font-size:38px;line-height:1.25;margin:0 0 14px;font-weight:700}
+.lead{color:var(--dim);font-size:16px;margin:0 0 8px;max-width:640px}
+h2{font-size:15px;color:var(--dim);font-weight:600;margin:44px 0 16px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
+  text-decoration:none;color:inherit;transition:border-color .15s,background .15s,transform .15s}
+.card:hover,.card:focus-visible{background:var(--card2);border-color:var(--accent);transform:translateY(-2px);outline:none}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:600;color:var(--ink)}
+.card p{margin:0;color:var(--dim);font-size:14.5px}
+.card .tag{display:inline-block;margin-top:12px;font-size:12px;color:var(--accent);border:1px solid var(--line);
+  border-radius:999px;padding:2px 10px}
+footer{max-width:880px;margin:56px auto 0;padding:20px 20px 60px;border-top:1px solid var(--line);
+  color:var(--dim);font-size:13px}
+footer a{color:var(--dim);text-decoration:none;border-bottom:1px dashed var(--line)}
+@media(max-width:520px){h1{font-size:29px}.wrap{padding-top:44px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="kicker">北 邮 沙 河</p>
+<h1>大肥狗的小破站</h1>
+<p class="lead">北邮沙河计院大一，白天上课，晚上瞎折腾。下面是几件已经上线的小东西，都是单文件、没后端、没追踪，断网也能打开。</p>
+<h2>作品目录</h2>
+<div class="grid">
+  <a class="card" href="wheel/">
+    <h3>北邮沙河干饭转盘</h3>
+    <p>剔除教工三楼版。转一转，今晚吃啥不纠结，还有月初富裕版和月底吃土版两套池子。</p>
+    <span class="tag">/wheel/</span>
+  </a>
+  <a class="card" href="grandpa/">
+    <h3>沙河老周唠计算机</h3>
+    <p>一个不调用任何大模型的老爷爷直播体生成器，纯词表往外冒段子，还能换「意林味老前辈」的腔调。</p>
+    <span class="tag">/grandpa/</span>
+  </a>
+  <a class="card" href="llm101/">
+    <h3>一个模型是怎么被喂大的</h3>
+    <p>预训练、中训练、后训练、OPD 蒸馏、模型合并，用你熟悉的上学流程讲一遍，不摆公式。</p>
+    <span class="tag">/llm101/</span>
+  </a>
+  <a class="card" href="cv.pdf">
+    <h3>大一版简历</h3>
+    <p>一页 PDF，照着北邮学术 CV 的模板排的。内容都是真的，就是还很少。</p>
+    <span class="tag">/cv.pdf</span>
+  </a>
+</div>
+</main>
+<footer>北邮沙河 大肥狗 的折腾页 · <a href="https://github.com/Bigfatdog2026/bigfatdog2026.github.io">源码在 GitHub</a></footer>
+</body>
+</html>
