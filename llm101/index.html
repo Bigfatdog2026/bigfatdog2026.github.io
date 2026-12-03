@@ -40,6 +40,15 @@ p{margin:10px 0}
 table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px}
 th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
 th{background:#1c2128;color:var(--dim);font-weight:600;white-space:nowrap}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;border-radius:10px}
+.tw>table{margin:0;min-width:100%}
+@media(max-width:700px){
+  .tw{border:1px solid var(--line)}
+  th{white-space:normal}
+  .formula{font-size:12.5px;padding:10px 12px}
+  main{padding-left:16px;padding-right:16px}
+  header{padding-left:16px;padding-right:16px}
+}
 code{font-family:"JetBrains Mono",Consolas,monospace;background:#1f2630;border-radius:4px;padding:1px 6px;font-size:.9em;color:#ffd9a0}
 .formula{font-family:"JetBrains Mono",Consolas,monospace;background:#0b0f14;border:1px dashed var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;color:#cfe3ff;font-size:14px;overflow-x:auto;white-space:pre}
 .note{color:var(--dim);font-size:13.5px}
@@ -201,7 +210,7 @@ OPD（在线 / on-policy）：学生自己写 → 老师逐 token 实时打分
 </div>
 
 <h3>主流做法</h3>
-<table>
+<div class="tw"><table>
 <tr><th>方法</th><th>核心思想</th><th>特点</th></tr>
 <tr><td><b>权重平均 / Model Soup</b></td><td>把同一模型不同训练轮次、不同超参或不同随机种子得到的若干个副本，参数直接取平均；可按验证集表现贪心挑选着加（Greedy Soup）。</td><td>最朴素，常能免费涨点、更稳更鲁棒。前提是这些副本来自同一次训练的相近轨迹，否则平均完可能谁也不像。</td></tr>
 <tr><td><b>任务算术 / 任务向量</b></td><td>定义任务向量 Δ = 微调后的权重 − 基座权重，它代表「这次微调学到的改动方向」。把不同任务的 Δ 相加、相减、缩放后再加回基座，就能组合或放大能力。</td><td>让它更懂 X：基座 + Δ<sub>X</sub>；想压住某些坏习惯：减去对应的 Δ。也能造出「越调越会写诗」的效果。</td></tr>
@@ -210,7 +219,7 @@ OPD（在线 / on-policy）：学生自己写 → 老师逐 token 实时打分
 <tr><td><b>SLERP / 球面插值</b></td><td>把两组权重看成高维空间里的方向，沿球面走一条最短弧做插值，而不是简单连直线取平均。</td><td>保留原模型各自的方向和模长，两个模型融合时常用。</td></tr>
 <tr><td><b> Frankenmerge / 层堆叠</b></td><td>不混参数，直接把 A 的第 1–12 层和 B 的第 13–24 层拼起来；或把已有模型的层重复几遍来免费加深（Depth Upscaling）。</td><td>像弗兰肯斯坦拼尸块，粗暴但偶有奇效，很多小模型靠这招多涨几分。</td></tr>
 <tr><td><b>MoE 化 / Upcycling</b></td><td>把多个各自微调过的同源模型改造成混合专家模型里的不同专家，前面加一个路由器，每次只激活一两个专家。</td><td>比单模型合并更贵，但专家之间不再互相干扰，是「合并」思想在架构层面的延伸。</td></tr>
-</table>
+</table></div>
 
 <h3>什么时候好使，什么时候翻车</h3>
 <div class="grid2">
@@ -223,14 +232,14 @@ OPD（在线 / on-policy）：学生自己写 → 老师逐 token 实时打分
 <!-- ============ table ============ -->
 <section id="table" style="--x:#8b949e">
 <h2><i>速查</i>四阶段对照表</h2>
-<table>
+<div class="tw"><table>
 <tr><th>阶段</th><th>数据长什么样</th><th>学习信号</th><th>主要产出能力</th><th>算力占比</th></tr>
 <tr><td style="color:var(--a)"><b>预训练</b></td><td>海量无标注文本、代码</td><td>下一个 token 的交叉熵</td><td>世界知识、语言能力、基础推理雏形</td><td>最大头，通常 90% 以上</td></tr>
 <tr><td style="color:var(--b)"><b>中训练</b></td><td>精挑的高质量数据、合成教材、长文档</td><td>仍是下一个 token，但学习率退火、配比上调</td><td>代码数学强化、长上下文、领域知识</td><td>预训练尾部的几个百分点</td></tr>
 <tr><td style="color:var(--c)"><b>后训练</b></td><td>问答示范对、偏好排序对、可判对错的题目</td><td>SFT 模仿 → 偏好奖励 → 可验证奖励</td><td>听指令、会对话、会推理、安全边界</td><td>小，但决定用户体感</td></tr>
 <tr><td style="color:#7aa2ff"><b>OPD 蒸馏</b></td><td>学生自己在线采样，专家按领域给逐 token 分布</td><td>反向 KL，老师对学生轨迹每个位置打分</td><td>把数学/代码/写作等多个 RL 专家的能力合进一个学生</td><td>远低于各自做 RL，高于权重合并</td></tr>
 <tr><td style="color:var(--d)"><b>模型合并</b></td><td>不需要新数据，只要若干个训好的权重</td><td>无梯度更新，纯参数运算</td><td>把多个专长装进一个模型</td><td>几乎为零</td></tr>
-</table>
+</table></div>
 <p class="note">不同厂商的叫法不完全一致：中训练有时被直接归进预训练的最后阶段，有时又被算作后训练的第一步；也有的把「中期训练」专指多模态对齐。看论文时认它的实质动作，别认名字。</p>
 </section>
 
