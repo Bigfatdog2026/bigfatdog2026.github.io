@@ -1,0 +1,29 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 1385,
+      "sha256": "968de0e22f6eee81daf686b9e1e166818d2b39172c5cbeff4ac2a146f0f1352b"
+    },
+    "cv.pdf": {
+      "bytes": 627105,
+      "sha256": "a941669d345f20723259a9bbe77bc0787bd96182a5661d24d5ed83edf4e7bd6a"
+    },
+    "grandpa/index.html": {
+      "bytes": 27043,
+      "sha256": "457c909866d19a07c2c2061724c1379b7ceddae349faf5588b8a748fd903d32f"
+    },
+    "index.html": {
+      "bytes": 3836,
+      "sha256": "263c08f831762242ad47de0efa9994e71f48c6874902bdd4da6026a57bb2c2de"
+    },
+    "llm101/index.html": {
+      "bytes": 29813,
+      "sha256": "1974fdfbef0edf270bfa3a1f72e21ba706b43de00d3a80be3312247d2e8f2bf5"
+    },
+    "wheel/index.html": {
+      "bytes": 8152,
+      "sha256": "2a5e24abc20b0cfe88cf15a9c93afdda63d24b1c31035b1428bc659cf97dac01"
+    }
+  },
+  "version": 1
+}

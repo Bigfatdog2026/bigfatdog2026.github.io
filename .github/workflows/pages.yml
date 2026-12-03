@@ -1,0 +1,227 @@
+name: Pages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rollback_tag:
+        description: 'Verified Pages release tag. Leave empty to publish main.'
+        type: string
+      reason:
+        description: 'Reason recorded in the public audit asset for a rollback.'
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  queue: max
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  check:
+    name: Pages CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.source.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test baseline, artifact and rollback checks
+        run: python3 -B -m unittest discover -s .github/scripts
+      - name: Verify and round-trip the proposed site
+        if: ${{ !inputs.rollback_tag }}
+        run: |
+          python3 .github/scripts/pages.py build "$RUNNER_TEMP/site.zip"
+          python3 .github/scripts/pages.py restore .github/pages-baseline.json "$RUNNER_TEMP/site.zip" "$RUNNER_TEMP/site"
+      - name: Check the production publishing source
+        id: source
+        if: github.repository == 'Bigfatdog2026/bigfatdog2026.github.io' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          if [[ "$source" == workflow ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          elif [[ "$source" == legacy && "$GITHUB_EVENT_NAME" == push ]]; then
+            echo 'Pages is still configured to publish from a branch.'
+          else
+            echo '::error::Set Settings > Pages > Source to GitHub Actions before running a deployment.'
+            exit 1
+          fi
+
+  prepare:
+    name: Verify deployment artifact
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      source_commit: ${{ steps.snapshot.outputs.source_commit }}
+      artifact_name: ${{ steps.snapshot.outputs.artifact_name }}
+      bundle_name: ${{ steps.snapshot.outputs.bundle_name }}
+      pages_artifact_id: ${{ steps.pages_artifact.outputs.artifact_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve the current baseline or an immutable rollback release
+        id: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLBACK_TAG: ${{ inputs.rollback_tag }}
+          ROLLBACK_REASON: ${{ inputs.reason }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]]; then
+            echo '::error::main advanced. Run the workflow again from its current revision.'
+            exit 1
+          fi
+          bundle="$RUNNER_TEMP/bundle"
+          mkdir "$bundle"
+          if [[ -z "$ROLLBACK_TAG" ]]; then
+            if [[ -n "$ROLLBACK_REASON" ]]; then
+              echo '::error::Provide a release tag with the rollback reason.'
+              exit 1
+            fi
+            source_commit="$GITHUB_SHA"
+            cp .github/pages-baseline.json "$bundle/baseline.json"
+            python3 .github/scripts/pages.py build "$bundle/site.zip"
+          else
+            if [[ ! "$ROLLBACK_TAG" =~ ^pages-[0-9]+-[0-9]+$ || ! "$ROLLBACK_REASON" =~ [^[:space:]] ]]; then
+              echo '::error::Rollback requires a Pages release tag and a reason.'
+              exit 1
+            fi
+            immutable=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$ROLLBACK_TAG" --jq '.immutable and (.draft | not)')
+            if [[ "$immutable" != true ]]; then
+              echo '::error::The rollback release must be published and immutable.'
+              exit 1
+            fi
+            gh release download "$ROLLBACK_TAG" --dir "$bundle" --pattern site.zip --pattern baseline.json --pattern deployment.json
+            for asset in site.zip baseline.json deployment.json; do
+              gh release verify-asset "$ROLLBACK_TAG" "$bundle/$asset" >/dev/null
+            done
+            source_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$ROLLBACK_TAG" --jq .sha)
+            archive_sha=$(sha256sum < "$bundle/site.zip" | cut -d ' ' -f1)
+            baseline_sha=$(sha256sum < "$bundle/baseline.json" | cut -d ' ' -f1)
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg tag "$ROLLBACK_TAG" --arg source "$source_commit" \
+              --arg archive "$archive_sha" --arg baseline "$baseline_sha" \
+              '.version == 1 and .result == "verified" and .repository == $repo and .release == $tag
+               and .source_commit == $source and .site_sha256 == $archive and .baseline_sha256 == $baseline' \
+              "$bundle/deployment.json" >/dev/null
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GITHUB_REPOSITORY/contents/.github/pages-baseline.json?ref=$source_commit" > "$RUNNER_TEMP/source-baseline.json"
+            if ! cmp -s "$bundle/baseline.json" "$RUNNER_TEMP/source-baseline.json"; then
+              echo '::error::The release baseline differs from the baseline committed at its tag.'
+              exit 1
+            fi
+          fi
+          python3 .github/scripts/pages.py restore "$bundle/baseline.json" "$bundle/site.zip" "$RUNNER_TEMP/site"
+          echo "source_commit=$source_commit" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "bundle_name=pages-snapshot-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Upload the rollback bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.snapshot.outputs.bundle_name }}
+          path: |
+            ${{ runner.temp }}/bundle/site.zip
+            ${{ runner.temp }}/bundle/baseline.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload the verified Pages tree
+        id: pages_artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          name: ${{ steps.snapshot.outputs.artifact_name }}
+          path: ${{ runner.temp }}/site
+          retention-days: 7
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publish the verified tree
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.prepare.outputs.artifact_name }}
+
+  archive:
+    name: Verify the live site and archive the release
+    needs: [prepare, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.prepare.outputs.bundle_name }}
+          path: ${{ runner.temp }}/bundle
+      - name: Recheck the snapshot and the published bytes
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          bundle="$RUNNER_TEMP/bundle"
+          python3 .github/scripts/pages.py restore "$bundle/baseline.json" "$bundle/site.zip" "$RUNNER_TEMP/archive-tree"
+          python3 .github/scripts/pages.py smoke "$bundle/baseline.json" "$PAGE_URL" --attempts 12
+      - name: Publish the snapshot and its audit record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          SOURCE_COMMIT: ${{ needs.prepare.outputs.source_commit }}
+          PAGES_ARTIFACT_ID: ${{ needs.prepare.outputs.pages_artifact_id }}
+          ROLLBACK_TAG: ${{ inputs.rollback_tag }}
+          ROLLBACK_REASON: ${{ inputs.reason }}
+        run: |
+          tag="pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          bundle="$RUNNER_TEMP/bundle"
+          archive_sha=$(sha256sum < "$bundle/site.zip" | cut -d ' ' -f1)
+          baseline_sha=$(sha256sum < "$bundle/baseline.json" | cut -d ' ' -f1)
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg tag "$tag" --arg source "$SOURCE_COMMIT" \
+            --arg workflow "$GITHUB_WORKFLOW_SHA" --arg run_id "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            --arg run_url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arg actor "$GITHUB_ACTOR" --arg triggered_by "$GITHUB_TRIGGERING_ACTOR" --arg url "$PAGE_URL" \
+            --arg artifact_id "$PAGES_ARTIFACT_ID" \
+            --arg checked_at "$(date -u +%FT%TZ)" --arg archive "$archive_sha" --arg baseline "$baseline_sha" \
+            --arg previous "$ROLLBACK_TAG" --arg reason "$ROLLBACK_REASON" \
+            '{version: 1, result: "verified", repository: $repo, release: $tag, source_commit: $source,
+              workflow_commit: $workflow, run_id: $run_id, run_attempt: $attempt, run_url: $run_url,
+              actor: $actor, triggered_by: $triggered_by, deployed_url: $url, verified_at: $checked_at, pages_artifact_id: $artifact_id,
+              site_sha256: $archive, baseline_sha256: $baseline, rollback_of: ($previous | select(length > 0) // null),
+              reason: ($reason | select(length > 0) // null)}' > "$bundle/deployment.json"
+          gh release create "$tag" "$bundle/site.zip" "$bundle/baseline.json" "$bundle/deployment.json" \
+            --target "$SOURCE_COMMIT" --draft --title "Pages $tag" \
+            --notes "Verified Pages snapshot for $SOURCE_COMMIT. See deployment.json for the audit record."
+          gh release edit "$tag" --draft=false --latest=false
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" != true ]]; then
+            echo '::error::Enable immutable releases in repository settings and run Pages again to seal a new snapshot.'
+            exit 1
+          fi
+          printf '### Verified Pages deployment\n\n- [Archived snapshot](%s/%s/releases/tag/%s)\n- Source commit `%s`\n- Archive SHA-256 `%s`\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$tag" "$SOURCE_COMMIT" "$archive_sha" >> "$GITHUB_STEP_SUMMARY"
