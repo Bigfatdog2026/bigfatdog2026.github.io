@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switch 游戏推荐转盘 · 大肥狗的小破站</title>
+<meta name="description" content="二十款真 Switch 游戏，按类型标签筛一筛，点一下转盘随机抽出今晚玩什么。">
+<style>
+:root{
+  --font:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
+  --paper:#f7f0dc;--paper2:#fffaf0;--ink:#1f3b32;--ink2:#3a564b;--muted:#6f6651;
+  --red:#b4452c;--red2:#8e3320;--line:#ddcfaa;--shade:#ece1c4;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.75;
+  background-image:radial-gradient(circle at 12% -8%,#f3e4c0 0,transparent 46%),radial-gradient(circle at 95% 4%,#e6ecd9 0,transparent 42%)}
+a{color:var(--red)}
+.wrap{max-width:820px;margin:0 auto;padding:52px 20px 40px}
+.back{display:inline-block;color:var(--ink2);text-decoration:none;font-size:14px;border-bottom:1px dashed var(--line);margin-bottom:26px}
+.back:hover,.back:focus-visible{color:var(--red);border-color:var(--red);outline:none}
+.kicker{color:var(--red);font-size:13px;letter-spacing:3px;margin:0 0 10px;font-weight:600}
+h1{font-size:40px;line-height:1.2;margin:0 0 14px;font-weight:800;letter-spacing:1px}
+.lead{color:var(--muted);margin:0;max-width:620px;font-size:16px}
+h2{font-size:14px;color:var(--muted);font-weight:600;margin:34px 0 12px;letter-spacing:2px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;line-height:1.5;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--paper2);color:var(--ink2);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.chip small{opacity:.65;margin-left:4px;font-size:12px}
+.chip:hover{border-color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:focus-visible,.spin:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.count{color:var(--muted);font-size:14px;margin:14px 0 0}
+.count b{color:var(--red);font-weight:700}
+.stage{margin-top:22px;background:var(--ink);color:var(--paper);border-radius:20px;padding:30px 26px 28px;text-align:center;
+  box-shadow:0 14px 30px -18px rgba(31,59,50,.55)}
+.slot{font-size:13px;letter-spacing:3px;color:#c9c39c;margin:0 0 6px}
+.reel{font-size:28px;font-weight:800;min-height:2.6em;display:flex;align-items:center;justify-content:center;line-height:1.3;padding:0 4px}
+.reel.rolling{color:#f0d9a6}
+.spin{font:inherit;font-size:20px;font-weight:700;letter-spacing:4px;margin-top:16px;padding:13px 46px;border:none;border-radius:999px;
+  background:var(--red);color:#fff8e8;cursor:pointer;transition:transform .1s,background .15s}
+.spin:hover{background:#c65136}
+.spin:active{transform:scale(.97)}
+.spin[disabled]{opacity:.65;cursor:default;transform:none}
+.hint{color:#c9c39c;font-size:13px;margin:12px 0 0}
+.result{margin-top:20px;background:var(--paper2);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:16px;padding:24px 26px 22px;
+  box-shadow:0 10px 24px -20px rgba(31,59,50,.5)}
+.result[hidden]{display:none}
+.result.pop{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.tags li{font-size:12.5px;padding:2px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);background:var(--paper)}
+.tags li:first-child{background:#f6e2d6;border-color:#ecc3b0;color:var(--red2)}
+.result h3{margin:0 0 8px;font-size:30px;line-height:1.3;font-weight:800}
+.verdict{margin:0;font-size:19px;color:var(--ink);line-height:1.7}
+.verdict::before{content:"「";color:var(--red)}
+.verdict::after{content:"」";color:var(--red)}
+.meta{margin:14px 0 0;color:var(--muted);font-size:13.5px}
+footer{max-width:820px;margin:40px auto 0;padding:18px 20px 56px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:520px){h1{font-size:30px}.wrap{padding-top:38px}.reel{font-size:23px}.stage{padding:26px 16px 24px}.spin{padding:12px 38px}.result h3{font-size:25px}.verdict{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.result.pop{animation:none}.spin,.chip{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="./">← 返回大肥狗的小破站</a>
+<p class="kicker">今 晚 玩 啥</p>
+<h1>Switch 游戏推荐转盘</h1>
+<p class="lead">选择困难症专用。二十款都是真上架过的 Switch 游戏，先按类型把池子筛小，再让转盘替你拍板。</p>
+
+<h2>按类型筛选</h2>
+<div class="filters" id="filters" role="group" aria-label="按类型筛选游戏"></div>
+<p class="count" id="count"></p>
+
+<section class="stage" aria-label="转盘">
+  <p class="slot">本 轮 候 选</p>
+  <div class="reel" id="reel" aria-live="polite">准备好了就点下面</div>
+  <button class="spin" id="spin" type="button">转一下</button>
+  <p class="hint">只在当前筛选出的池子里抽，同一款不会连着中两次</p>
+</section>
+
+<article class="result" id="result" aria-live="polite" hidden>
+  <ul class="tags" id="rTags"></ul>
+  <h3 id="rTitle"></h3>
+  <p class="verdict" id="rVerdict"></p>
+  <p class="meta" id="rMeta"></p>
+</article>
+</main>
+<footer>评语纯属大肥狗个人口味，游戏名与商标归各自厂商所有 · <a href="https://github.com/Bigfatdog2026/bigfatdog2026.github.io">源码在 GitHub</a></footer>
+<script>
+(function(){
+  'use strict';
+  var GAMES = [
+    { t: '塞尔达传说 旷野之息', c: '爬出初始台地，才知道什么叫自由', tags: ['开放世界', '动作冒险'] },
+    { t: '塞尔达传说 王国之泪', c: '究极手一粘，木板加火箭真能上天', tags: ['开放世界', '动作冒险'] },
+    { t: '超级马力欧 奥德赛', c: '帽子一甩就附身，每个国家都有新花样', tags: ['开放世界', '动作冒险'] },
+    { t: '马力欧卡丁车8 豪华版', c: '蓝龟壳专治领跑，友谊到此为止', tags: ['竞技对战', '聚会同乐'] },
+    { t: '斯普拉遁3', c: '三分钟一局，涂地比击杀更上头', tags: ['竞技对战'] },
+    { t: '集合啦！动物森友会', c: '还完房贷钓钓鱼，岛上时间过得慢', tags: ['休闲经营'] },
+    { t: '宝可梦 朱／紫', c: '帧数先将就一下，野外抓宝是真香', tags: ['开放世界', '角色扮演'] },
+    { t: '火焰纹章 风花雪月', c: '白天教书晚上出征，哪个学生都舍不得练废', tags: ['角色扮演', '剧情策略'] },
+    { t: '异度神剑3', c: '六个人跑图看风景，结局后劲太大了', tags: ['角色扮演'] },
+    { t: '任天堂明星大乱斗 特别版', c: '一百多个斗士，四个人挤一张沙发', tags: ['竞技对战', '聚会同乐'] },
+    { t: '超级马力欧兄弟 惊奇', c: '大象变形钻水管，四人联机吵翻天', tags: ['动作冒险', '聚会同乐'] },
+    { t: '星之卡比 探索发现', c: '粉团子塞满嘴就变形，双人带娃首选', tags: ['动作冒险', '聚会同乐'] },
+    { t: '密特罗德 生存恐惧', c: '被机器人追着跑，手心全程是汗', tags: ['动作冒险', '硬核挑战'] },
+    { t: '皮克敏4', c: '指挥一群小可爱搬货拆家，一天不够用', tags: ['休闲经营'] },
+    { t: '健身环大冒险', c: '宅家深蹲打怪，玩完腿抖三天', tags: ['硬核挑战'] },
+    { t: '世界游戏大全51', c: '五子棋到保龄球大杂烩，过年哄亲戚神器', tags: ['聚会同乐'] },
+    { t: '空洞骑士', c: '圣巢地图全靠背，小虫子也会教你做人', tags: ['动作冒险', '硬核挑战'] },
+    { t: '哈迪斯', c: '死了就回老家，越死越强的爽快肉鸽', tags: ['动作冒险', '硬核挑战'] },
+    { t: '星露谷物语', c: '种田钓鱼追对象，一抬头天亮了', tags: ['休闲经营', '角色扮演'] },
+    { t: '十三机兵防卫圈', c: '十三个人拼一个真相，叙事结构是艺术品', tags: ['剧情策略'] }
+  ];
+  var TAGS = ['开放世界','角色扮演','动作冒险','竞技对战','聚会同乐','休闲经营','硬核挑战','剧情策略'];
+  var $ = function(id){ return document.getElementById(id); };
+  var filters = $('filters'), reel = $('reel'), spin = $('spin'), count = $('count'), result = $('result');
+  var active = '全部', last = null, timer = null, spinning = false;
+
+  function pool(){ return active === '全部' ? GAMES.slice() : GAMES.filter(function(g){ return g.tags.indexOf(active) !== -1; }); }
+  function countOf(tag){ return tag === '全部' ? GAMES.length : GAMES.filter(function(g){ return g.tags.indexOf(tag) !== -1; }).length; }
+
+  function buildFilters(){
+    ['全部'].concat(TAGS).forEach(function(tag){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.setAttribute('data-tag', tag);
+      b.setAttribute('aria-pressed', tag === active ? 'true' : 'false');
+      b.appendChild(document.createTextNode(tag));
+      var s = document.createElement('small'); s.textContent = countOf(tag); b.appendChild(s);
+      b.addEventListener('click', function(){ setActive(tag); });
+      filters.appendChild(b);
+    });
+  }
+  function refreshFilters(){
+    Array.prototype.forEach.call(filters.children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-tag') === active ? 'true' : 'false'); });
+  }
+  function setActive(tag){
+    if(spinning || tag === active) return;
+    active = tag; last = null; refreshFilters();
+    result.hidden = true; reel.classList.remove('rolling'); reel.textContent = '池子换好了，再转一次';
+    updateCount();
+  }
+  function updateCount(){
+    var n = pool().length;
+    count.innerHTML = '';
+    count.appendChild(document.createTextNode('当前池子：'));
+    var b = document.createElement('b'); b.textContent = n; count.appendChild(b);
+    count.appendChild(document.createTextNode(' 款' + (active === '全部' ? '（全部游戏）' : '（含「' + active + '」标签）')));
+    spin.disabled = n === 0;
+  }
+
+  function pick(){
+    var p = pool();
+    if(p.length === 0) return null;
+    if(p.length === 1) return p[0];
+    var cand = p.filter(function(g){ return g.t !== last; });
+    var i = Math.floor(Math.random() * cand.length);
+    if(!(i >= 0 && i < cand.length)) i = 0;   // 个别被改过的随机源兜底
+    return cand[i];
+  }
+
+  function show(g){
+    var p = pool();
+    $('rTitle').textContent = g.t;
+    $('rVerdict').textContent = g.c;
+    var ul = $('rTags'); ul.innerHTML = '';
+    g.tags.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    $('rMeta').textContent = '从「' + active + '」池子的 ' + p.length + ' 款里抽中 · 全站共 ' + GAMES.length + ' 款候选';
+    result.hidden = false; result.classList.remove('pop');
+    void result.offsetWidth; result.classList.add('pop');
+    reel.classList.remove('rolling'); reel.textContent = g.t;
+    last = g.t;
+  }
+
+  function roll(){
+    if(spinning) return;
+    var winner = pick(); if(!winner) return;
+    var p = pool();
+    spinning = true; spin.disabled = true; spin.textContent = '转着呢'; result.hidden = true;
+    reel.classList.add('rolling');
+    var t0 = Date.now(), DURATION = 1500, gap = 60;
+    timer = setTimeout(function tick(){
+      var elapsed = Date.now() - t0;
+      if(elapsed >= DURATION){
+        spinning = false; spin.disabled = false; spin.textContent = '再转一下';
+        show(winner); return;
+      }
+      var r = p[Math.floor(Math.random() * p.length)] || winner;
+      reel.textContent = r.t;
+      gap = 55 + Math.round(110 * Math.pow(elapsed / DURATION, 3));   // 越转越慢
+      timer = setTimeout(tick, gap);
+    }, gap);
+  }
+
+  buildFilters(); updateCount();
+  spin.addEventListener('click', roll);
+  document.addEventListener('keydown', function(e){ if((e.key === ' ' || e.key === 'Enter') && e.target === document.body){ e.preventDefault(); roll(); } });
+
+  // 供本地自测读取，不影响页面
+  if(typeof module === 'object' && module.exports){ module.exports = { GAMES: GAMES, TAGS: TAGS }; }
+})();
+</script>
+</body>
+</html>
