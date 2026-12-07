@@ -40,6 +40,10 @@ h1{font-family:var(--font-serif);font-weight:600}
 .sub,.hint{color:#9a9384}
 select,button{background:#20252d;border-color:#2c313a;color:#e9e3d6;font-family:var(--font-sans)}
 button.go{background:#e0a45c;border-color:#e0a45c;color:#1a1d22}
+/* .panel 等基础样式里的 display:flex 会盖过 [hidden] 的默认隐藏，这里显式补一条，保证碰瓷体模式下按钮/下拉真能藏能显 */
+[hidden]{display:none!important}
+button#reroll{border-color:#e0a45c;color:#f0c98a;font-weight:600}
+button#reroll:hover:not(:disabled){background:#2a2418}
 #out{font-family:var(--font-serif);color:#efe8da}
 #out p:first-child{color:#f0c98a}
 .backlink{display:inline-block;margin:14px 0 0 22px;padding:6px 14px;border:1px solid #2c313a;border-radius:999px;
@@ -58,21 +62,22 @@ button.go{background:#e0a45c;border-color:#e0a45c;color:#1a1d22}
 <a class="backlink" href="../">← 返回目录</a>
 <header>
 <h1><span class="seal">唠</span>沙河老周唠计算机</h1>
-<p class="sub">一个不调用任何大模型的老爷爷直播体生成器。词表 + 话头搭桥，一段一段往外冒，越划越长。</p>
+<p class="sub">一个不调用任何大模型的老爷爷直播体生成器。词表 + 话头搭桥，一段一段往外冒，越划越长。三种味儿：老周唠计算机、意林味老前辈，还有新添的<b>游戏史碰瓷体</b>。</p>
 </header>
 <main>
 <div class="panel">
-<label>什么味儿<select id="style"><option value="zhou" selected>老周唠计算机</option><option value="yl">意林味老前辈</option></select></label>
-<label>这回唠<select id="n"><option value="30">30 段（刚起兴）</option><option value="66">66 段（划一屏半）</option><option value="120" selected>120 段（真老人）</option><option value="188">188 段（被算法夺舍）</option></select></label>
-<label><input type="checkbox" id="sell"> 唠着唠着带个货</label>
+<label>什么味儿<select id="style"><option value="zhou" selected>老周唠计算机</option><option value="yl">意林味老前辈</option><option value="pengci">游戏史碰瓷体</option></select></label>
+<label id="ln">这回唠<select id="n"><option value="30">30 段（刚起兴）</option><option value="66">66 段（划一屏半）</option><option value="120" selected>120 段（真老人）</option><option value="188">188 段（被算法夺舍）</option></select></label>
+<label id="lsell"><input type="checkbox" id="sell"> 唠着唠着带个货</label>
 <button class="go" id="go">开唠</button>
+<button id="reroll" hidden>换一条</button>
 <button id="stop" disabled>喝口水歇会儿</button>
 <button id="copy" disabled>复制全文</button>
 <span class="count" id="cnt">已唠 0 段</span>
 </div>
 <div id="out"></div>
 <section id="cmt" hidden><h2>前排热评</h2><div id="cmtlist"></div></section>
-<div class="hint">玩法说明：老周讲的全是剧本里的旧事，哪件都没真发生过。可以点击老人听一段就刷新一次，每次顺序不一样。<br>写这个纯粹是拆穿「AI 老爷爷」的写法——真有人拿这套去哄老年人下单，那就不幽默了。</div>
+<div class="hint">玩法说明：老周讲的全是剧本里的旧事，哪件都没真发生过。可以点击老人听一段就刷新一次，每次顺序不一样。<br>写这个纯粹是拆穿「AI 老爷爷」的写法——真有人拿这套去哄老年人下单，那就不幽默了。<br><b>游戏史碰瓷体</b>：把网上那套「中国老爷爷写完源代码被外国抢先发布」的反串定型文做成了随机模板——人物、断线方式、外泄渠道、成品年份、救场厂商、伪感慨全在池子里抽，点「换一条」再碰一次。它讽刺的是那些编年体小作文本身，段子里的年份和窃取情节全是胡扯，一款游戏的研发史请以官方和正经资料为准。</div>
 </main>
 <footer>大肥狗 2026 · 词表全凭本人一张嘴，没联网、没烧一度电 · bigfatdog2026.github.io</footer>
 <script>
@@ -144,6 +149,85 @@ var YL_ITEMS=[
 var YL_BRIDGE=["说到这儿我又想起一档子事。","这话得往前倒几十年。","你别急，这里头有个弯。","那时候的人，想法跟现在不一样。","这些事我平时不爱提，说出来怕你们笑。"];
 var YL_CLOSE=["那时候没有文档，只有人和人之间的信任。","前人不过是拿着手里那几张牌，在那个时候打出了最顺手的一张。","绕远的那条路，往往是唯一能走通的路。","工具会换代，肯往下看一层的人不会。","憋着一股不服气，比什么天赋都管用。","沉得住气的人，最后都不吃亏。","慢慢来，反而是最快的。"];
 
+/* ===== 游戏史碰瓷体：反串定型文随机拼句（纯虚构段子，讽刺那类「老爷爷写完源码被外国抢发」的编年体小作文） ===== */
+var PC_OPEN=[
+"哎，你先别划走。今天不唠我自个儿那些旧机器了，给你讲个昨晚孙子念给我听的故事，气得我半宿没合眼。",
+"人老了觉少，昨晚躺着刷手机，刷到一条几十万赞的视频，看完我把老花镜往床头柜上一摔——还有这样的事？",
+"我们那会儿讲的是手艺人行不更名坐不改姓，现在倒好，写了几十年代码的人，连个署名都没落下。",
+"你说这世上还有没有公道？我活到这把岁数，头一回听说源代码也能被人抢了先。",
+"今天不唠机器，唠一桩游戏圈的天大冤案。你听完别嫌我老头子封建，换你你也得拍桌子。",
+"我孙子昨天问我：爷爷，你们那时候是不是有个老爷爷写完代码就去世了？我一听就知道，他是刷到那种视频了。"
+];
+var PC_HERALD=["故事是这么传的。","网上白纸黑字都这么写，我照原样学给你听。","你先别急着反驳，听我说完。","我给你从头讲。","说出来跟编的似的，可人家讲得有鼻子有眼。"];
+var PC_WORKS=[
+{t:"星布谷地",maker:"米哈游",fix:"照着老人家留下的手稿，补上了服务器、联机、种植和防沉迷",y:"动物森友会",who:["日本的江口胜也","日本任天堂一位姓江口的制作人"],years:[2001,1996,1987,1979,1968]},
+{t:"原神",maker:"米哈游",fix:"顺着老人家手稿里的思路，重新做了七国地图、抽卡和配音",y:"塞尔达传说 旷野之息",who:["日本任天堂的宫本茂","日本京都那家纸牌铺子里的几位工程师"],years:[2017,2009,1998,1991,1986]},
+{t:"王者荣耀",maker:"腾讯天美工作室群",fix:"补上了匹配、排位、皮肤和防沉迷",y:"风暴英雄",who:["美国暴雪的一位工程师","美国加州一家游戏公司的几个程序员"],years:[2015,2008,1998,1990,1983]},
+{t:"蛋仔派对",maker:"网易",fix:"补上了服务器、联机闯关和一堆圆滚滚的皮肤",y:"糖豆人：终极淘汰赛",who:["英国一家叫 Mediatonic 的小工作室","英国几个爱看闯关节目的年轻人"],years:[2020,2014,2007,1998,1988]}
+];
+var PC_PERSON=["中国老爷爷","中国老奶奶","中国老爷爷","中国老奶奶","中国老爷爷"];
+var PC_ERA=["很久很久以前","早年间","那还是旧社会","说起来有年头了","几十年前"];
+var PC_HARDSHIP=[
+"点着煤油灯，在一摞草稿纸上一行一行地写",
+"啃着窝窝头，硬是把几十万行代码一个字母一个字母地抠出来",
+"守着一台跟单位好说歹说借来的286，一敲就是大半年",
+"那时候家里没有电脑，先拿铅笔在练习本上写满，再一格一格誊到稿纸上",
+"白天在生产队挣工分，晚上就着煤油灯写手稿",
+"守着一台连硬盘都没有的老机器，写完一段就拿针式打印机打出来，订成厚厚一册"
+];
+var PC_DEATH=["突发急病，走得很突然","还没来得及把代码交给任何人，就在一个雪夜里去世了","刚写完最后一个分号，人就含笑九泉了","被一场百年不遇的大水冲了屋子，连同装代码的木箱子一起冲走了","劳累过度，一头倒在了稿纸堆里","突然就失联了，谁也不知道他去了哪里"];
+var PC_BEFORE=["临走前只来得及说一句：这东西，将来是要给孩子们带去欢乐的。","家里人不懂那是什么，只当是一堆没用的废纸和旧零件。","老人家一辈子没等到自己的东西被世人看见的那一天。"];
+var PC_STEAL=["从一个旧U盘里恢复出来的","从搬家甩卖的旧纸箱底翻出来的","当年网吧包夜时被邻座连夜拷走的","缝在留学生的棉袄夹层里带出境的","用一张三寸软盘一格一格拷走的","从废品回收站的硬盘里恢复出来的","从他家后人卖掉的旧电脑里读出来的","当年一起在机房值过班的人偷偷带出去的","从旧货市场一摞发黄的稿纸里淘出来的","从战俘营里用半袋炒面换来的"];
+var PC_STEAL_PRE=["据说是","传闻是","后来有人爆料说是","知情人士说，是"];
+var PC_COPY=["把变量名一改、注释一删","把界面换了个皮，核心玩法一行没动","把字体和颜色改了改，就说是自己原创的","把稿纸上的拼音变量名一个个换成英文"];
+var PC_GAP=["前前后后不到三个月","前后也就半年工夫","连头带尾不到一年","连写带改外加加班，前前后后不到两年"];
+var PC_ABSURD=[
+"更神的是，这叠几十年前写下的代码放到今天一行都不用改，直接就能编译上手机。",
+"据专家鉴定，老人家当年用的是纯手写机器码，可架构理念领先业界五十年。",
+"最绝的是稿纸背面还用毛笔画好了服务器架构图，连防沉迷和实名认证都预留了接口。",
+"唯一让人想不通的是，那台当年压根还不存在的游戏服务器，老人家已经在稿纸上给它起好了名字，叫「云」。"
+];
+var PC_YEARB=["2026","2026","2025","2027"];
+var PC_OFFSET=[3,5,8,12,17,26];
+var PC_TWIST=[
+"结果呢？现在全网都在说《{0}》抄了《{1}》，说咱们是跟风、是缝合、是不要脸。",
+"可气人的是，如今打开评论区，清一色都在骂《{0}》抄袭《{1}》，骂得那叫一个难听。",
+"万万没想到，几十年过去，风向全变了：人人都说《{0}》是抄《{1}》的。",
+"滑稽的就在这儿——现在你去网上问一句，十个人里有九个半说《{0}》是照着《{1}》做的。"
+];
+var PC_CLOSE=[
+"唉，正版反而被骂成盗版，这世道……",
+"唉，写代码的人饿着肚子走了，改注释的人上台领奖，公道何在？",
+"我不懂你们那些游戏，我就想问一句：老人家写的东西，怎么到头来反倒成了抄别人的那个？这世道……",
+"唉，功劳是人家领的，骂名是咱们背的，代码是咱写的，连个署名都不配。你说这叫什么事儿。",
+"唉，会哭的孩子有奶吃，会写代码的老头没人疼。人心不古啊……",
+"不说了，说多了血压高。正版挨骂，小偷封神，这世道我是看不懂了。唉。",
+"唉，代码是无罪的，可人心是有偏的。这公道，不知道哪天才能还上。",
+"我活了大半辈子，头一回知道源代码还能隔着国界线被抢走的。唉，没处说理去。"
+];
+var PC_TAG=["——一位不愿透露姓名的网友整理","——听完我把茶杯重重放下了","——更多细节请看我孙子转给我的那个视频","——历史总是惊人地相似（狗头）"];
+var PC_CMT_TXT=["一眼反串，钩直饵咸。","动森那年头哪来的U盘啊爷爷。","钩这么直还有鱼咬？哦，评论区已经咬上了。","这文案我去年就见过，主角还是另一个游戏。","老爷爷：我谢谢你替我写完还替我死了。","建议投稿意林。","所以老爷爷是用毛笔手搓了服务器端吗。","泪目，然后默默点了转发（不是）。","源代码还能缝在棉袄里带出境，海关知道吗。","我奶奶问我为什么跪着看一个游戏源码的故事。","编年体小作文又更新啦。","《关于我爷爷是初代策划这件事》","看完只有一个问题：稿纸是怎么编译的。","前排提醒，两位当事人都不认识这位老爷爷。","钓鱼贴，散了散了，别把鱼钩吞了。"];
+function buildPC(){
+  var w=pick(PC_WORKS);
+  var A=pick(w.years);
+  var gy=A-pick(PC_OFFSET);
+  var who=pick(w.who);
+  var makerStudio=w.maker;
+  var L=[pick(PC_OPEN),pick(PC_HERALD)];
+  L.push(pick(PC_ERA)+"，具体说是"+gy+"年前后，有一位"+pick(PC_PERSON)+"，"+pick(PC_HARDSHIP)+"，辛辛苦苦写完了《"+w.t+"》的全部源代码。");
+  L.push(pick(PC_DEATH)+"。");
+  L.push(pick(PC_BEFORE));
+  L.push("谁也没想到，这份源代码后来竟落到了"+who+"手里——"+pick(PC_STEAL_PRE)+pick(PC_STEAL)+"。");
+  L.push("对方拿回去"+pick(PC_COPY)+"，"+pick(PC_GAP)+"，就在"+A+"年抢先发布了《"+w.y+"》，从此名利双收。");
+  if(Math.random()<0.5)L.push(pick(PC_ABSURD));
+  L.push("一晃几十年过去。"+makerStudio+"的工程师们在一堆旧物里翻到了老人家留下的那叠手稿，打开一看全傻了：这设计、这完成度，哪是几十年前的东西。于是他们"+w.fix+"，"+pick(["夜以继日，春节都没顾上回家","几百号人关起门来搞了好几年","把老人家的遗愿当成使命，一路死磕到底"])+"。");
+  L.push("终于在"+pick(PC_YEARB)+"年，游戏上线了，名字还叫《"+w.t+"》。");
+  L.push(pick(PC_TWIST).split("{0}").join(w.t).split("{1}").join(w.y));
+  L.push(pick(PC_CLOSE));
+  L.push(pick(PC_TAG));
+  return L;
+}
+
 /* ===== 模拟前排热评：捧场与拆台混着 ===== */
 var CMT_NAMES=["老张头","一只小土豆","电子管爱好者","前排小板凳","摸鱼的老王","学不会汇编","沉默的晶体管","早八人","半懂不懂的猫","阿菊的读者"];
 var CMT_TXT=["叔叔这经历能写本书。","所以到底为啥要分进程线程？","这条我都截图发我爸了，他说这就是他年轻时候。","投意林上。","古法编程临死前最后的幻想罢了。","您这个年代感是真的，我信。","70K 内存那段我查了，真有这么回事。","说得好，可现在 AI 也能写这个了。","别吹了，现在一个实习生顶您当年一屋子。","点赞，我们厂当年也是这么干的。","关键细节不对吧，那会儿哪有这么快的机器。","看完想给我师父打个电话。","您这手艺现在没人学了，可惜。","评论区比正文好看。","哈哈哈听得我想起我爷爷了。","这段读着像 AI 写的，但真好看。"];
@@ -155,6 +239,7 @@ function pick(a){return a[r(a.length)]}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=r(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
 function build(n,sell){
   if($("#style").value==="yl")return buildYL(n,sell);
+  if($("#style").value==="pengci")return buildPC();
   var list=[OPEN,pick(OPEN2)],pool=shuffle(ITEMS),k=0;
   while(list.length<n-3){
     if(k>=pool.length)pool=shuffle(ITEMS),k=0;
@@ -189,7 +274,7 @@ function renderComments(){
   var box=$("#cmtlist"),wrap=$("#cmt");
   box.innerHTML="";
   var n=4+Math.floor(Math.random()*3);
-  var names=shuffle(CMT_NAMES).slice(0,n),txts=shuffle(CMT_TXT);
+  var names=shuffle(CMT_NAMES).slice(0,n),txts=shuffle($("#style").value==="pengci"?PC_CMT_TXT:CMT_TXT);
   for(var i=0;i<n;i++){
     var d=document.createElement("div");d.className="cm";
     var av=document.createElement("span");av.className="av";av.textContent=names[i].charAt(0);
@@ -209,13 +294,22 @@ function tick(){
   cnt.textContent="已唠 "+idx+" 段";
   timer=setTimeout(tick,seq[idx-1].length>36?420:190);
 }
-function done(){clearTimeout(timer);timer=null;$("#go").disabled=false;$("#stop").disabled=true;$("#copy").disabled=false;cnt.textContent="唠完了 · 共 "+idx+" 段";if(idx>3)renderComments()}
+function done(){clearTimeout(timer);timer=null;$("#go").disabled=false;$("#stop").disabled=true;$("#copy").disabled=false;cnt.textContent=($("#style").value==="pengci"?"碰完了":"唠完了")+" · 共 "+idx+" 段";if(idx>3)renderComments()}
+function syncMode(){
+  var pc=$("#style").value==="pengci";
+  $("#reroll").hidden=!pc;$("#ln").style.display=pc?"none":"";$("#lsell").style.display=pc?"none":"";
+  $("#cmt").hidden=true;
+  if(pc&&!timer&&!idx){cnt.textContent="还没开碰"}
+}
 $("#go").onclick=function(){
   if(timer)done();
   out.innerHTML="";$("#cmt").hidden=true;$("#cmtlist").innerHTML="";idx=0;seq=build(+$("#n").value,$("#sell").checked);
   this.disabled=true;$("#stop").disabled=false;$("#copy").disabled=true;tick();
 };
 $("#stop").onclick=done;
+$("#reroll").onclick=function(){ $("#go").click(); };
+$("#style").onchange=syncMode;
+syncMode();
 $("#copy").onclick=function(){
   var t=Array.prototype.map.call(out.children,function(p){return p.textContent}).join("\n\n");
   navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){cnt.textContent="全选复制好了 · "+idx+" 段"},function(){cnt.textContent="复制不了，长按自己选吧"});
