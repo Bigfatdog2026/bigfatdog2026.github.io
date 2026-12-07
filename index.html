@@ -32,16 +32,24 @@ h2{font-size:15px;color:var(--dim);font-weight:600;margin:44px 0 16px;letter-spa
   border-radius:999px;padding:2px 10px}
 footer{max-width:880px;margin:56px auto 0;padding:20px 20px 60px;border-top:1px solid var(--line);
   color:var(--dim);font-size:13px}
-footer a{color:var(--dim);text-decoration:none;border-bottom:1px dashed var(--line)}
 .subscribe{margin:20px 2px 0;color:var(--dim);font-size:13.5px}
 .subscribe a{color:var(--accent);text-decoration:none;border-bottom:1px dashed var(--line)}
 .subscribe a:hover,.subscribe a:focus-visible{border-bottom:1px solid var(--accent);outline:none}
 .subscribe svg{vertical-align:-1px;margin-right:5px}
+.topbar{display:flex;justify-content:flex-end;margin:0 0 16px}
+.gh{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);
+  border-radius:999px;background:var(--card);color:var(--dim);text-decoration:none;
+  transition:color .15s,border-color .15s,background .15s,transform .15s}
+.gh svg{display:block;width:24px;height:24px}
+.gh:hover,.gh:focus-visible{color:var(--accent);border-color:var(--accent);background:var(--card2);transform:translateY(-1px);outline:none}
 @media(max-width:520px){h1{font-size:29px}.wrap{padding-top:44px}}
 </style>
 </head>
 <body>
 <main class="wrap">
+<header class="topbar">
+<a class="gh" href="https://github.com/Bigfatdog2026" target="_blank" rel="noopener"><svg role="img" viewBox="0 0 16 16" width="24" height="24"><title>Bigfatdog2026 on GitHub</title><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></a>
+</header>
 <p class="kicker">北 邮 沙 河</p>
 <h1>大肥狗的小破站</h1>
 <p class="lead">北邮沙河计院大一，白天上课，晚上瞎折腾。下面是几件已经上线的小东西，都是单文件、没后端、没追踪，断网也能打开。</p>
@@ -80,6 +88,6 @@ footer a{color:var(--dim);text-decoration:none;border-bottom:1px dashed var(--li
 </div>
 <p class="subscribe"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="13" r="2" fill="#ffb454"/><path d="M1 7a8 8 0 0 1 8 8M1 1.5A13.5 13.5 0 0 1 14.5 15" fill="none" stroke="#ffb454" stroke-width="2" stroke-linecap="round"/></svg>随笔更新慢，想追更可以订阅 RSS：<a href="feed.xml">RSS 订阅 feed.xml</a>，用阅读器打开就行，不用留邮箱。</p>
 </main>
-<footer>北邮沙河 大肥狗 的折腾页 · <a href="https://github.com/Bigfatdog2026/bigfatdog2026.github.io">源码在 GitHub</a></footer>
+<footer>北邮沙河 大肥狗 的折腾页</footer>
 </body>
 </html>
