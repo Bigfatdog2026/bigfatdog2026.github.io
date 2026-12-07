@@ -6,15 +6,39 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Mon, 07 Dec 2026 15:22:10 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 21:48:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>宿舍开黑小记：一胜一负，十二点前散场</title>
+      <link>https://bigfatdog2026.github.io/notes/dorm-cs2-night.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/dorm-cs2-night.html</guid>
+      <pubDate>Mon, 07 Dec 2026 21:48:00 +0800</pubDate>
+      <description>晚上和室友打 CS2，一胜一负；打累了换小丑牌，全寝室围观出主意；十二点前一定洗好躺下。</description>
+      <category>宿舍夜话</category>
+    </item>
     <item>
       <title>两个 DNS 在抢答，我写了个探针看谁在答</title>
       <link>https://bigfatdog2026.github.io/notes/dns-split-probe.html</link>
       <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/dns-split-probe.html</guid>
       <pubDate>Mon, 07 Dec 2026 15:22:10 +0800</pubDate>
       <description>用纯 Python 标准库手搓 UDP DNS 查询，分别打系统 resolver 和 Tailscale MagicDNS，把结果摆成表格，看看到底谁在答。</description>
+    </item>
+    <item>
+      <title>四级备考流水：一天两篇阅读，错两三个</title>
+      <link>https://bigfatdog2026.github.io/notes/cet4-reading-log.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/cet4-reading-log.html</guid>
+      <pubDate>Sun, 06 Dec 2026 22:35:00 +0800</pubDate>
+      <description>一天两篇真题阅读，稳定错两三个；长难句读三遍，AF 调频耳机在窗边试了台。</description>
+      <category>备考流水</category>
+    </item>
+    <item>
+      <title>一千五过一个月：鸡腿、泡面与九点后的面包</title>
+      <link>https://bigfatdog2026.github.io/notes/living-cost-ledger.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/living-cost-ledger.html</guid>
+      <pubDate>Sat, 05 Dec 2026 21:20:00 +0800</pubDate>
+      <description>月初生活费一千五，食堂二楼的鸡腿、地超的白象泡面，还有好邻居九点以后的打折面包，都记在这本流水账里。</description>
+      <category>生活费账本</category>
     </item>
   </channel>
 </rss>
