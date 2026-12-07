@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两个 DNS 在抢答，我写了个探针看谁在答 · 大肥狗的小破站</title>
+<meta name="description" content="用纯 Python 标准库手搓 UDP DNS 查询，分别打系统 resolver 和 Tailscale MagicDNS，把结果摆成表格，看看到底谁在答。">
+<style>
+:root{
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:Georgia,"Songti SC","Noto Serif SC","SimSun",serif;
+  --bg:#15181d;--card:#1c2027;--card2:#22272f;--line:#2c313a;
+  --ink:#e9ecf1;--dim:#98a1ad;--accent:#ffb454;--ok:#8ddb8c;--bad:#ff7b72;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.85;font-size:16.5px;
+  background-image:radial-gradient(circle at 18% -10%,#2a2116 0,transparent 45%),radial-gradient(circle at 92% 0,#1b2430 0,transparent 40%)}
+a{color:var(--accent)}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 40px}
+.back{display:inline-block;margin:30px 0 26px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;
+  background:var(--card);color:var(--dim);font-size:13px;text-decoration:none}
+.back:hover,.back:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.kicker{color:var(--accent);font-size:13px;letter-spacing:3px;margin:0 0 12px}
+h1{font-family:var(--serif);font-size:36px;line-height:1.28;margin:0 0 14px;font-weight:700}
+.lead{color:var(--dim);font-size:16.5px;margin:0 0 6px}
+.meta{color:var(--dim);font-size:13px;margin:22px 0 0;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:24px;margin:44px 0 10px;font-weight:700}
+h2::before{content:"§ ";color:var(--accent);font-size:19px}
+p{margin:12px 0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#232a33;border-radius:4px;padding:1px 6px;font-size:.88em;color:#ffd9a0}
+pre{font-family:"JetBrains Mono",Consolas,monospace;background:#10141a;border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.7;color:#cfe3ff;margin:18px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-family:"JetBrains Mono",Consolas,monospace;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;white-space:nowrap}
+th{background:var(--card2);color:var(--dim);font-weight:600;font-family:var(--font);font-size:13px}
+tr:last-child td{border-bottom:none}
+td.ok{color:var(--ok)}td.dim{color:var(--dim)}
+blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--accent);background:linear-gradient(90deg,rgba(255,180,84,.08),transparent);
+  border-radius:0 10px 10px 0;color:#d6dbe3;font-size:15.5px}
+blockquote p{margin:6px 0}
+.note{color:var(--dim);font-size:14px}
+ul{margin:12px 0;padding-left:22px}li{margin:6px 0}
+footer{max-width:780px;margin:52px auto 0;padding:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+footer a{color:var(--dim);text-decoration:none;border-bottom:1px dashed var(--line)}
+footer a:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:560px){h1{font-size:28px}body{font-size:16px}.wrap{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="../">← 返回大肥狗的小破站</a>
+
+<p class="kicker">随 笔 · D N S 分 流</p>
+<h1>两个 DNS 在抢答，<br>我写了个探针看谁在答</h1>
+<p class="lead">一个只依赖标准库的小脚本：自己拼 DNS 报文，分别打系统 resolver 和 MagicDNS，把两边答案摆成一张表。先交底：这次没抓到抢答。</p>
+<p class="meta">2026-12-07 · 沙河 · 纯折腾</p>
+
+<h2>起因</h2>
+<p>群里有人吐槽：装了 Tailscale 后 DNS 开始抽风，上午境内域名解析不出来，晚上境外域名又打不开，隔天自己又好了。听着就像两个 resolver 在抢答。</p>
+<p>难查在于参与者有三个：网卡上配的系统 DNS、Tailscale 下发的 MagicDNS（<code>100.100.100.100</code>），还有代理的 TUN 模式——它会接管路由并改写全局 resolver。Windows 按接口跃点数和 NRPT 规则挑一个用，过程不可见。真出问题时你只知道「解析不了」，不知是谁答了什么。</p>
+
+<h2>为什么不直接用 nslookup</h2>
+<p>因为 <code>nslookup</code> 默认走系统 resolver，在 Windows 上的行为和程序实际用的解析路径也不完全一致，症状经常对不上号。要定位「谁答的」，只能绕开系统直接朝某个 resolver 的 53 端口发查询。</p>
+<p>所以脚本自己拼 UDP 包：12 字节头（随机 ID、QDCOUNT=1）+ 长度前缀编码的 QNAME + <code>QTYPE=A / QCLASS=IN</code>，<code>sendto</code> 到目标的 53 端口，超时 2 秒。回来的报文手动解析：rcode 取 flags 低四位，答案段按 <code>0xC0</code> 压缩指针跳过，A 记录凑 4 字节转成点分地址。只用标准库的 <code>socket</code> 和 <code>struct</code>。</p>
+<p>resolver 从哪儿来：先问 PowerShell 要各网卡配置的 IPv4 DNS（<code>Get-DnsClientServerAddress</code>，去重），再补上 <code>100.100.100.100</code>。然后 16 个线程把「每个 resolver × 每个域名 × 每轮」并发打一遍，默认三个域名（baidu / bilibili / github），一轮不到一秒。</p>
+
+<h2>输出长什么样</h2>
+<p>表格一行一次查询，看 resolver、rcode、耗时、A 记录。另有三类标记更能说明问题：</p>
+<ul>
+<li><code>sinkhole</code> —— 回了 <code>0.0.0.0</code> 或 <code>127.0.0.1</code>，等于被拦了；</li>
+<li><code>internal</code> —— 回了 <code>100.64.0.0/10</code> 里的地址，说明是 tailnet 里某台机器自己答的，压根没往外转发；</li>
+<li><code>timeout</code> —— 根本没应答，rcode 记成空。</li>
+</ul>
+<p>表格下面还有一段 summary，按 resolver 统计 <code>ok / timeout / internal</code>；加 <code>--json</code> 直接吐结构化数组，方便接监控或做对比。</p>
+
+<h2>我这次跑出来的结果</h2>
+<p>脱敏后长这样（本机 IP 换成 <code>10.x.x.x</code>）：</p>
+<div class="tw">
+<table>
+<thead><tr><th>resolver</th><th>domain</th><th>region</th><th>rcode</th><th>ms</th><th>A / flags</th></tr></thead>
+<tbody>
+<tr><td>10.x.x.x</td><td>baidu.com</td><td>domestic</td><td class="ok">0</td><td>81</td><td>四条 A</td></tr>
+<tr><td>100.100.100.100</td><td>baidu.com</td><td>domestic</td><td class="ok">0</td><td>81</td><td>同上四条，逐字一致</td></tr>
+<tr><td>10.x.x.x</td><td>bilibili.com</td><td>domestic</td><td class="ok">0</td><td>78</td><td>三条 A</td></tr>
+<tr><td>100.100.100.100</td><td>bilibili.com</td><td>domestic</td><td class="ok">0</td><td>76</td><td>同上三条</td></tr>
+<tr><td>10.x.x.x</td><td>github.com</td><td>overseas</td><td class="ok">0</td><td>1</td><td>单条 A</td></tr>
+<tr><td>100.100.100.100</td><td>github.com</td><td>overseas</td><td class="ok">0</td><td>1</td><td>同一条</td></tr>
+</tbody>
+</table>
+</div>
+<p>summary 是 <code>ok=3/3 timeout=0 internal=0</code>，两个 resolver 一模一样。</p>
+<p>怎么读：<b>两个 resolver 每一行的 A 记录逐字相同、rcode 都是 0、没有任何标记</b>，说明两条路此刻是合并的，没分叉。唯一值得多看一眼的是 github 那行的 <b>1 毫秒</b>：不可能真问到权威服务器，那是缓存命中，两边缓存同源所以连地址都一样。这种数字别当性能指标，只说明答得快，不是刚查的。</p>
+
+<h2>结论，以及它测不出来的东西</h2>
+<p>诚实说：这次没复现。TUN 代理没开、NRPT 里也没有 MagicDNS 的域规则，两条路本来就是一条。所以这篇不算「排查成功」，它只证明了「此刻两条路答案一致」。工具真正的用处，是趁症状发作时多跑几遍，立刻看出是哪个 resolver 在乱答。</p>
+<p>盲区也说清楚：</p>
+<ul>
+<li>只查 IPv4、UDP、53 端口、明文 A 记录。<b>DoH / DoT 走 443</b>，完全绕过它；</li>
+<li><b>IPv6 的 DNS</b> 不查——只改 IPv4 那半截经常就是「改了没用」的原因；</li>
+<li><b>浏览器自带的安全 DNS</b> 也不查，它可能压根不走系统 resolver；</li>
+<li><b>系统缓存</b>会让耗时和答案都失真，多轮跑才有意义。</li>
+</ul>
+<p>真要判断分流，还得配合看 NRPT 规则和各网卡的 IPv6 DNS。这个脚本只干一件事：把「谁答的、答了什么」变成能对比的数据。</p>
+
+<blockquote>
+<p>代码在 <a href="https://github.com/Bigfatdog2026/dns-split-probe">Bigfatdog2026/dns-split-probe</a>，纯标准库；Windows 上双击 <code>run_probe.bat</code> 会把 <code>ipconfig /all</code> 和探针输出一起存进 <code>probe_logs/</code>。</p>
+<p class="note">日志里有主机名和 MAC 地址，已在 .gitignore 里忽略，公开前请先脱敏。</p>
+</blockquote>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="../">回目录</a> · <a href="https://github.com/Bigfatdog2026/bigfatdog2026.github.io">本站源码</a></footer>
+</body>
+</html>
