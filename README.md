@@ -16,10 +16,23 @@
 | **Switch 游戏推荐转盘** | 二十款真 Switch 游戏，按类型标签筛一筛，转一下随机拍板，同一款不会连着中两次。 | [/switch.html](https://bigfatdog2026.github.io/switch.html) |
 | **大一版简历** | 一页 PDF。内容都是真的，就是还很少。 | [/cv.pdf](https://bigfatdog2026.github.io/cv.pdf) |
 
+## 友链
+
+首页底部挂了我两个群友做的学习站，都是实打实的东西，不是我写的，我也没参与：
+
+| 友链 | 作者 | 是什么 |
+| --- | --- | --- |
+| [**线代刷题工作台**](https://lingfengalg.github.io/linear-algebra-workbench/) | 面向考试做题（[Lingfengalg](https://github.com/Lingfengalg)） | 面向考试的线代刷题站。Strang × 北邮 32 讲 + 分好先修关系的线代真题 DAG，错题存在本地。[仓库在这](https://github.com/Lingfengalg/linear-algebra-workbench) |
+| [**巴普特自习室**](https://github.com/AuroraRubbish/BuptStudyRoom) | R.P.（Aegleseeker） | 大邮数学集分类汇编：工科数分、线代的真题按知识点归类，PDF 放在 Releases 里 |
+
+夸和骂都请找对人，这两样都不是我的活儿。首页上那两张卡片用的就是上面作品卡片的同一个 `card`，多了 `target="_blank" rel="noopener"`，点出去是新标签页。
+
 ## 技术栈
 
 纯静态 HTML/CSS/JS，没框架、没构建步骤、没后端，页面上也没挂任何统计脚本，小图标全是内联 SVG。
 托管在 GitHub Pages，`main` 分支根目录直接发布，所以**在线访问是走网络的**。
+
+四篇随笔底部的评论区接的是 utteranc.es（拿本仓库的 GitHub Issues 当评论区存着，深色 github-dark-orange 主题），只有随笔页会因此加载它那一个外部脚本；首页和作品页依然零外链。
 
 ## 在线看还是下载看
 
