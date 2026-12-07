@@ -56,6 +56,14 @@ figure{margin:26px auto;max-width:680px;text-align:center}
 figure img{margin:0 auto}
 figcaption{margin-top:10px;color:var(--dim);font-size:12.5px;line-height:1.7;letter-spacing:.3px;text-align:center}
 figcaption a{color:var(--dim)}
+/* ---- 评论区 · utterances（基于 GitHub Issues） · 2026-12 ---- */
+.talk{margin:50px 0 0;padding:22px 22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.talk h2{margin:0 0 8px;font-size:23px}
+.talk p{color:var(--dim);font-size:14px;line-height:1.8;margin:0 0 16px}
+.talk-slot{min-height:132px}
+.talk-slot .utterances{min-height:132px}
+.talk-slot .utterances-frame{border-radius:10px}
+@media(max-width:560px){.talk{padding:18px 16px 20px}}
 </style>
 </head>
 <body>
@@ -93,6 +101,23 @@ figcaption a{color:var(--dim)}
 </table>
 </div>
 <p class="note">价格是结账时记下的印象价，不同窗口、不同时候会差一点。称重鸡腿套餐＝一个鸡腿、一勺豆腐、一勺青菜。</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <!-- 评论用 utteranc.es：GitHub App utterance-bot 已装在本仓库时，评论会在本仓库的 Issues 里自动开 issue。issue-term=pathname，一页一个 issue。 -->
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
 </main>
 <footer>大肥狗的个人折腾记录 · <a href="../">回目录</a></footer>
 </body>
