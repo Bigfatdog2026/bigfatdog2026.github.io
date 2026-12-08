@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>简历 · 大肥狗的小破站</title>
+<meta name="description" content="大肥狗的在线简历：北京邮电大学计算机学院 2026 级大一在读（沙河校区）。在修 C 语言程序设计基础、数学分析、线性代数；会一点 C（指针、结构体、单链表），网页是开着 dsh 接 deepseek 辅助 vibe coding 糊出来的静态页。">
+<meta name="theme-color" content="#15181d">
+<link rel="icon" href="data:,">
+<style>
+/* =========================================================
+   简历页 · 纯内联单文件
+   沿用 fun/wintersale.html 那套：深色底 + 低饱和深色液态玻璃卡片 + 全站同一套字体栈
+   不引任何外部字体 / 框架 / CDN
+   ========================================================= */
+:root{
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+  --fs-title:clamp(32px,6vw,42px);
+  --fs-h2:22px;
+  --fs-h3:19px;
+  --fs-body:16.5px;
+  --fs-note:14px;
+  --fs-micro:12.5px;
+  --bg:#14171c;
+  --ink:#e9ecf1;--dim:#9aa3af;--accent:#ffb454;--ok:#8ddb8c;--cool:#8fc7ff;
+  --warm-ink:#ffcf8a;--cool-ink:#a9d2ff;--green-ink:#a5e6a5;
+  --glass:rgba(255,255,255,.055);
+  --glass-hover:rgba(255,255,255,.085);
+  --edge:rgba(255,255,255,.11);
+  --edge-hover:rgba(255,255,255,.2);
+  --edge-top:rgba(255,255,255,.2);
+  --blur:18px;--sat:135%;
+  --r:18px;--r-sm:12px;--r-pill:999px;
+  --shadow:inset 0 1px 0 rgba(255,255,255,.09),0 16px 36px -24px rgba(0,0,0,.85);
+  --shadow-hover:inset 0 1px 0 rgba(255,255,255,.14),0 22px 44px -24px rgba(0,0,0,.9);
+  --t:.18s ease;
+  --wrap:760px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;position:relative;background:transparent;color:var(--ink);font-family:var(--font);font-size:var(--fs-body);line-height:1.85;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(52vmax 42vmax at 8% -8%,rgba(255,186,112,.11),transparent 62%),
+    radial-gradient(46vmax 40vmax at 100% 22%,rgba(112,158,220,.09),transparent 64%),
+    radial-gradient(50vmax 44vmax at 42% 112%,rgba(140,190,160,.055),transparent 62%)}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px 40px}
+
+/* ---------- 返回按钮 / 操作按钮：玻璃小药丸 ---------- */
+.back,.cta{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:var(--r-pill);color:var(--dim);font-size:var(--fs-note);text-decoration:none}
+.back{margin:30px 0 26px}
+.back:hover,.cta:hover,.back:focus-visible,.cta:focus-visible{background:var(--glass-hover);border-color:var(--edge-hover);color:var(--accent);transform:translateY(-2px);outline:none;text-decoration:none}
+
+/* ---------- 标题层级 ---------- */
+.kicker{color:var(--accent);font-size:var(--fs-note);letter-spacing:3px;margin:0 0 10px;font-weight:500}
+h1{font-size:var(--fs-title);line-height:1.3;margin:0 0 10px;font-weight:700;letter-spacing:.3px}
+.headline{color:#c3cad3;font-size:var(--fs-body);margin:0}
+.headline b{color:var(--ink);font-weight:600}
+.meta{color:var(--dim);font-size:var(--fs-note);margin:8px 0 0}
+h2{font-size:var(--fs-h2);line-height:1.4;margin:46px 0 4px;font-weight:700;letter-spacing:.3px}
+h2::before{content:"§ ";color:var(--accent);font-weight:600}
+h3{font-size:var(--fs-h3);font-weight:600}
+p{margin:12px 0}
+.sub{color:var(--dim);font-size:var(--fs-note);margin:0 0 14px}
+b.k{color:var(--ink);font-weight:600}
+code{font-family:var(--mono);font-size:.92em;color:var(--warm-ink);background:rgba(255,180,84,.09);border:1px solid rgba(255,180,84,.22);border-radius:6px;padding:0 5px}
+.note{color:var(--dim);font-size:var(--fs-note);line-height:1.75}
+
+/* ---------- 玻璃面：所有卡片共用 ---------- */
+.card{position:relative;display:block;background:var(--glass);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));backdrop-filter:blur(var(--blur)) saturate(var(--sat));
+  border:1px solid var(--edge);border-top-color:var(--edge-top);border-radius:var(--r);box-shadow:var(--shadow);
+  transition:background var(--t),border-color var(--t),box-shadow var(--t),transform var(--t)}
+.card.pad{padding:18px 18px 16px}
+a.card{text-decoration:none;color:inherit}
+a.card:hover,a.card:focus-visible{background:var(--glass-hover);border-color:var(--edge-hover);box-shadow:var(--shadow-hover);transform:translateY(-2px);outline:none}
+
+/* ---------- 抬头：基本情况 ---------- */
+.hero{padding:24px 22px 20px;margin-top:4px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.fact{padding:2px 18px;border-left:1px solid rgba(255,255,255,.08)}
+.fact:first-child{padding-left:2px;border-left:0}
+.fact .lab{display:block;font-family:var(--mono);font-size:var(--fs-micro);letter-spacing:2px;color:var(--accent);margin-bottom:4px}
+.fact .big{display:block;font-family:var(--mono);font-size:24px;line-height:1.35;font-weight:700;letter-spacing:.3px;color:var(--ink)}
+.fact .big small{font-family:var(--font);font-size:var(--fs-note);font-weight:400;color:var(--dim);margin-left:4px;letter-spacing:0}
+.fact p{margin:4px 0 0;color:var(--dim);font-size:var(--fs-note);line-height:1.75}
+
+/* ---------- 课程：三枚小卡 ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
+.course{padding:16px 18px 14px}
+.course .ic{display:inline-flex;flex:none;width:40px;height:40px;border-radius:var(--r-sm);align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:17px;font-weight:700;color:var(--warm-ink);background:rgba(255,180,84,.13);border:1px solid rgba(255,180,84,.32);margin-bottom:10px}
+.course .ic.g2{color:var(--cool-ink);background:rgba(125,180,255,.12);border-color:rgba(125,180,255,.32)}
+.course .ic.g3{color:var(--green-ink);background:rgba(125,220,140,.11);border-color:rgba(125,220,140,.3)}
+.course h3{margin:0 0 2px;line-height:1.5}
+.course p{margin:0;color:var(--dim);font-size:14.5px;line-height:1.8}
+
+/* ---------- 技能：两条进度感很诚实的条目 ---------- */
+.skill{padding:18px 18px 16px;margin-top:14px}
+.skill-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.skill-head h3{margin:0;line-height:1.5}
+.skill p{margin:0;color:var(--dim);font-size:15px}
+.pill,.tag{display:inline-block;font-size:var(--fs-micro);border:1px solid var(--edge);border-radius:var(--r-pill);white-space:nowrap;line-height:1.8}
+.pill{color:var(--accent);padding:0 9px}
+.pill.green{color:var(--ok)}
+.pill.cool{color:var(--cool)}
+.meter{display:block;position:relative;height:6px;border-radius:6px;background:rgba(255,255,255,.07);margin:12px 0 8px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,rgba(255,180,84,.55),rgba(255,180,84,.95))}
+.meter.cool i{background:linear-gradient(90deg,rgba(112,158,220,.5),rgba(143,199,255,.95))}
+.meter-note{display:flex;justify-content:space-between;font-family:var(--mono);font-size:var(--fs-micro);color:var(--dim);letter-spacing:.5px;margin-top:-2px}
+
+/* ---------- 项目列表 ---------- */
+.list{display:grid;gap:12px;margin-top:14px}
+.proj{display:grid;grid-template-columns:44px 1fr auto;gap:4px 14px;align-items:start;padding:16px 18px 15px}
+.proj .glyph{width:42px;height:42px;border-radius:var(--r-sm);display:inline-flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;
+  color:var(--warm-ink);background:rgba(255,180,84,.13);border:1px solid rgba(255,180,84,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.proj .glyph.g2{color:var(--cool-ink);background:rgba(125,180,255,.12);border-color:rgba(125,180,255,.32)}
+.proj .glyph.g3{color:var(--green-ink);background:rgba(125,220,140,.11);border-color:rgba(125,220,140,.3);font-family:var(--mono);font-size:18px}
+.proj .glyph.g4{color:#ffb0a6;background:rgba(255,130,110,.11);border-color:rgba(255,130,110,.3);font-family:var(--mono);font-size:18px}
+.proj h3{margin:0;line-height:1.55;font-weight:600}
+.proj h3 a{color:var(--ink);text-decoration:none}
+.proj h3 a:hover,.proj h3 a:focus-visible{color:var(--accent);outline:none}
+.proj p{grid-column:2/3;margin:0;color:var(--dim);font-size:14.5px;line-height:1.8}
+.tag{color:var(--accent);padding:1px 10px;align-self:center}
+.tag.plain{color:var(--dim)}
+.tag.green{color:var(--ok)}
+.tag.cool{color:var(--cool)}
+
+/* ---------- 联系方式 ---------- */
+.contact{margin-top:14px;padding:6px 18px 8px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.row:last-child{border-bottom:0}
+.row .k{flex:none;width:96px;color:var(--dim);font-size:var(--fs-note)}
+.row .v{color:var(--ink);text-decoration:none;word-break:break-all;font-size:15.5px;display:inline-flex;align-items:center;gap:8px}
+.row a.v:hover,.row a.v:focus-visible{color:var(--accent);outline:none}
+.row svg{flex:none;width:17px;height:17px;opacity:.8}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.cta{color:var(--accent);border:1px solid var(--edge);background:var(--glass);box-shadow:var(--shadow)}
+.end{margin:36px 2px 4px;font-size:var(--fs-note);color:var(--dim)}
+footer{max-width:var(--wrap);margin:44px auto 0;padding:20px;border-top:1px solid var(--edge);color:var(--dim);font-size:var(--fs-note)}
+
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .card,.cta{background:rgba(30,35,43,.94)}
+}
+@media(max-width:560px){
+  body{font-size:16px}
+  .wrap{padding-left:16px;padding-right:16px}
+  h2{margin-top:38px}
+  .hero{padding:20px 18px 16px}
+  .facts{grid-template-columns:1fr;gap:12px}
+  .fact,.fact:first-child{padding:0 0 0 14px;border-left:1px solid rgba(255,180,84,.45)}
+  .grid{gap:12px}
+  .proj{grid-template-columns:40px 1fr;gap:2px 12px;padding:15px 16px 14px}
+  .proj .glyph{width:38px;height:38px;font-size:19px}
+  .proj .tag{grid-column:2/3;justify-self:start;margin-top:6px}
+  .proj p{grid-column:2/3}
+  .row{flex-direction:column;align-items:flex-start;gap:0}
+  .row .k{width:auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}a.card:hover,.back:hover,.cta:hover{transform:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="./">← 返回大肥狗的小破站</a>
+
+<p class="kicker">简 历 · RESUME</p>
+<h1>大肥狗</h1>
+<p class="headline"><b>北京邮电大学 · 计算机学院 · 2026 级本科在读大一</b>（沙河校区）</p>
+<p class="meta">这份简历是网页版，PDF 版在 <a href="cv.pdf">cv.pdf</a>；下面写的每一条都是目前真实的状态，没有包装。</p>
+
+<section class="card hero" aria-label="基本情况">
+  <div class="facts">
+    <div class="fact"><span class="lab">BASE</span><span class="big">北京·沙河</span><p>北邮沙河校区在读，宿舍、食堂、教学楼三点一线。</p></div>
+    <div class="fact"><span class="lab">YEAR</span><span class="big">2026 级<small>大一在读</small></span><p>计算机学院本科，刚上完大半个学期。</p></div>
+    <div class="fact"><span class="lab">NOW</span><span class="big">大一上<small>在读</small></span><p>课表里最花时间的三门列在下面，成绩还没出，不写。</p></div>
+  </div>
+</section>
+
+<h2>在读课程</h2>
+<p class="sub">2026 年秋季学期在修的几门，数学和代码两头都在啃。</p>
+<div class="grid">
+  <div class="card course"><span class="ic">C</span><h3>C 语言程序设计基础</h3><p>计导课上学的那门。从 <code>printf</code> 一路写到指针和链表，作业亲手敲、亲手调。</p></div>
+  <div class="card course"><span class="ic g2">∫</span><h3>数学分析</h3><p>ε-δ 语言刚开始很不习惯，极限、连续、导数一路证下来，慢慢能看懂定义了。</p></div>
+  <div class="card course"><span class="ic g3">A</span><h3>线性代数</h3><p>矩阵、行列式、向量空间。概念多又抽象，正在配合课后题一遍遍过。</p></div>
+</div>
+
+<h2>技能</h2>
+<p class="sub">大一只学了一学期，会的东西很少，但会多少写多少。</p>
+<div class="card skill">
+  <div class="skill-head"><h3>C 语言基础</h3><span class="pill">课程水平</span></div>
+  <span class="meter" role="img" aria-label="自评：入门阶段"><i style="width:32%"></i></span>
+  <span class="meter-note" style="margin-bottom:6px"><span>入门 · 还在学</span><span>指针 / 结构体 / 单链表</span></span>
+  <p>指针、结构体、单链表这几样能自己写出来：知道 <code>*p</code> 和 <code>&amp;x</code> 在干嘛，结构体能套结构体，单链表会建表、遍历、头插尾插、按值删除，写完自己画内存图对。再往后的东西还在课里排队。</p>
+</div>
+<div class="card skill">
+  <div class="skill-head"><h3>网页前端：静态页面</h3><span class="pill cool">dsh + deepseek 辅助</span></div>
+  <span class="meter cool" role="img" aria-label="自评：vibe coding 出的静态页"><i style="width:58%"></i></span>
+  <span class="meter-note" style="margin-bottom:6px"><span>vibe coding</span><span>HTML / CSS / 原生 JS · Canvas</span></span>
+  <p>小站上那些能玩的页面，是我在自己电脑上开着 <b class="k">dsh</b> 接 <b class="k">deepseek</b>，一边聊一边试、一起糊出来的单文件静态页：没有后端、没有构建工具、不挂统计。审美和功能是我提的，代码大部分是 AI 写的，我负责跑起来、看着不对再让它改；C 语言作业和 OJ 的题都是我自己写的，不找它代写。</p>
+</div>
+
+<h2>做过的小东西</h2>
+<p class="sub">都在 GitHub Pages 和公开仓库里，点标题直接打开。</p>
+<div class="list">
+  <a class="card proj" href="https://bigfatdog2026.github.io/">
+    <span class="glyph">站</span>
+    <h3>大肥狗的小破站 · 个人主页</h3>
+    <span class="tag">Pages</span>
+    <p>自己搭的 GitHub Pages 主页 bigfatdog2026.github.io，作品目录都挂在这儿；<code>/fun/</code> 下放不定期更新的小页，最近一篇是《TGA 与 Steam 冬促 前瞻》，蹲 12 月 TGA 直播和冬促折扣用的，价格只引 SteamDB 存档的往届低价。另有 RSS 随笔源。</p>
+  </a>
+  <a class="card proj" href="https://bigfatdog2026.github.io/grandpa/">
+    <span class="glyph g2">唠</span>
+    <h3>沙河老周唠计算机 · 老爷爷生成器</h3>
+    <span class="tag cool">纯前端</span>
+    <p>一个不调用任何大模型的老爷爷直播体生成器，纯词表随机往外冒段子，三种味儿：老周唠计算机、「意林味老前辈」腔调、还有游戏史碰瓷体。点一下换一条。</p>
+  </a>
+  <a class="card proj" href="https://github.com/Bigfatdog2026/balatro-mult-calc">
+    <span class="glyph g3">×M</span>
+    <h3>balatro-mult-calc · 小丑牌倍率计算器</h3>
+    <span class="tag green">开源仓库</span>
+    <p>零依赖单页工具：按小丑牌从左到右的顺序，把 +筹码、+倍率、×倍率一步步算给出来，能对上一手牌的最终得分。README 里写了公式推导和手算例子。<a href="https://bigfatdog2026.github.io/balatro-mult-calc/">在线试算 →</a></p>
+  </a>
+  <a class="card proj" href="https://github.com/Bigfatdog2026/dns-split-probe">
+    <span class="glyph g4">DNS</span>
+    <h3>dns-split-probe · DNS 分流探针</h3>
+    <span class="tag green">开源仓库</span>
+    <p>装了 Tailscale 之后域名时好时坏，就写了这个只依赖 Python 3 标准库的小脚本：对比 Windows 上系统 DNS 和 MagicDNS（100.100.100.100）的应答，标出 sinkhole / 内网段 / 超时，支持多轮和 JSON 输出。附一篇随笔<a href="notes/dns-split-probe.html">《两个 DNS 在抢答》</a>。</p>
+  </a>
+</div>
+
+<h2>找得到我的地方</h2>
+<p class="sub">邮箱最靠谱；OJ 上的号都是真在用的。</p>
+<div class="card contact">
+  <div class="row"><span class="k">邮箱</span><a class="v" href="mailto:bigfatdog2026@outlook.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>bigfatdog2026@outlook.com</a></div>
+  <div class="row"><span class="k">GitHub</span><a class="v" href="https://github.com/Bigfatdog2026" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>github.com/Bigfatdog2026</a></div>
+  <div class="row"><span class="k">洛谷</span><a class="v" href="https://www.luogu.com.cn/user/2435823" target="_blank" rel="noopener">luogu.com.cn/user/2435823</a></div>
+  <div class="row"><span class="k">力扣中国</span><a class="v" href="https://leetcode.cn/u/bigfatdog2026/" target="_blank" rel="noopener">leetcode.cn/u/bigfatdog2026</a></div>
+</div>
+<div class="cta-row">
+  <a class="cta" href="cv.pdf">PDF 版简历（一页）</a>
+  <a class="cta" href="mailto:bigfatdog2026@outlook.com">给我发邮件</a>
+</div>
+<p class="end">没写的：奖项、实习、绩点、排名。大一上还没走完，这些真的还没有，等有了再往上添。</p>
+</main>
+<footer>北邮沙河 · 大肥狗 · 这页也是开着 dsh 和 deepseek 一起糊的静态页</footer>
+</body>
+</html>
