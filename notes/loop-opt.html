@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一段死循环，两个编译器，三种结局 · 大肥狗的小破站</title>
+<meta name="description" content="本来以为开了 -O2 纯空转的死循环会被编译器整个删掉，结果 g++ 和 clang++ 给了我不一样的答案。">
+<meta name="keywords" content="编译器,C++,死循环,int3,STATUS_BREAKPOINT">
+<style>
+:root{
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:Georgia,"Songti SC","Noto Serif SC","SimSun",serif;
+  --bg:#15181d;--card:#1c2027;--card2:#22272f;--line:#2c313a;
+  --ink:#e9ecf1;--dim:#98a1ad;--accent:#ffb454;--ok:#8ddb8c;--bad:#ff7b72;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.85;font-size:16.5px;
+  background-image:radial-gradient(circle at 18% -10%,#2a2116 0,transparent 45%),radial-gradient(circle at 92% 0,#1b2430 0,transparent 40%)}
+a{color:var(--accent)}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 40px}
+.back{display:inline-block;margin:30px 0 26px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;
+  background:var(--card);color:var(--dim);font-size:13px;text-decoration:none}
+.back:hover,.back:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.kicker{color:var(--accent);font-size:13px;letter-spacing:3px;margin:0 0 12px}
+h1{font-family:var(--serif);font-size:36px;line-height:1.28;margin:0 0 14px;font-weight:700}
+.lead{color:var(--dim);font-size:16.5px;margin:0 0 6px}
+.meta{color:var(--dim);font-size:13px;margin:22px 0 0;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:24px;margin:44px 0 10px;font-weight:700}
+h2::before{content:"§ ";color:var(--accent);font-size:19px}
+p{margin:12px 0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#232a33;border-radius:4px;padding:1px 6px;font-size:.88em;color:#ffd9a0}
+pre{font-family:"JetBrains Mono",Consolas,monospace;background:#10141a;border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.7;color:#cfe3ff;margin:18px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-family:"JetBrains Mono",Consolas,monospace;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;white-space:nowrap}
+th{background:var(--card2);color:var(--dim);font-weight:600;font-family:var(--font);font-size:13px}
+tr:last-child td{border-bottom:none}
+td.ok{color:var(--ok)}td.dim{color:var(--dim)}
+blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--accent);background:linear-gradient(90deg,rgba(255,180,84,.08),transparent);
+  border-radius:0 10px 10px 0;color:#d6dbe3;font-size:15.5px}
+blockquote p{margin:6px 0}
+.note{color:var(--dim);font-size:14px}
+ul{margin:12px 0;padding-left:22px}li{margin:6px 0}
+footer{max-width:780px;margin:52px auto 0;padding:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+footer a{color:var(--dim);text-decoration:none;border-bottom:1px dashed var(--line)}
+footer a:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:560px){h1{font-size:28px}body{font-size:16px}.wrap{padding-left:16px;padding-right:16px}}
+
+/* ---- notes 轻量排版层 · 2026-12 ---- */
+/* 正文稍收窄更耐读；配图约定：<figure><img src="..." alt="..."><figcaption>图注</figcaption></figure> */
+.wrap{max-width:720px}
+img{display:block;max-width:100%;height:auto;margin:24px auto;border:1px solid var(--line);border-radius:12px}
+figure{margin:26px auto;max-width:680px;text-align:center}
+figure img{margin:0 auto}
+figcaption{margin-top:10px;color:var(--dim);font-size:12.5px;line-height:1.7;letter-spacing:.3px;text-align:center}
+figcaption a{color:var(--dim)}
+/* ---- 评论区 · utterances（基于 GitHub Issues） · 2026-12 ---- */
+.talk{margin:50px 0 0;padding:22px 22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.talk h2{margin:0 0 8px;font-size:23px}
+.talk p{color:var(--dim);font-size:14px;line-height:1.8;margin:0 0 16px}
+.talk-slot{min-height:132px}
+.talk-slot .utterances{min-height:132px}
+.talk-slot .utterances-frame{border-radius:10px}
+@media(max-width:560px){.talk{padding:18px 16px 20px}}
+
+/* ---- 编译器小实验补档：源码块 / 结果矩阵 / 汇编高亮 · 2026-12 ---- */
+pre code{display:block;background:transparent;border:0;border-radius:0;padding:0;color:inherit;font:inherit;font-size:inherit;white-space:pre}
+.env{margin:24px 0 8px;padding:13px 17px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:#d6dbe3;font-size:14.5px;line-height:1.95}
+.env b{color:var(--accent);font-weight:600;margin-right:8px;letter-spacing:1px}
+.env code{font-size:.86em}
+.file{margin:26px 0 -8px;font-family:"JetBrains Mono",Consolas,monospace;font-size:12.5px;color:var(--accent);letter-spacing:.2px}
+.file .zh{font-family:var(--font);color:var(--dim);margin-left:10px;letter-spacing:.3px}
+.matrix{min-width:1000px}
+.matrix th,.matrix td{text-align:center}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.matrix thead tr:first-child th{color:var(--ink);text-align:center;background:#272d36}
+.matrix td.hang{color:var(--dim)}
+.matrix td.trap{color:var(--bad);font-weight:600;background:rgba(255,123,114,.08)}
+.matrix .what{display:block;margin-top:2px;font-family:var(--font);font-size:12px;font-weight:400;color:var(--dim)}
+.hit{background:#ffcf4a;color:#15181d;font-weight:700;border-radius:3px;padding:0 5px}
+
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="../">← 返回大肥狗的小破站</a>
+
+<p class="kicker">编 译 器 小 实 验</p>
+<h1>一段死循环，两个编译器，三种结局</h1>
+<p class="lead">下午没课瞎折腾了个小实验：让几段带死循环的 C++ 小程序，在 g++ 和 clang++ 的四个优化级别下各跑三秒，看它们是卡住，还是被优化没了。</p>
+<p class="meta"><time datetime="2026-12-10T16:38:00+08:00">2026-12-10</time> · 沙河 · 编译器小实验</p>
+
+<p class="env"><b>实验环境</b>Windows 11 上实测：一个是 MinGW-w64 的 <code>g++ 15.2.0</code>，另一个是 LLVM 的 <code>clang++ 22.1.8</code>（我给它加了 <code>--target=x86_64-w64-mingw32</code>，让它也用 MinGW-w64 那一套头文件和运行库，两个编译器才有的比）。语言标准两边统一 <code>-std=c++17</code>，优化级别各跑 <code>-O0</code> / <code>-O1</code> / <code>-O2</code> / <code>-O3</code> 四档，每个程序限时 3 秒。</p>
+
+<p>起因很简单：某次程序卡住只能强关，我就好奇，这种啥也不干的循环，开了优化，编译器会不会当它不存在。</p>
+
+<h2>跑出来的结果</h2>
+<p>结果 <code>g++</code> 很稳：从 <code>-O0</code> 到 <code>-O3</code>，六段程序全老老实实卡满三秒被杀，一行后文都走不到。倒是 <code>clang++</code> 在 <code>-O1</code> 以上给了我“惊喜”：纯空转的照挂，可循环体里写了 <code>counter++</code> 的那两段不卡了，几十毫秒就结束——既没打印出循环后面的话，也不是正常返回值，是撞上一条 <code>int3</code> 崩了。</p>
+<p>光看我上面那段可能不够直观，我又把 6 个用例 × 2 个编译器 × 4 个优化级别一共 48 次运行的结果整理成了一张总表：</p>
+<div class="tw">
+<table class="matrix">
+<thead>
+<tr><th rowspan="2">用例</th><th colspan="4">g++ 15.2.0（MinGW-w64）</th><th colspan="4">clang++ 22.1.8（--target=x86_64-w64-mingw32）</th></tr>
+<tr><th>-O0</th><th>-O1</th><th>-O2</th><th>-O3</th><th>-O0</th><th>-O1</th><th>-O2</th><th>-O3</th></tr>
+</thead>
+<tbody>
+<tr><td><b>a1</b> <code>a1_empty_loop.cpp</code><span class="what">纯空转 while(true){}</span></td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td></tr>
+<tr><td><b>a2</b> <code>a2_print_then_loop.cpp</code><span class="what">先打印再空转</span></td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td></tr>
+<tr><td><b>a3</b> <code>a3_counter_in_loop.cpp</code><span class="what">循环里只有 counter++</span></td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="trap">异常退出 0x80000003</td><td class="trap">异常退出 0x80000003</td><td class="trap">异常退出 0x80000003</td></tr>
+<tr><td><b>b1</b> <code>b1_loop_then_return.cpp</code><span class="what">空转后 return 123;</span></td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td></tr>
+<tr><td><b>b2</b> <code>b2_counter_then_after.cpp</code><span class="what">counter++ 后还有 printf</span></td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="trap">异常退出 0x80000003</td><td class="trap">异常退出 0x80000003</td><td class="trap">异常退出 0x80000003</td></tr>
+<tr><td><b>c1</b> <code>c1_function_loop.cpp</code><span class="what">函数里的 while(1)</span></td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td><td class="hang">挂住(超时)</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">怎么读这张表：灰字「挂住(超时)」= 3 秒到了程序还没结束，被 <code>timeout</code> 杀掉（它报的退出码是 124）；红字「异常退出 0x80000003」= 程序自己二三十毫秒内就结束了，但不是正常 return，而是以 Windows 异常码 <code>0x80000003</code> 崩掉，stderr 里一个字都没有。数据是脚本跑完整轮记下来的，前后重跑几次结果都一样，只有毫秒数有几十毫秒的正常抖动。</p>
+
+<h2>六个用例到底写了啥</h2>
+<p>表里这些结果都是我下午一个个手打出来的小文件，每个只干一件事，最长的 c1 也才 16 行。我把它们原封不动贴在下面（连我随手写的注释一起），免得看着像是我故意挑了什么奇怪的代码：</p>
+<p class="file">src/a1_empty_loop.cpp<span class="zh">main 里纯空转，前后什么都没有</span></p>
+<pre><code>// a1: main 里纯空转的死循环，循环体内什么都不做，前后也没有任何输出语句
+int main() {
+    while (true) {
+    }
+}</code></pre>
+<p class="file">src/a2_print_then_loop.cpp<span class="zh">先 printf 一句并立刻 fflush，再进纯空转</span></p>
+<pre><code>// a2: 先 printf 一句话并立刻刷新缓冲区，然后进入纯空转死循环
+#include &lt;cstdio&gt;
+
+int main() {
+    printf("a2: hello BEFORE the loop\n");
+    fflush(stdout);          // 强制把缓冲区刷到管道/文件，挂住时也能看到这行输出
+    while (true) {
+    }
+    return 0;                // 循环后面的语句（如果还能执行到的话）
+}</code></pre>
+<p class="file">src/a3_counter_in_loop.cpp<span class="zh">循环里一直 counter++，但谁也不输出它</span></p>
+<pre><code>// a3: 循环体内一直递增 counter，但 counter 不参与任何输出，循环外也没有人读它
+int main() {
+    int counter = 0;
+    while (true) {
+        counter++;
+    }
+}</code></pre>
+<p class="file">src/b1_loop_then_return.cpp<span class="zh">空转死循环后面跟着一句 return 123;</span></p>
+<pre><code>// b1: 空转死循环后面还跟着 return 123;
+// -O0 下永远执行不到它；开优化后看还能不能执行到。
+int main() {
+    while (true) {
+    }
+    return 123;
+}</code></pre>
+<p class="file">src/b2_counter_then_after.cpp<span class="zh">循环里 counter++，循环之后还有 printf 和 return 7;</span></p>
+<pre><code>// b2: 死循环里边递增 counter，循环之后还有 printf 和 return 7 这些后续代码
+#include &lt;cstdio&gt;
+
+int main() {
+    int counter = 0;
+    printf("b2: BEFORE loop\n");
+    fflush(stdout);
+    while (true) {
+        counter++;
+    }
+    printf("b2: AFTER loop, counter = %d\n", counter);
+    fflush(stdout);
+    return 7;
+}</code></pre>
+<p class="file">src/c1_function_loop.cpp<span class="zh">普通函数里写 while(1)，被 main 调用后还有后续代码</span></p>
+<pre><code>// c1: 一个普通函数里写着无副作用的 while(1)，main 调用它之后还有后续代码
+#include &lt;cstdio&gt;
+
+void spin_forever() {
+    while (1) {
+    }
+}
+
+int main() {
+    printf("c1: main calls spin_forever()\n");
+    fflush(stdout);
+    spin_forever();
+    printf("c1: back in main, spin_forever() returned\n");
+    fflush(stdout);
+    return 0;
+}</code></pre>
+
+<h2>汇编里蹲到的 int3</h2>
+<p>表里那六个「异常退出 0x80000003」到底是怎么崩的，光看退出码我想不明白，就加 <code>-S</code> 让编译器把生成的汇编吐出来看。先看 clang++ 的：用的命令是 <code>clang++ --target=x86_64-w64-mingw32 -std=c++17 -O1 -S src\a3_counter_in_loop.cpp</code>，生成的文件里跟 main 有关的就这几行：</p>
+<pre><code>main:                                   # @main
+.seh_proc main
+# %bb.0:
+	pushq	%rbp
+	.seh_pushreg %rbp
+	subq	$32, %rsp
+	.seh_stackalloc 32
+	leaq	32(%rsp), %rbp
+	.seh_setframe %rbp, 32
+	.seh_endprologue
+	callq	__main
+	<span class="hit">int3</span>
+	.seh_endproc</code></pre>
+<p>我盯着看了半天才反应过来：<b>循环整个没了，<code>counter++</code> 也没了</b>。前面几条是 MinGW 函数开头的老规矩（保存栈指针、开 32 字节栈帧），<code>callq __main</code> 是运行时初始化，然后就没有然后了——连 <code>ret</code> 都没有，直接就是高亮的那条 <code>int3</code>。也就是说程序做完初始化，下一步就撞在这上面。</p>
+<p class="note">📌 关于退出码：<b>exit code 0x80000003 = Windows 的 STATUS_BREAKPOINT（断点异常）</b>，正是 CPU 执行到编译器埋下的这条 <code>int3</code>（机器码 0xCC，平时调试器下断点用的就是它）时 Windows 抛出来的。所以它真不是“正常跑完返回了个奇怪的数”，是崩了；<code>timeout</code> 报的退出码 3 只是这个异常码被截出来的低几位。</p>
+<p>作为对比，同样算 a3，换成 <code>g++ -std=c++17 -O2 -S</code> 生成的 main 是这样的：</p>
+<pre><code>	.globl	main
+	.def	main;	.scl	2;	.type	32;	.endef
+	.seh_proc	main
+main:
+.LFB0:
+	subq	$40, %rsp
+	.seh_stackalloc	40
+	.seh_endprologue
+	call	__main
+.L2:
+	jmp	.L2
+	.seh_endproc</code></pre>
+<p><code>counter++</code> 在 g++ 这边其实也被判定为“算出来根本没人用”然后删掉了，但那个 <code>.L2: jmp .L2</code> 的原地死循环它还给我留着，所以程序陷在里面出不来，只有被超时杀掉。这么一对比，clang++ 就是把它当成了“这里之后不可达”，干脆换成一条陷阱指令。</p>
+<p>至于为什么偏偏是带 <code>counter++</code> 的 a3、b2 被这样处理，纯空转的 a1 和后面写了 <code>return 123</code> 的 b1 反倒都还留着循环，我到现在也没完全搞懂，疑问写在下面了，等哪天看懂了或者问了老师再回来改。</p>
+
+<h2>没搞懂的地方</h2>
+<p>为什么加个没人用的 <code>counter++</code> 就被删，纯空转反而留着？我看不懂，先老实记下来：开优化不是让死循环消失的魔法，它可能换个方式让你走不到下一行。</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <!-- 评论用 utteranc.es：GitHub App utterance-bot 已装在本仓库时，评论会在本仓库的 Issues 里自动开 issue。issue-term=pathname，一页一个 issue。 -->
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="../">回目录</a></footer>
+</body>
+</html>
