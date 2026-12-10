@@ -6,9 +6,19 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Mon, 07 Dec 2026 21:48:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 16:38:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>一段死循环，两个编译器，三种结局</title>
+      <link>https://bigfatdog2026.github.io/notes/infinite-loop-optimization.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/infinite-loop-optimization.html</guid>
+      <pubDate>Thu, 10 Dec 2026 16:38:00 +0800</pubDate>
+      <description>本来以为开了 -O2 纯空转的死循环会被编译器整个删掉，结果 g++ 和 clang++ 给了我不一样的答案。</description>
+      <category>编译器</category>
+      <category>C++</category>
+      <category>死循环</category>
+    </item>
     <item>
       <title>宿舍开黑小记：一胜一负，十二点前散场</title>
       <link>https://bigfatdog2026.github.io/notes/dorm-cs2-night.html</link>

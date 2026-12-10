@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一段死循环，两个编译器，三种结局 · 大肥狗的小破站</title>
+<meta name="description" content="本来以为开了 -O2 纯空转的死循环会被编译器整个删掉，结果 g++ 和 clang++ 给了我不一样的答案。">
+<meta name="keywords" content="编译器,C++,死循环">
+<style>
+:root{
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:Georgia,"Songti SC","Noto Serif SC","SimSun",serif;
+  --bg:#15181d;--card:#1c2027;--card2:#22272f;--line:#2c313a;
+  --ink:#e9ecf1;--dim:#98a1ad;--accent:#ffb454;--ok:#8ddb8c;--bad:#ff7b72;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.85;font-size:16.5px;
+  background-image:radial-gradient(circle at 18% -10%,#2a2116 0,transparent 45%),radial-gradient(circle at 92% 0,#1b2430 0,transparent 40%)}
+a{color:var(--accent)}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 40px}
+.back{display:inline-block;margin:30px 0 26px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;
+  background:var(--card);color:var(--dim);font-size:13px;text-decoration:none}
+.back:hover,.back:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.kicker{color:var(--accent);font-size:13px;letter-spacing:3px;margin:0 0 12px}
+h1{font-family:var(--serif);font-size:36px;line-height:1.28;margin:0 0 14px;font-weight:700}
+.lead{color:var(--dim);font-size:16.5px;margin:0 0 6px}
+.meta{color:var(--dim);font-size:13px;margin:22px 0 0;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:24px;margin:44px 0 10px;font-weight:700}
+h2::before{content:"§ ";color:var(--accent);font-size:19px}
+p{margin:12px 0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#232a33;border-radius:4px;padding:1px 6px;font-size:.88em;color:#ffd9a0}
+pre{font-family:"JetBrains Mono",Consolas,monospace;background:#10141a;border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.7;color:#cfe3ff;margin:18px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-family:"JetBrains Mono",Consolas,monospace;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;white-space:nowrap}
+th{background:var(--card2);color:var(--dim);font-weight:600;font-family:var(--font);font-size:13px}
+tr:last-child td{border-bottom:none}
+td.ok{color:var(--ok)}td.dim{color:var(--dim)}
+blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--accent);background:linear-gradient(90deg,rgba(255,180,84,.08),transparent);
+  border-radius:0 10px 10px 0;color:#d6dbe3;font-size:15.5px}
+blockquote p{margin:6px 0}
+.note{color:var(--dim);font-size:14px}
+ul{margin:12px 0;padding-left:22px}li{margin:6px 0}
+footer{max-width:780px;margin:52px auto 0;padding:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+footer a{color:var(--dim);text-decoration:none;border-bottom:1px dashed var(--line)}
+footer a:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:560px){h1{font-size:28px}body{font-size:16px}.wrap{padding-left:16px;padding-right:16px}}
+
+/* ---- notes 轻量排版层 · 2026-12 ---- */
+/* 正文稍收窄更耐读；配图约定：<figure><img src="..." alt="..."><figcaption>图注</figcaption></figure> */
+.wrap{max-width:720px}
+img{display:block;max-width:100%;height:auto;margin:24px auto;border:1px solid var(--line);border-radius:12px}
+figure{margin:26px auto;max-width:680px;text-align:center}
+figure img{margin:0 auto}
+figcaption{margin-top:10px;color:var(--dim);font-size:12.5px;line-height:1.7;letter-spacing:.3px;text-align:center}
+figcaption a{color:var(--dim)}
+/* ---- 评论区 · utterances（基于 GitHub Issues） · 2026-12 ---- */
+.talk{margin:50px 0 0;padding:22px 22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.talk h2{margin:0 0 8px;font-size:23px}
+.talk p{color:var(--dim);font-size:14px;line-height:1.8;margin:0 0 16px}
+.talk-slot{min-height:132px}
+.talk-slot .utterances{min-height:132px}
+.talk-slot .utterances-frame{border-radius:10px}
+@media(max-width:560px){.talk{padding:18px 16px 20px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="../">← 返回大肥狗的小破站</a>
+
+<p class="kicker">编 译 器 小 实 验</p>
+<h1>一段死循环，两个编译器，三种结局</h1>
+<p class="lead">下午没课瞎折腾了个小实验：让几段带死循环的 C++ 小程序，在 g++ 和 clang++ 的四个优化级别下各跑三秒，看它们是卡住，还是被优化没了。</p>
+<p class="meta"><time datetime="2026-12-10T16:38:00+08:00">2026-12-10</time> · 沙河 · 编译器小实验</p>
+
+<p>起因很简单：某次程序卡住只能强关，我就好奇，这种啥也不干的循环，开了优化，编译器会不会当它不存在。</p>
+
+<h2>跑出来的结果</h2>
+<p>结果 <code>g++</code> 很稳：从 <code>-O0</code> 到 <code>-O3</code>，六段程序全老老实实卡满三秒被杀，一行后文都走不到。倒是 <code>clang++</code> 在 <code>-O1</code> 以上给了我“惊喜”：纯空转的照挂，可循环体里写了 <code>counter++</code> 的那两段不卡了，几十毫秒就结束——既没打印出循环后面的话，也不是正常返回值，是撞上一条 <code>int3</code> 崩了。</p>
+
+<h2>没搞懂的地方</h2>
+<p>为什么加个没人用的 <code>counter++</code> 就被删，纯空转反而留着？我看不懂，先老实记下来：开优化不是让死循环消失的魔法，它可能换个方式让你走不到下一行。</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <!-- 评论用 utteranc.es：GitHub App utterance-bot 已装在本仓库时，评论会在本仓库的 Issues 里自动开 issue。issue-term=pathname，一页一个 issue。 -->
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="../">回目录</a></footer>
+</body>
+</html>
