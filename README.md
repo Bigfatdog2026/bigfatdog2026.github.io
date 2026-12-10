@@ -32,7 +32,7 @@
 纯静态 HTML/CSS/JS，没框架、没构建步骤、没后端，页面上也没挂任何统计脚本，小图标全是内联 SVG。
 托管在 GitHub Pages，`main` 分支根目录直接发布，所以**在线访问是走网络的**。
 
-四篇随笔底部的评论区接的是 utteranc.es（拿本仓库的 GitHub Issues 当评论区存着，深色 github-dark-orange 主题），只有随笔页会因此加载它那一个外部脚本；首页和作品页依然零外链。
+五篇随笔底部的评论区接的是 utteranc.es（拿本仓库的 GitHub Issues 当评论区存着，深色 github-dark-orange 主题），只有随笔页会因此加载它那一个外部脚本；首页和作品页依然零外链。
 
 ## 在线看还是下载看
 
