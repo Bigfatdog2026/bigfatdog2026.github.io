@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>大肥狗的小破站 · 作品目录</title>
-<meta name="description" content="北邮沙河大一男生的折腾页：干饭转盘、老爷爷生成器、大模型训练科普、Switch 游戏转盘、DNS 分流探针随笔、死循环优化实验随笔、简历 PDF。">
+<meta name="description" content="北邮沙河大一男生的折腾页：干饭转盘、老爷爷生成器、大模型训练科普、Switch 游戏转盘、快选与 BFPRT 对比实验随笔、四级考后随笔、七篇个人笔记、简历 PDF。">
 <link rel="alternate" type="application/rss+xml" title="大肥狗的小破站 · 随笔 RSS" href="https://bigfatdog2026.github.io/feed.xml">
 <style>
 :root{
@@ -34,6 +34,8 @@ footer{max-width:880px;margin:56px auto 0;padding:20px 20px 60px;border-top:1px 
   color:var(--dim);font-size:13px}
 .subscribe{margin:20px 2px 0;color:var(--dim);font-size:13.5px}
 .subscribe a{color:var(--accent);text-decoration:none;border-bottom:1px dashed var(--line)}
+.subscribe .all-notes{display:inline-block;margin:0 10px 8px 0;padding:5px 14px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:13.5px;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.subscribe .all-notes:hover,.subscribe .all-notes:focus-visible{background:var(--accent);color:var(--bg);outline:none}
 .subscribe a:hover,.subscribe a:focus-visible{border-bottom:1px solid var(--accent);outline:none}
 .subscribe svg{vertical-align:-1px;margin-right:5px}
 .topbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin:0 0 16px}
@@ -82,15 +84,15 @@ footer{max-width:880px;margin:56px auto 0;padding:20px 20px 60px;border-top:1px 
     <p>今晚玩啥不纠结。二十款真 Switch 游戏，按类型标签筛一筛，转一下随机拍板，同一款不会连着中两次。</p>
     <span class="tag">/switch.html</span>
   </a>
-  <a class="card" href="notes/infinite-loop-optimization.html">
-    <h3>一段死循环，两个编译器，三种结局</h3>
-    <p>随笔。好奇开了 -O2 编译器会不会把空转的死循环优化没，拿 g++ 和 clang++ 各跑了四个优化级别，结果一个比一个有个性。</p>
-    <span class="tag">/notes/infinite-loop-optimization.html</span>
+  <a class="card" href="notes/nth-element-vs-bfprt.html">
+    <h3>快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少</h3>
+    <p>随笔。本来只想让手写的三数取中快选和 BFPRT 打一架，顺手把两个标准库函数也拽进来，在一百万个整数上数着比较次数掐表；还去扒了 libstdc++ 源码，发现 nth_element 里藏的根本不是 BFPRT。</p>
+    <span class="tag">/notes/nth-element-vs-bfprt.html</span>
   </a>
-  <a class="card" href="notes/dns-split-probe.html">
-    <h3>两个 DNS 在抢答，我写了个探针看谁在答</h3>
-    <p>随笔。装了 Tailscale 之后域名时好时坏，干脆用纯 Python 标准库手搓 DNS 报文，分别去问系统 DNS 和 MagicDNS，把两边的答案摆成一张表对着看。</p>
-    <span class="tag">/notes/dns-split-probe.html</span>
+  <a class="card" href="notes/cet4-post-exam.html">
+    <h3>四级考完了：听力没咬住开头，阅读收尾靠赶，翻译卡在家门口</h3>
+    <p>随笔。12-12 上午刚从考场出来：听力开头两题没跟上节奏，阅读第三篇手心冒汗赶时间，翻译里传统文化的词憋了半天只憋出大白话。分数不估了，先吃个烤红薯。</p>
+    <span class="tag">/notes/cet4-post-exam.html</span>
   </a>
   <a class="card" href="cv.pdf">
     <h3>大一版简历</h3>
@@ -98,7 +100,7 @@ footer{max-width:880px;margin:56px auto 0;padding:20px 20px 60px;border-top:1px 
     <span class="tag">/cv.pdf</span>
   </a>
 </div>
-<p class="subscribe"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="13" r="2" fill="#ffb454"/><path d="M1 7a8 8 0 0 1 8 8M1 1.5A13.5 13.5 0 0 1 14.5 15" fill="none" stroke="#ffb454" stroke-width="2" stroke-linecap="round"/></svg>随笔更新慢，想追更可以订阅 RSS：<a href="feed.xml">RSS 订阅 feed.xml</a>，用阅读器打开就行，不用留邮箱。</p>
+<p class="subscribe"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="13" r="2" fill="#ffb454"/><path d="M1 7a8 8 0 0 1 8 8M1 1.5A13.5 13.5 0 0 1 14.5 15" fill="none" stroke="#ffb454" stroke-width="2" stroke-linecap="round"/></svg><a class="all-notes" href="notes/">全部 7 篇随笔 →</a>随笔更新慢，想追更可以订阅 RSS：<a href="feed.xml">RSS 订阅 feed.xml</a>，用阅读器打开就行，不用留邮箱。</p>
 
 <h2 id="friends">友链</h2>
 <p class="friends-lead">两个群友自己做的学习站，都比我的小破站正经，顺手挂在这儿，点卡片直接过去。</p>
