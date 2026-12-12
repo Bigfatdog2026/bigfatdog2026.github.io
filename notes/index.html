@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>笔记目录 · 大肥狗的小破站</title>
-<meta name="description" content="大肥狗的笔记和折腾记录目录：编译器死循环小实验、DNS 探针、宿舍开黑、四级备考流水账、生活费账本。">
+<meta name="description" content="大肥狗的笔记和折腾记录目录：编译器死循环小实验、DNS 探针、宿舍开黑、四级备考流水账、生活费账本、快选与 BFPRT 对比实验、四级考后随笔。">
 <meta name="keywords" content="笔记,目录,随笔,折腾记录">
 <style>
 :root{
@@ -113,10 +113,12 @@ pre code{display:block;background:transparent;border:0;border-radius:0;padding:0
 
 <p class="kicker">文 章 目 录</p>
 <h1>瞎折腾的笔记都在这</h1>
-<p class="lead">课上、宿舍里、食堂排队时鼓捣出来的东西，攒够一点就写一篇。目前一共 5 篇，新的放上面。</p>
-<p class="count">共 5 篇 · 最近更新 2026-12-10</p>
+<p class="lead">课上、宿舍里、食堂排队时鼓捣出来的东西，攒够一点就写一篇。目前一共 7 篇，新的放上面。</p>
+<p class="count">共 7 篇 · 最近更新 2026-12-12</p>
 
 <ul class="toc">
+<li><a class="card" href="nth-element-vs-bfprt.html"><span class="t">快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少</span><span class="d">本来只想让手写三数取中快选和 BFPRT 打一架，顺手把两个标准库函数也拽进来，在 10<sup>6</sup> 个数上数着比较次数掐表：有序数据没杀死快选，BFPRT 慢却稳，partial_sort(k=3) 只花约 N 次比较快得离谱；还去扒了 libstdc++ 源码，发现 nth_element 根本不是 BFPRT。</span><span class="w"><time class="date" datetime="2026-12-12T15:40:00+08:00">2026-12-12</time>算法小实验<span class="go" aria-hidden="true">→</span></span></a></li>
+<li><a class="card" href="cet4-post-exam.html"><span class="t">四级考完了：听力没咬住开头，阅读收尾靠赶，翻译卡在家门口</span><span class="d">12-12 上午刚从四级考场出来：听力开头两题没跟上节奏，阅读第三篇开始手心出汗赶时间，翻译里传统文化的词憋了半天只能用大白话绕。分数不估了，先吃个烤红薯。</span><span class="w"><time class="date" datetime="2026-12-12T13:20:00+08:00">2026-12-12</time>考后随笔<span class="go" aria-hidden="true">→</span></span></a></li>
 <li><a class="card" href="infinite-loop-optimization.html"><span class="t">一段死循环，两个编译器，三种结局</span><span class="d">让六段带死循环的 C++ 小玩意儿在 g++ 和 clang++ 的四个优化级别下各跑三秒：有的老老实实卡满被超时杀掉，有的循环被删了照样出不来，还有的干脆撞上一条 <code>int3</code> 直接崩了。</span><span class="w"><time class="date" datetime="2026-12-10T16:38:00+08:00">2026-12-10</time>编译器小实验<span class="go" aria-hidden="true">→</span></span></a></li>
 <li><a class="card" href="dns-split-probe.html"><span class="t">两个 DNS 在抢答，我写了个探针看谁在答</span><span class="d">用只依赖 Python 标准库的小脚本自己拼 DNS 报文，分别去问系统 resolver 和 MagicDNS，把两边的回答摆成一张表对着看——先交底：这次没抓到抢答。</span><span class="w"><time class="date" datetime="2026-12-07">2026-12-07</time>随笔 · DNS<span class="go" aria-hidden="true">→</span></span></a></li>
 <li><a class="card" href="dorm-cs2-night.html"><span class="t">宿舍开黑小记：一胜一负，十二点前散场</span><span class="d">晚上和室友打 CS2，一胜一负；打累了换成小丑牌，全寝室围观出主意；说好十二点前一定洗好躺下。</span><span class="w"><time class="date" datetime="2026-12-07">2026-12-07</time>宿舍夜话<span class="go" aria-hidden="true">→</span></span></a></li>

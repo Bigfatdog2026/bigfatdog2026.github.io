@@ -6,9 +6,32 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Thu, 10 Dec 2026 16:38:00 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 15:40:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少</title>
+      <link>https://bigfatdog2026.github.io/notes/nth-element-vs-bfprt.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/nth-element-vs-bfprt.html</guid>
+      <pubDate>Sat, 12 Dec 2026 15:40:00 +0800</pubDate>
+      <description>本来只想让手写三数取中快选和 BFPRT 打一架，顺手把 std::nth_element 和 std::partial_sort(k=3) 也测了：随机数据谁赢、有序数据快选有没有退化、标准库源码里到底藏了什么。</description>
+      <category>算法</category>
+      <category>C++</category>
+      <category>quickselect</category>
+      <category>BFPRT</category>
+      <category>nth_element</category>
+      <category>partial_sort</category>
+    </item>
+    <item>
+      <title>四级考完了：听力没咬住开头，阅读收尾靠赶，翻译卡在家门口</title>
+      <link>https://bigfatdog2026.github.io/notes/cet4-post-exam.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/cet4-post-exam.html</guid>
+      <pubDate>Sat, 12 Dec 2026 13:20:00 +0800</pubDate>
+      <description>12-12 上午刚考完四级，记一下考场上的真实节奏：听力开头两题没跟上，阅读第三篇开始赶时间，翻译里传统文化的词卡了半天壳。分数不想了，先吃个烤红薯。</description>
+      <category>四级</category>
+      <category>考后随笔</category>
+      <category>备考流水</category>
+    </item>
     <item>
       <title>一段死循环，两个编译器，三种结局</title>
       <link>https://bigfatdog2026.github.io/notes/infinite-loop-optimization.html</link>
@@ -18,6 +41,8 @@
       <category>编译器</category>
       <category>C++</category>
       <category>死循环</category>
+      <category>int3</category>
+      <category>STATUS_BREAKPOINT</category>
     </item>
     <item>
       <title>宿舍开黑小记：一胜一负，十二点前散场</title>

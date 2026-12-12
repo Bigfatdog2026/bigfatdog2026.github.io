@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少 · 大肥狗的小破站</title>
+<meta name="description" content="本来只想让手写三数取中快选和 BFPRT 打一架，顺手把 std::nth_element 和 std::partial_sort(k=3) 也测了：随机数据谁赢、有序数据快选有没有退化、标准库源码里到底藏了什么。">
+<meta name="keywords" content="算法,C++,quickselect,BFPRT,nth_element,partial_sort">
+<style>
+:root{
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:Georgia,"Songti SC","Noto Serif SC","SimSun",serif;
+  --bg:#15181d;--card:#1c2027;--card2:#22272f;--line:#2c313a;
+  --ink:#e9ecf1;--dim:#98a1ad;--accent:#ffb454;--ok:#8ddb8c;--bad:#ff7b72;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.85;font-size:16.5px;
+  background-image:radial-gradient(circle at 18% -10%,#2a2116 0,transparent 45%),radial-gradient(circle at 92% 0,#1b2430 0,transparent 40%)}
+a{color:var(--accent)}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 40px}
+.back{display:inline-block;margin:30px 0 26px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;
+  background:var(--card);color:var(--dim);font-size:13px;text-decoration:none}
+.back:hover,.back:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.kicker{color:var(--accent);font-size:13px;letter-spacing:3px;margin:0 0 12px}
+h1{font-family:var(--serif);font-size:36px;line-height:1.28;margin:0 0 14px;font-weight:700}
+.lead{color:var(--dim);font-size:16.5px;margin:0 0 6px}
+.meta{color:var(--dim);font-size:13px;margin:22px 0 0;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:24px;margin:44px 0 10px;font-weight:700}
+h2::before{content:"§ ";color:var(--accent);font-size:19px}
+p{margin:12px 0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#232a33;border-radius:4px;padding:1px 6px;font-size:.88em;color:#ffd9a0}
+pre{font-family:"JetBrains Mono",Consolas,monospace;background:#10141a;border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.7;color:#cfe3ff;margin:18px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-family:"JetBrains Mono",Consolas,monospace;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;white-space:nowrap}
+th{background:var(--card2);color:var(--dim);font-weight:600;font-family:var(--font);font-size:13px}
+tr:last-child td{border-bottom:none}
+td.ok{color:var(--ok)}td.dim{color:var(--dim)}
+blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--accent);background:linear-gradient(90deg,rgba(255,180,84,.08),transparent);
+  border-radius:0 10px 10px 0;color:#d6dbe3;font-size:15.5px}
+blockquote p{margin:6px 0}
+.note{color:var(--dim);font-size:14px}
+ul{margin:12px 0;padding-left:22px}li{margin:6px 0}
+footer{max-width:780px;margin:52px auto 0;padding:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+footer a{color:var(--dim);text-decoration:none;border-bottom:1px dashed var(--line)}
+footer a:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:560px){h1{font-size:28px}body{font-size:16px}.wrap{padding-left:16px;padding-right:16px}}
+
+/* ---- notes 轻量排版层 · 2026-12 ---- */
+/* 正文稍收窄更耐读；配图约定：<figure><img src="..." alt="..."><figcaption>图注</figcaption></figure> */
+.wrap{max-width:720px}
+img{display:block;max-width:100%;height:auto;margin:24px auto;border:1px solid var(--line);border-radius:12px}
+figure{margin:26px auto;max-width:680px;text-align:center}
+figure img{margin:0 auto}
+figcaption{margin-top:10px;color:var(--dim);font-size:12.5px;line-height:1.7;letter-spacing:.3px;text-align:center}
+figcaption a{color:var(--dim)}
+/* ---- 评论区 · utterances（基于 GitHub Issues） · 2026-12 ---- */
+.talk{margin:50px 0 0;padding:22px 22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.talk h2{margin:0 0 8px;font-size:23px}
+.talk p{color:var(--dim);font-size:14px;line-height:1.8;margin:0 0 16px}
+.talk-slot{min-height:132px}
+.talk-slot .utterances{min-height:132px}
+.talk-slot .utterances-frame{border-radius:10px}
+@media(max-width:560px){.talk{padding:18px 16px 20px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="../">← 返回大肥狗的小破站</a>
+
+<p class="kicker">算 法 小 实 验</p>
+<h1>快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少</h1>
+<p class="lead">本来只想比较三数取中快选和 BFPRT，测着测着把两个标准库函数也拽进来凑了一桌。数据全是真跑出来的，结论有几个挺打脸的。</p>
+<p class="meta"><time datetime="2026-12-12T15:40:00+08:00">2026-12-12</time> · 沙河 · 算法小实验</p>
+
+<h2>本来只想比两个</h2>
+<p>事情的起因特别朴素：算法课（好吧，是我自己睡前刷视频）看到 BFPRT，说它「中位数的中位数」，最坏情况也能线性时间选出第 k 小。我心想这名字念起来像绕口令，真有那么神？刚好前阵子手写过三数取中的快速选择，干脆拉出来打一架。打着打着又想：标准库的 <code>std::nth_element</code> 不也干这个吗，顺便把 <code>std::partial_sort(k=3)</code> 也拽进来凑一桌。</p>
+
+<h2>怎么测的</h2>
+<p>环境没啥仪式感：拯救者上的虚拟机，g++ 15.2.0，一条 <code>g++ -O2 -std=c++17</code> 直接编。主战场 N=10<sup>6</sup>，手写的两个再加测 N=10<sup>5</sup> 看增长趋势。数据集五个：随机（mt19937，seed 42）、升序、降序、全等（全是 7）、重复值（只有 1000 个不同数），另外给 N=10<sup>5</sup> 加了个「锯齿」序列。</p>
+<p>每个（算法，数据集）都用原始数据的新拷贝跑 3 次取耗时中位数，计时不含拷贝。比较次数是实打实数出来的：手写版全局计数器，标准库那几个塞了个会记账的比较器进去，所以 <code>nth_element</code> 也有真实数字。手写快选还设了个 2 亿次比较的熔断线，一超就标 ABORT。所有结果都跟标准库答案核对过，全部正确，一次 ABORT 都没响。</p>
+
+<h2>数据摆这儿</h2>
+<p class="note">N=10<sup>6</sup>，耗时单位毫秒（3 次中位数），括号里只为好读，原始数字没动。</p>
+<div class="tw">
+<table>
+<thead><tr><th>算法</th><th>数据集</th><th>耗时 ms</th><th>比较次数</th></tr></thead>
+<tbody>
+<tr><td>手写 quickselect(三数取中)</td><td>random(seed42)</td><td>7.118</td><td>3578724</td></tr>
+<tr><td>手写 BFPRT(5 分组)</td><td>random(seed42)</td><td>21.841</td><td>8460282</td></tr>
+<tr><td>std::nth_element(中位数)</td><td>random(seed42)</td><td>6.905</td><td>2544554</td></tr>
+<tr><td>std::partial_sort(k=3)</td><td>random(seed42)</td><td>0.243</td><td>1000088</td></tr>
+<tr><td>手写 quickselect(三数取中)</td><td>ascending</td><td>0.698</td><td>2000068</td></tr>
+<tr><td>手写 BFPRT(5 分组)</td><td>ascending</td><td>5.994</td><td>6548676</td></tr>
+<tr><td>std::nth_element(中位数)</td><td>ascending</td><td>0.582</td><td>2500033</td></tr>
+<tr><td>std::partial_sort(k=3)</td><td>ascending</td><td>0.240</td><td>1000000</td></tr>
+<tr><td>手写 quickselect(三数取中)</td><td>descending</td><td>0.770</td><td>2000064</td></tr>
+<tr><td>手写 BFPRT(5 分组)</td><td>descending</td><td>7.845</td><td>8681322</td></tr>
+<tr><td>std::nth_element(中位数)</td><td>descending</td><td>0.482</td><td>2000048</td></tr>
+<tr><td>std::partial_sort(k=3)</td><td>descending</td><td>3.939</td><td>2999994</td></tr>
+<tr><td>手写 quickselect(三数取中)</td><td>all-equal</td><td>0.870</td><td>2000073</td></tr>
+<tr><td>手写 BFPRT(5 分组)</td><td>all-equal</td><td>3.861</td><td>5907514</td></tr>
+<tr><td>std::nth_element(中位数)</td><td>all-equal</td><td>0.468</td><td>2000071</td></tr>
+<tr><td>std::partial_sort(k=3)</td><td>all-equal</td><td>0.244</td><td>1000000</td></tr>
+<tr><td>手写 quickselect(三数取中)</td><td>dups(1000 distinct)</td><td>7.288</td><td>2474841</td></tr>
+<tr><td>手写 BFPRT(5 分组)</td><td>dups(1000 distinct)</td><td>21.278</td><td>8296867</td></tr>
+<tr><td>std::nth_element(中位数)</td><td>dups(1000 distinct)</td><td>7.182</td><td>3507392</td></tr>
+<tr><td>std::partial_sort(k=3)</td><td>dups(1000 distinct)</td><td>0.243</td><td>1000044</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>我看到了什么</h2>
+<p><b>① 标准库并没有比我快一个档次。</b>随机数据上 <code>nth_element</code> 6.905ms，我的手写快选 7.118ms，基本打平；但它比较次数少一截，2,544,554 对 3,578,724，省了约 29%。规整数据上它反而占便宜：升序降序全等都在 0.468~0.582ms，我的手写在 0.698~0.870ms。重复值那组也有意思：我比较次数更少（2.47M 对 3.51M），耗时却没赢（7.288 对 7.182）。总之手写版不丢人，但也别吹。</p>
+<p><b>② BFPRT 是真的稳，也是真的慢。</b>随机数据 21.841ms，是我的 3.07 倍，比较次数也是 2.36 倍；N=10<sup>5</sup> 随机同样是 2.169ms 对 0.863ms。全等数据慢约 4.4 倍。到有序数据直接起飞：升序 5.994ms 对 0.698ms，降序 7.845ms 对 0.770ms，慢 8.6~10.2 倍。想想也合理：人家每组五个数老老实实插入排序（最多 7 次比较），还要递归找中位数的中位数，常数全花在这些固定动作上了；而我三数取中在单调数组上每次恰好戳中位数，属于撞大运的最好情况。它用常数换的是最坏 O(n) 的保险，我这是裸奔。</p>
+<p><b>③ 升序降序真没把我的快选打退化。</b>这点我测之前是心虚的。结果升序 2,000,068 次、降序 2,000,064 次，N 缩小到 10<sup>5</sup> 是 200,054 次——妥妥的 2N 严格线性。因为单调数组上取左中右三个位置，正中间那个恰好就是中值，每次分区都几乎对半分。全等约 2N，重复值 2.47M 也线性，锯齿 240,786 次（约 2.41N）照样没事。但我得说清楚：<b>这只证明有序、逆序、锯齿、重复值杀不死三数取中</b>。它的克星是针对它「冻结枢轴」的 McIlroy 对手比较器，这次犯懒没写生成器，所以千万别拿这张表当「快选最坏也线性」的证据。</p>
+<p><b>④ partial_sort(k=3) 快得不像话。</b>随机数据 0.243ms、1,000,088 次比较，平均每个元素只花一次比较，比 nth_element 快约 28 倍。除了降序（3.939ms、2,999,994 次，正好约 3N），其他全是「恰好 N 次」。这模式一眼看出是堆：先拿前 3 个建个小堆，后面每个数只跟堆顶比一下，不比堆顶小就直接扔，花 1 次；降序时前三个恰好是全局最大的，后面来一个比一个更该进堆，每个都要换进去再下沉，约 3 次比较外加 O(log k) 的调整。说白了它内存里只维护「目前见过最小的 3 个」这个常数大小的堆，扫一遍完事，O(k) 内存。选最小 3 个和选正中间那个，本来就不是一个价。</p>
+
+<h2>顺手扒了扒标准库源码</h2>
+<p>测完不服气，去 GitHub 上翻了 GCC 的 libstdc++（看的是 gcc-16 release 分支的 <code>bits/stl_algo.h</code>，我本机是 MinGW 的 15.2.0，算近亲）。结果第一条就打脸：<code>nth_element</code> 里头根本没有 BFPRT，人家叫 <code>__introselect</code>，内省选择——快选为主，深度超了就换堆。</p>
+<ul>
+<li>入口一句 <code>std::__introselect(__first, __nth, __last, std::__lg(__last - __first) * 2, ...)</code>，深度上限是 <code>2 * floor(log2 n)</code>，N=10<sup>6</sup> 也就 38 层。</li>
+<li>每轮枢轴用 <code>__move_median_to_first</code>，取三个样本的中位数换到区间首位当哨兵。我原来记的是老版本里的 <code>std::__median</code>，那是 GCC 4.4 时代的事了，博文看杂了。</li>
+<li>深度耗尽时的保底很干脆：<code>std::__heap_select(__first, __after_nth, __last)</code>，再 <code>std::iter_swap(__first, __nth)</code>，借大顶堆把第 nth 个位置顶上来，直接 return。</li>
+<li>最丢人的一处：我一直以为最后收尾走 <code>__final_insertion_sort</code>。其实 <code>__introselect</code> 压根不碰它，那是 <code>std::sort</code> 的路子。这里是循环条件 <code>while (__last - __first &gt; 3)</code>，区间收窄到不超过 3 个元素就对当前活跃窗口调普通 <code>std::__insertion_sort</code>，别处早满足相对 nth 的划分关系，不用再管。</li>
+</ul>
+<p><code>partial_sort</code> 更直白，<code>__partial_sort</code> 正文就两行：<code>std::__heap_select(__first, __middle, __last, __comp);</code> 加 <code>std::__sort_heap(__first, __middle, __comp);</code>，和 ③ 里我猜的堆路径对上了。建堆 O(k)，之后每个新元素一次比较，撞上了才 O(log k) 下沉，最坏 O(k + (N-k) log k)，也就是 O(N log k)；k=1 时退化成一遍线性扫描。</p>
+
+<h2>收个尾</h2>
+<p>这堆代码是我自己一行行敲的（全文太长就不往这儿贴了，核心就一个计数比较器加四套选择函数），结果表没修过数据，难看的好看的都在这。最大的收获不是「谁更快」，而是第一次带着问题去读标准库源码：原来 <code>nth_element</code> 不是教科书里那个纯种算法，而是快选、堆、插入排序三家轮班；原来那些「我记得好像是这样」的细节，有一半是记串的。下次谁再跟我说标准库就是黑盒，我大概会回一句：黑盒也是人写的，掀开看看挺有意思。</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <!-- 评论用 utteranc.es：GitHub App utterance-bot 已装在本仓库时，评论会在本仓库的 Issues 里自动开 issue。issue-term=pathname，一页一个 issue。 -->
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="../">回目录</a></footer>
+</body>
