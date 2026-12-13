@@ -82,7 +82,7 @@ ul.plain-list li{margin:8px 0}
 ul.plain-list li::marker{color:var(--accent)}
 
 /* ---------- 玻璃面：所有卡片共用这一份 ---------- */
-.tl .card,.item,.fact,.goty,blockquote,.back{
+.tl .card,.item,.fact,.goty,.win,blockquote,.back{
   position:relative;
   background:var(--glass);
   -webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));
@@ -94,7 +94,7 @@ ul.plain-list li::marker{color:var(--accent)}
   transition:background var(--t),border-color var(--t),box-shadow var(--t),transform var(--t),color var(--t);
 }
 /* 能悬停的卡片：一起抬 2px、边亮一点、底色亮一点，全页只此一种反馈 */
-.tl .card:hover,.item:hover,.fact:hover{
+.tl .card:hover,.item:hover,.fact:hover,.win:hover{
   background:var(--glass-hover);border-color:var(--edge-hover);
   box-shadow:var(--shadow-hover);transform:translateY(-2px)}
 
@@ -165,7 +165,7 @@ blockquote a{font-weight:500}
 
 /* ---------- 不支持毛玻璃的浏览器：退回不透明一点的实色面，版式不变 ---------- */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  .tl .card,.item,.fact,.goty,blockquote,.back{background:rgba(30,35,43,.94)}
+  .tl .card,.item,.fact,.goty,.win,blockquote,.back{background:rgba(30,35,43,.94)}
 }
 
 @media(max-width:560px){
@@ -184,7 +184,7 @@ blockquote a{font-weight:500}
   .goty-row{grid-template-columns:1fr;gap:0}
   .solo{font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.tl .card:hover,.item:hover,.fact:hover,.back:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.tl .card:hover,.item:hover,.fact:hover,.win:hover,.back:hover{transform:none}}
 
 /* ---------- 冬促分类选单（v2 追加）：同一张玻璃卡里分五组 ---------- */
 .picks{padding:8px 20px 10px;margin-top:16px}
@@ -207,6 +207,16 @@ blockquote a{font-weight:500}
   .pick-head .disc{margin-left:0}
   .pick{font-size:var(--fs-note)}
 }
+/* ---------- TGA 2026 获奖名单（12.12 晚颁奖后补记）：小卡片沿用同一份玻璃 ---------- */
+.wins{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.win{padding:18px 18px 16px}
+.win .aw{display:block;font-family:var(--mono);font-size:var(--fs-micro);letter-spacing:1.4px;color:var(--accent);margin-bottom:6px}
+.win .name{display:block;font-size:var(--fs-h3);font-weight:700;line-height:1.5;color:var(--ink)}
+.win .name small{display:block;font-weight:400;font-size:var(--fs-micro);color:var(--dim);font-family:var(--mono);letter-spacing:.3px;margin-top:1px}
+.win .by{display:inline-block;margin-top:8px;font-size:var(--fs-micro);color:var(--dim);border:1px solid var(--edge);border-radius:var(--r-pill);padding:0 10px;line-height:1.8}
+.win p{margin:10px 0 0;color:var(--dim);font-size:14.5px;line-height:1.8}
+.win p b{color:var(--warm-ink);font-weight:600}
+@media(max-width:560px){.wins{gap:12px}}
 </style>
 </head>
 <body>
@@ -310,7 +320,7 @@ blockquote a{font-weight:500}
 <p class="note">这是大肥狗自己的蹲单记录，纯静态一页，没有后端也没有统计代码。你也在蹲什么，欢迎来我<a href="../notes/dns-split-probe.html#talk-title">随笔页底下的评论区</a>聊——那儿接的是本站 GitHub Issues，得登录 GitHub 才能发。</p>
 </blockquote>
 <h2>TGA 2026 看点</h2>
-<p class="sub">下面这些是我 12 月 8 日下午对着官方公告和几家媒体的公开报道一条条核过的：颁奖礼在哪天、谁上台演、奖怎么分、现在谁被提得最多。没公布的地方我就写没公布，不替官方编。</p>
+<p class="sub">下面这些是我 12 月 8 日下午对着官方公告和几家媒体的公开报道一条条核过的：颁奖礼在哪天、谁上台演、奖怎么分、现在谁被提得最多。没公布的地方我就写没公布，不替官方编。（<b class="k">12 月 12 日晚上补记</b>：奖早颁完了，结果是有的，我把获奖名单和看完名单的几句碎碎念追加在这一节最后面；前面 8 号写的原文基本原样留着，只改了提名统计的笔误。）</p>
 
 <div class="facts">
   <div class="fact"><span class="lab">WHEN · 北京时间</span><span class="big">12.11 <small>周五早上</small></span>
@@ -359,8 +369,67 @@ blockquote a{font-weight:500}
 <li><b class="k">确定：《罪恶装备 -Strive-》要揭晓一位新的客串角色。</b>官方放的话，会在典礼上公布。</li>
 <li><b class="k">传闻，官方没确认：《巫师 4》《女神异闻录 6》《The Duskbloods》《王国之心 IV》《神界 Divinity》这些新消息。</b>全是媒体分析和爆料人的预测名单。我也想看，但只能写「可能露面、待官方公布」，不当事实讲。</li>
 </ul>
-<p>至于谁得奖——现在一个奖都还没颁，任何「获奖名单」你看到了都别信。我也没注册 TGA 官网账号去投票，纯粹凑热闹。北京时间 12 月 11 日周五早上 8 点半，边啃早饭边看。</p>
+<p class="note">上面这几段是颁奖前 12 月 8 日的原样记录：当时一个奖都还没颁，谁说名单都是假的；《巫师 4》那会儿也只能乖乖待在「传闻」栏里。我也没注册 TGA 官网账号去投票，纯粹凑个热闹。</p>
 
+<p class="solo">真的颁完了<span>结果在这儿</span></p>
+<p class="sub">颁奖是北京时间 12 月 11 日周五早上，那会儿我有课没蹲成直播。12 号晚上对着英文维基百科「The Game Awards 2026」的获奖表和 Antara 通讯社转引 IGN 的完整名单逐项对了一遍，两边对得上才敢往这儿写。31 个奖全摊开会像抄成绩单，所以先挑我真有话说、这几天群里也真在聊的做成卡片，完整名单在这堆卡片后面。</p>
+<p class="note">先自首两处笔误：上面的提名数是我对着直播手数的，颁奖后各家收尾统计是另一回事——最终《GTA VI》拿下 <b class="k">9 项提名、8 座奖</b>（我漏了它的最佳艺术指导提名，偏偏这一项它还输了），《Resident Evil Requiem》是 7 项、《Control Resonant》6 项、《塞尔达传说：时之笛》和《影之刃零》各 5 项。前瞻原文我就不回去改了，在这儿更正。</p>
+
+<div class="wins">
+  <div class="win"><span class="aw">GOTY · 年度游戏</span><span class="name">《GTA VI》<small>Grand Theft Auto VI</small></span><span class="by">Rockstar Games</span>
+    <p>提名公布时它踩着报名截止线、连正式开卖都还没到，结果一路平推到压轴。年度、游戏指导、叙事、配乐、音效、动作冒险、玩家之声全拿了，Manni L. Perez 还凭 Lucia 捧走最佳表演，<b>9 个提名只丢了最佳艺术指导一个，8 座奖杯到手</b>。早知道不熬夜分析悬念了。</p></div>
+  <div class="win"><span class="aw">BEST ART DIRECTION · 最佳艺术指导</span><span class="name">《塞尔达传说：时之笛》<small>The Legend of Zelda: Ocarina of Time</small></span><span class="by">Nintendo</span>
+    <p>颁奖前我写「1998 年的老作品今年出了新版本、跟新作同台挺有意思」，结果它真从 GTA VI 手里抠下一座奖。全晚我一度以为要变成 GTA VI 表彰大会了，这座是少数几个让我「哦——也对」的瞬间。</p></div>
+  <div class="win"><span class="aw">BEST RPG · 最佳角色扮演游戏</span><span class="name">The Blood of Dawnwalker</span><span class="by">Rebel Wolves / Bandai Namco Entertainment</span>
+    <p>私心这次落空了：提名时我特意点过名的《火焰纹章：万缕千丝》进了名单却没拿到，输给了这款吸血鬼题材的暗黑奇幻 RPG。不过 12 月 16 日火焰纹章的第 2 弹 DLC 我照打——<b>奖是奖，玩是玩</b>。</p></div>
+  <div class="win"><span class="aw">BEST SIM/STRATEGY · 最佳模拟/策略</span><span class="name">《Pokémon Pokopia》</span><span class="by">Game Freak、Omega Force / Nintendo</span>
+    <p>宝可梦今年这么能拿我是真没料到：它同时把最佳家庭游戏和最佳模拟/策略揣走了，提名里我念叨过的《Slay the Spire 2》和《Mewgenics》全陪跑。行吧，<b>一晚两座，这块招牌我服</b>。</p></div>
+  <div class="win"><span class="aw">BEST ACTION · 最佳动作游戏</span><span class="name">《影之刃零》<small>Phantom Blade Zero</small></span><span class="by">S-Game 灵游坊</span>
+    <p>年度游戏没轮到它，但最佳动作实打实抱回来了，国产动作游戏在 TGA 舞台上拿奖还是挺提气。顺便再自首一次：我之前写它「6 项提名并列第二」也是手数错了，最终统计是 <b>5 提 1 中</b>，可中的这一座偏偏是动作类里最硬的认可。</p></div>
+  <div class="win"><span class="aw">GAMES FOR IMPACT · 最佳多人游戏</span><span class="name">《Big Walk》</span><span class="by">House House / Panic</span>
+    <p>Games for Impact 给它的时候我还点了点头，转头最佳多人也是它，<b>一晚上一个人抱走两座，全晚最大黑马</b>。一款约上朋友边走边聊的游戏能同时被夸有分量又好玩，我已经把它写进「找机会拉室友一起试试」的名单了。</p></div>
+  <div class="win"><span class="aw">BEST ONGOING GAME · 最佳持续运营</span><span class="name">《巫师 3：狂猎》<small>The Witcher 3: Wild Hunt</small></span><span class="by">CD Projekt Red</span>
+    <p>我上小学时就到处听人安利的游戏，到了 2026 年 TGA 还在给它发「最佳持续运营」。一款十年前的单机，跟一屋子还在更新运营的游戏坐一桌还能把奖赢走，多少有点穿越感。</p></div>
+  <div class="win"><span class="aw">MOST ANTICIPATED GAME · 最受期待</span><span class="name">《巫师 IV》<small>The Witcher IV</small></span><span class="by">CD Projekt Red</span>
+    <p>颁奖前我把它列在「传闻，官方没确认」那一栏，结果它真把这个奖拿走了，这条算我押对——奖是实打实的，做出来好不好玩还得等发售才知道。更妙的是 CDPR 同一晚两座奖：一座给过去，<b>一座给未来</b>。</p></div>
+</div>
+
+<p class="solo">没单独写卡片的<span>完整 31 项在这儿</span></p>
+<p class="note">按奖项顺序一条条抄，小字是官方奖名的英文原文；得主我按大家常用的叫法写中文，独立游戏和小工作室拿不准官方中文译名的就保留英文原名，免得瞎翻。斜杠两边是联合开发或发行方。</p>
+<div class="goty">
+  <div class="goty-row lead"><div class="who"><b>年度游戏</b><small>GAME OF THE YEAR</small></div><div class="what">《GTA VI》（Grand Theft Auto VI）— Rockstar Games</div></div>
+  <div class="goty-row"><div class="who"><b>最佳游戏指导</b><small>BEST GAME DIRECTION</small></div><div class="what">《GTA VI》— Rockstar Games</div></div>
+  <div class="goty-row"><div class="who"><b>最佳叙事</b><small>BEST NARRATIVE</small></div><div class="what">《GTA VI》— Rockstar Games</div></div>
+  <div class="goty-row"><div class="who"><b>最佳艺术指导</b><small>BEST ART DIRECTION</small></div><div class="what">《塞尔达传说：时之笛》— Nintendo</div></div>
+  <div class="goty-row"><div class="who"><b>最佳配乐与音乐</b><small>BEST SCORE AND MUSIC</small></div><div class="what">《GTA VI》— Rockstar Games</div></div>
+  <div class="goty-row"><div class="who"><b>最佳音频设计</b><small>BEST AUDIO DESIGN</small></div><div class="what">《GTA VI》— Rockstar Games</div></div>
+  <div class="goty-row"><div class="who"><b>最佳表演</b><small>BEST PERFORMANCE</small></div><div class="what">Manni L. Perez，凭 Lucia Caminos 一角 —《GTA VI》</div></div>
+  <div class="goty-row"><div class="who"><b>最具影响力游戏</b><small>GAMES FOR IMPACT</small></div><div class="what">《Big Walk》— House House / Panic</div></div>
+  <div class="goty-row"><div class="who"><b>最佳独立游戏</b><small>BEST INDEPENDENT GAME</small></div><div class="what">《Mina the Hollower》— Yacht Club Games</div></div>
+  <div class="goty-row"><div class="who"><b>新晋最佳独立游戏</b><small>BEST DEBUT INDIE GAME</small></div><div class="what">《Orbitals》— Shapefarm / Kepler Interactive</div></div>
+  <div class="goty-row"><div class="who"><b>最佳持续运营</b><small>BEST ONGOING GAME</small></div><div class="what">《巫师 3：狂猎》— CD Projekt Red</div></div>
+  <div class="goty-row"><div class="who"><b>最佳社群支持</b><small>BEST COMMUNITY SUPPORT</small></div><div class="what">《Crimson Desert》— Pearl Abyss</div></div>
+  <div class="goty-row"><div class="who"><b>最佳移动游戏</b><small>BEST MOBILE GAME</small></div><div class="what">《Where Winds Meet》— Everstone Studio / NetEase Games</div></div>
+  <div class="goty-row"><div class="who"><b>最佳 VR / AR 游戏</b><small>BEST VR / AR GAME</small></div><div class="what">《Little Nightmares VR: Altered Echoes》— Iconik / Bandai Namco Entertainment</div></div>
+  <div class="goty-row"><div class="who"><b>最佳动作游戏</b><small>BEST ACTION GAME</small></div><div class="what">《影之刃零》— S-Game 灵游坊</div></div>
+  <div class="goty-row"><div class="who"><b>最佳动作冒险游戏</b><small>BEST ACTION / ADVENTURE GAME</small></div><div class="what">《GTA VI》— Rockstar Games</div></div>
+  <div class="goty-row"><div class="who"><b>最佳角色扮演游戏</b><small>BEST ROLE PLAYING GAME</small></div><div class="what">《The Blood of Dawnwalker》— Rebel Wolves / Bandai Namco Entertainment</div></div>
+  <div class="goty-row"><div class="who"><b>最佳格斗游戏</b><small>BEST FIGHTING GAME</small></div><div class="what">《Marvel Tōkon: Fighting Souls》— Arc System Works / Sony Interactive Entertainment</div></div>
+  <div class="goty-row"><div class="who"><b>最佳家庭游戏</b><small>BEST FAMILY GAME</small></div><div class="what">《Pokémon Pokopia》— Game Freak、Omega Force / Nintendo</div></div>
+  <div class="goty-row"><div class="who"><b>最佳模拟 / 策略游戏</b><small>BEST SIM / STRATEGY GAME</small></div><div class="what">《Pokémon Pokopia》— Game Freak、Omega Force / Nintendo</div></div>
+  <div class="goty-row"><div class="who"><b>最佳运动 / 竞速游戏</b><small>BEST SPORTS / RACING GAME</small></div><div class="what">《Star Wars: Galactic Racer》— Fuse Games / Secret Mode</div></div>
+  <div class="goty-row"><div class="who"><b>最佳多人游戏</b><small>BEST MULTIPLAYER GAME</small></div><div class="what">《Big Walk》— House House / Panic</div></div>
+  <div class="goty-row"><div class="who"><b>无障碍创新奖</b><small>INNOVATION IN ACCESSIBILITY</small></div><div class="what">《Marvel's Wolverine》— Insomniac Games / Sony Interactive Entertainment</div></div>
+  <div class="goty-row"><div class="who"><b>最受期待游戏</b><small>MOST ANTICIPATED GAME</small></div><div class="what">《巫师 IV》（The Witcher IV）— CD Projekt Red</div></div>
+  <div class="goty-row"><div class="who"><b>最佳用户创作</b><small>BEST USER CREATION</small></div><div class="what">《A Dream of Silence ReVamped》— Lizardphunk（基于《博德之门 3》的社区创作）</div></div>
+  <div class="goty-row"><div class="who"><b>玩家之声</b><small>PLAYERS' VOICE</small></div><div class="what">《GTA VI》— Rockstar Games（纯玩家投票的那个奖）</div></div>
+  <div class="goty-row"><div class="who"><b>最佳改编作品</b><small>BEST ADAPTATION</small></div><div class="what">《Resident Evil》真人电影 — Constantin Film、PlayStation Productions / Columbia Pictures</div></div>
+  <div class="goty-row"><div class="who"><b>最佳电竞游戏</b><small>BEST ESPORTS GAME</small></div><div class="what">《英雄联盟》（League of Legends）— Riot Games</div></div>
+  <div class="goty-row"><div class="who"><b>最佳电竞选手</b><small>BEST ESPORTS ATHLETE</small></div><div class="what">Ilya "Yatoro" Mulyarchuk（Dota 2，Team Spirit）</div></div>
+  <div class="goty-row"><div class="who"><b>最佳电竞团队</b><small>BEST ESPORTS TEAM</small></div><div class="what">Team Vitality（Counter-Strike 2 分部）</div></div>
+  <div class="goty-row"><div class="who"><b>年度内容创作者</b><small>CONTENT CREATOR OF THE YEAR</small></div><div class="what">IShowSpeed</div></div>
+</div>
+<p class="note">名单来源：英文维基百科 <a href="https://en.wikipedia.org/wiki/The_Game_Awards_2026" target="_blank" rel="noopener noreferrer">The Game Awards 2026</a> 条目（Infobox、Awards 与 Esports and creators 两张表）和 Antara 通讯社转引 IGN 的<a href="https://www.antaranews.com/berita/5914791/gta-6-dinobatkan-sebagai-game-of-the-year" target="_blank" rel="noopener noreferrer">完整获奖名单</a>，12 月 12 日晚上两边逐项核对一致。GTA VI 拿 8 座是第一大赢家，Big Walk 和 Pokémon Pokopia 各两座紧随其后；《影之刃零》是我私心最想在这个页面上看到的名字，它确实出现了。看完最大的感受：明年 TGA 要是还赶在早上，我一定提前把作息掰过来，不能再看回放了。</p>
 <section id="epic-giveaway">
 <h2>Epic 圣诞连送</h2>
 <p class="sub">Steam 那边还得等到 18 号，Epic 这边先开席。下面是我 12 月 8 日下午对着 Epic 官方页面、Epic 发给开发者的促销日历原文和几家媒体报道核过的；核不到的地方直接写待揭晓，不替官方编。</p>
