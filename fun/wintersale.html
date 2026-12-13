@@ -217,6 +217,28 @@ blockquote a{font-weight:500}
 .win p{margin:10px 0 0;color:var(--dim);font-size:14.5px;line-height:1.8}
 .win p b{color:var(--warm-ink);font-weight:600}
 @media(max-width:560px){.wins{gap:12px}}
+/* ---------- Steam 冬促开售倒计时（12.13 追加）：h1 下面一张小玻璃卡，读数用等宽数字，纯内联脚本 ---------- */
+.cd{position:relative;margin:18px 0 0;padding:15px 18px 13px;background:var(--glass);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));backdrop-filter:blur(var(--blur)) saturate(var(--sat));
+  border:1px solid var(--edge);border-top-color:var(--edge-top);border-radius:var(--r);box-shadow:var(--shadow);
+  transition:background var(--t),border-color var(--t)}
+.cd:hover{background:var(--glass-hover);border-color:var(--edge-hover)}
+.cd-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
+.cd .lab{font-family:var(--mono);font-size:var(--fs-micro);letter-spacing:2px;color:var(--accent)}
+.cd .goal{margin-left:auto;color:var(--dim);font-size:var(--fs-micro);letter-spacing:.3px}
+.cd-clock{margin:2px 0 0;font-family:var(--mono);font-weight:700;font-size:clamp(14px,4.6vw,28px);line-height:1.55;color:var(--accent);
+  letter-spacing:.4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd-sub{margin:2px 0 0;color:var(--dim);font-size:var(--fs-micro);line-height:var(--lh-note)}
+.cd.done .cd-clock{color:var(--ok);letter-spacing:2px}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .cd{background:rgba(30,35,43,.94)}
+}
+@media(max-width:560px){
+  .cd{padding:13px 16px 11px}
+  .cd .goal{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.cd{transition:none}}
+
 </style>
 </head>
 <body>
@@ -227,6 +249,13 @@ blockquote a{font-weight:500}
 <h1>TGA 与 Steam 冬促 前瞻</h1>
 <p class="lead">今年冬天我就蹲这几样，自己的蹲单自己写。期末夹在中间，但日子还是得记：群里在聊 TGA 和新作，我顺手列一下，真会第一时间玩的没几个，剩下全是等折扣的。</p>
 <p class="meta">2026-12-08 · 沙河 · 个人愿望清单，不是导购，也没人给我钱</p>
+
+<!-- Steam 冬促开售倒计时（12.13 追加）：目标 2026-12-18 02:00:00 北京时间 = 2026-12-17T18:00:00Z，脚本在页尾 -->
+<div class="cd" id="ws-countdown" role="timer" aria-live="off">
+  <div class="cd-top"><span class="lab">STEAM 冬促 · 倒计时</span><span class="goal">目标：北京时间 12.18 周五 02:00</span></div>
+  <p class="cd-clock" id="ws-countdown-clock">剩余 -- 天 -- 小时 -- 分 -- 秒</p>
+  <p class="cd-sub" id="ws-countdown-sub">还没开卖，钱先别急着花。目标就是上面写的开卖时刻：太平洋时间 12 月 17 日上午 10 时，比咱们晚 16 个钟头，换成北京时间是周五凌晨两点。页面开着，它自己一格格走。</p>
+</div>
 
 <h2>先把日期记下来</h2>
 <p class="sub">按时间先后排。前两个我打算守着点，第三个是钱的事。</p>
@@ -467,5 +496,36 @@ blockquote a{font-weight:500}
 <p class="solo"><span>——</span> 就我一个人蹲，别指望测评。</p>
 </main>
 <footer>大肥狗的个人折腾记录 · <a href="../">回目录</a> · 写于 2026-12-08</footer>
+<script>
+/* Steam 冬促倒计时：目标 2026-12-18 02:00:00 北京时间（UTC+8），即 2026-12-17T18:00:00Z。纯内联，不加载任何外部脚本。 */
+(function () {
+  var END = Date.UTC(2026, 11, 17, 18, 0, 0);
+  var box = document.getElementById('ws-countdown');
+  var clock = document.getElementById('ws-countdown-clock');
+  var sub = document.getElementById('ws-countdown-sub');
+  if (!box || !clock || !sub) return;
+  var timer = null;
+  function two(n) { return n < 10 ? '0' + n : '' + n; }
+  function stop() { if (timer !== null) { clearInterval(timer); timer = null; } }
+  function tick() {
+    var left = END - Date.now();
+    if (left <= 0) {
+      stop();
+      box.classList.add('done');
+      clock.textContent = '已开售';
+      sub.textContent = '已经开卖啦！下面选单里的实时价以 Steam 国区为准，我回头把这一节更新成当天的真实折扣。';
+      return;
+    }
+    var total = Math.floor(left / 1000);
+    var d = Math.floor(total / 86400);
+    var h = Math.floor((total % 86400) / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    clock.textContent = '剩余 ' + d + ' 天 ' + two(h) + ' 小时 ' + two(m) + ' 分 ' + two(s) + ' 秒';
+  }
+  tick();
+  if (END - Date.now() > 0) timer = setInterval(tick, 1000);
+})();
+</script>
 </body>
 </html>
