@@ -6,82 +6,8 @@
 <title>笔记目录 · 大肥狗的小破站</title>
 <meta name="description" content="大肥狗的笔记和折腾记录目录：编译器死循环小实验、DNS 探针、宿舍开黑、四级备考流水账、生活费账本、快选与 BFPRT 对比实验、四级考后随笔。">
 <meta name="keywords" content="笔记,目录,随笔,折腾记录">
-<style>
-:root{
-  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --serif:Georgia,"Songti SC","Noto Serif SC","SimSun",serif;
-  --bg:#15181d;--card:#1c2027;--card2:#22272f;--line:#2c313a;
-  --ink:#e9ecf1;--dim:#98a1ad;--accent:#ffb454;--ok:#8ddb8c;--bad:#ff7b72;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.85;font-size:16.5px;
-  background-image:radial-gradient(circle at 18% -10%,#2a2116 0,transparent 45%),radial-gradient(circle at 92% 0,#1b2430 0,transparent 40%)}
-a{color:var(--accent)}
-.wrap{max-width:780px;margin:0 auto;padding:0 20px 40px}
-.back{display:inline-block;margin:30px 0 26px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;
-  background:var(--card);color:var(--dim);font-size:13px;text-decoration:none}
-.back:hover,.back:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
-.kicker{color:var(--accent);font-size:13px;letter-spacing:3px;margin:0 0 12px}
-h1{font-family:var(--serif);font-size:36px;line-height:1.28;margin:0 0 14px;font-weight:700}
-.lead{color:var(--dim);font-size:16.5px;margin:0 0 6px}
-.meta{color:var(--dim);font-size:13px;margin:22px 0 0;padding-bottom:22px;border-bottom:1px solid var(--line)}
-h2{font-family:var(--serif);font-size:24px;margin:44px 0 10px;font-weight:700}
-h2::before{content:"§ ";color:var(--accent);font-size:19px}
-p{margin:12px 0}
-code{font-family:"JetBrains Mono",Consolas,monospace;background:#232a33;border-radius:4px;padding:1px 6px;font-size:.88em;color:#ffd9a0}
-pre{font-family:"JetBrains Mono",Consolas,monospace;background:#10141a;border:1px solid var(--line);border-radius:10px;
-  padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.7;color:#cfe3ff;margin:18px 0}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;border-radius:10px;border:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;font-size:13.5px;font-family:"JetBrains Mono",Consolas,monospace;min-width:520px}
-th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;white-space:nowrap}
-th{background:var(--card2);color:var(--dim);font-weight:600;font-family:var(--font);font-size:13px}
-tr:last-child td{border-bottom:none}
-td.ok{color:var(--ok)}td.dim{color:var(--dim)}
-blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--accent);background:linear-gradient(90deg,rgba(255,180,84,.08),transparent);
-  border-radius:0 10px 10px 0;color:#d6dbe3;font-size:15.5px}
-blockquote p{margin:6px 0}
-.note{color:var(--dim);font-size:14px}
-ul{margin:12px 0;padding-left:22px}li{margin:6px 0}
-footer{max-width:780px;margin:52px auto 0;padding:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
-footer a{color:var(--dim);text-decoration:none;border-bottom:1px dashed var(--line)}
-footer a:hover{color:var(--accent);border-color:var(--accent)}
-@media(max-width:560px){h1{font-size:28px}body{font-size:16px}.wrap{padding-left:16px;padding-right:16px}}
-
-/* ---- notes 轻量排版层 · 2026-12 ---- */
-/* 正文稍收窄更耐读；配图约定：<figure><img src="..." alt="..."><figcaption>图注</figcaption></figure> */
-.wrap{max-width:720px}
-img{display:block;max-width:100%;height:auto;margin:24px auto;border:1px solid var(--line);border-radius:12px}
-figure{margin:26px auto;max-width:680px;text-align:center}
-figure img{margin:0 auto}
-figcaption{margin-top:10px;color:var(--dim);font-size:12.5px;line-height:1.7;letter-spacing:.3px;text-align:center}
-figcaption a{color:var(--dim)}
-/* ---- 评论区 · utterances（基于 GitHub Issues） · 2026-12 ---- */
-.talk{margin:50px 0 0;padding:22px 22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.talk h2{margin:0 0 8px;font-size:23px}
-.talk p{color:var(--dim);font-size:14px;line-height:1.8;margin:0 0 16px}
-.talk-slot{min-height:132px}
-.talk-slot .utterances{min-height:132px}
-.talk-slot .utterances-frame{border-radius:10px}
-@media(max-width:560px){.talk{padding:18px 16px 20px}}
-
-/* ---- 编译器小实验补档：源码块 / 结果矩阵 / 汇编高亮 · 2026-12 ---- */
-pre code{display:block;background:transparent;border:0;border-radius:0;padding:0;color:inherit;font:inherit;font-size:inherit;white-space:pre}
-.env{margin:24px 0 8px;padding:13px 17px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:#d6dbe3;font-size:14.5px;line-height:1.95}
-.env b{color:var(--accent);font-weight:600;margin-right:8px;letter-spacing:1px}
-.env code{font-size:.86em}
-.file{margin:26px 0 -8px;font-family:"JetBrains Mono",Consolas,monospace;font-size:12.5px;color:var(--accent);letter-spacing:.2px}
-.file .zh{font-family:var(--font);color:var(--dim);margin-left:10px;letter-spacing:.3px}
-.matrix{min-width:1000px}
-.matrix th,.matrix td{text-align:center}
-.matrix th:first-child,.matrix td:first-child{text-align:left}
-.matrix thead tr:first-child th{color:var(--ink);text-align:center;background:#272d36}
-.matrix td.hang{color:var(--dim)}
-.matrix td.trap{color:var(--bad);font-weight:600;background:rgba(255,123,114,.08)}
-.matrix .what{display:block;margin-top:2px;font-family:var(--font);font-size:12px;font-weight:400;color:var(--dim)}
-.hit{background:#ffcf4a;color:#15181d;font-weight:700;border-radius:3px;padding:0 5px}
-
-</style>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
 <style>
 /* ---- notes 目录页 · 紧凑限高滚动列表 · 2026-12-13 改（C.S. 建议：卡片流太占页面高度）---- */
 /* 每条两行：标题 + 发布日期 / 一句摘要；容器限高内部滚动，页面不再被 7 张卡撑长 */
@@ -128,13 +54,13 @@ pre code{display:block;background:transparent;border:0;border-radius:0;padding:0
 
 <p class="toc-head"><span class="hint">按发布日期由近到远 · 共 7 条</span><span class="hint">列表限高，在框内<b>滚动</b>看更早的 ↓</span></p>
 <ul class="toc">
- <li><a class="row" href="nth-element-vs-bfprt.html" title="快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少"><span class="top"><span class="t">快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少</span><time class="date" datetime="2026-12-12T15:40:00+08:00">2026-12-12</time></span><span class="d"><span class="cat">算法小实验</span>手写快选、BFPRT 和两个标准库函数同台比比较次数，顺手扒了 libstdc++ 源码。</span></a></li>
- <li><a class="row" href="cet4-post-exam.html" title="四级考完了：听力没咬住开头，阅读收尾靠赶，翻译卡在家门口"><span class="top"><span class="t">四级考完了：听力没咬住开头，阅读收尾靠赶，翻译卡在家门口</span><time class="date" datetime="2026-12-12T13:20:00+08:00">2026-12-12</time></span><span class="d"><span class="cat">考后随笔</span>听力开头没跟上，阅读第三篇开始赶，翻译卡在家门口；分数不估了，先吃个烤红薯。</span></a></li>
- <li><a class="row" href="infinite-loop-optimization.html" title="一段死循环，两个编译器，三种结局"><span class="top"><span class="t">一段死循环，两个编译器，三种结局</span><time class="date" datetime="2026-12-10T16:38:00+08:00">2026-12-10</time></span><span class="d"><span class="cat">编译器小实验</span>六段死循环在 g++ 和 clang++ 四个优化级别下各跑三秒：有的被删、有的照样卡死。</span></a></li>
- <li><a class="row" href="dorm-cs2-night.html" title="宿舍开黑小记：一胜一负，十二点前散场"><span class="top"><span class="t">宿舍开黑小记：一胜一负，十二点前散场</span><time class="date" datetime="2026-12-07T21:48:00+08:00">2026-12-07</time></span><span class="d"><span class="cat">宿舍夜话</span>和室友打 CS2 一胜一负，累了换小丑牌全寝围观，说好十二点前一定躺下。</span></a></li>
- <li><a class="row" href="dns-split-probe.html" title="两个 DNS 在抢答，我写了个探针看谁在答"><span class="top"><span class="t">两个 DNS 在抢答，我写了个探针看谁在答</span><time class="date" datetime="2026-12-07T15:22:10+08:00">2026-12-07</time></span><span class="d"><span class="cat">随笔 · DNS</span>纯标准库手搓 DNS 探针，同时问系统 resolver 和 MagicDNS，先交底没抓到抢答。</span></a></li>
- <li><a class="row" href="cet4-reading-log.html" title="四级备考流水：一天两篇阅读，错两三个"><span class="top"><span class="t">四级备考流水：一天两篇阅读，错两三个</span><time class="date" datetime="2026-12-06T22:35:00+08:00">2026-12-06</time></span><span class="d"><span class="cat">备考流水</span>一天两篇真题阅读稳定错两三个，长难句读三遍，还有那副带 AF 键的旧耳机。</span></a></li>
- <li><a class="row" href="living-cost-ledger.html" title="一千五过一个月：鸡腿、泡面与九点后的面包"><span class="top"><span class="t">一千五过一个月：鸡腿、泡面与九点后的面包</span><time class="date" datetime="2026-12-05T21:20:00+08:00">2026-12-05</time></span><span class="d"><span class="cat">生活记账本</span>生活费一千五怎么过一个月：食堂二楼鸡腿、超市泡面、九点后的打折面包。</span></a></li>
+ <li><a class="row" href="programming/nth-element-vs-bfprt.html" title="快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少"><span class="top"><span class="t">快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少</span><time class="date" datetime="2026-12-12T15:40:00+08:00">2026-12-12</time></span><span class="d"><span class="cat">算法小实验</span>手写快选、BFPRT 和两个标准库函数同台比比较次数，顺手扒了 libstdc++ 源码。</span></a></li>
+ <li><a class="row" href="study/cet4-post-exam.html" title="四级考完了：听力没咬住开头，阅读收尾靠赶，翻译卡在家门口"><span class="top"><span class="t">四级考完了：听力没咬住开头，阅读收尾靠赶，翻译卡在家门口</span><time class="date" datetime="2026-12-12T13:20:00+08:00">2026-12-12</time></span><span class="d"><span class="cat">考后随笔</span>听力开头没跟上，阅读第三篇开始赶，翻译卡在家门口；分数不估了，先吃个烤红薯。</span></a></li>
+ <li><a class="row" href="programming/infinite-loop-optimization.html" title="一段死循环，两个编译器，三种结局"><span class="top"><span class="t">一段死循环，两个编译器，三种结局</span><time class="date" datetime="2026-12-10T16:38:00+08:00">2026-12-10</time></span><span class="d"><span class="cat">编译器小实验</span>六段死循环在 g++ 和 clang++ 四个优化级别下各跑三秒：有的被删、有的照样卡死。</span></a></li>
+ <li><a class="row" href="life/dorm-cs2-night.html" title="宿舍开黑小记：一胜一负，十二点前散场"><span class="top"><span class="t">宿舍开黑小记：一胜一负，十二点前散场</span><time class="date" datetime="2026-12-07T21:48:00+08:00">2026-12-07</time></span><span class="d"><span class="cat">宿舍夜话</span>和室友打 CS2 一胜一负，累了换小丑牌全寝围观，说好十二点前一定躺下。</span></a></li>
+ <li><a class="row" href="programming/dns-split-probe.html" title="两个 DNS 在抢答，我写了个探针看谁在答"><span class="top"><span class="t">两个 DNS 在抢答，我写了个探针看谁在答</span><time class="date" datetime="2026-12-07T15:22:10+08:00">2026-12-07</time></span><span class="d"><span class="cat">随笔 · DNS</span>纯标准库手搓 DNS 探针，同时问系统 resolver 和 MagicDNS，先交底没抓到抢答。</span></a></li>
+ <li><a class="row" href="study/cet4-reading-log.html" title="四级备考流水：一天两篇阅读，错两三个"><span class="top"><span class="t">四级备考流水：一天两篇阅读，错两三个</span><time class="date" datetime="2026-12-06T22:35:00+08:00">2026-12-06</time></span><span class="d"><span class="cat">备考流水</span>一天两篇真题阅读稳定错两三个，长难句读三遍，还有那副带 AF 键的旧耳机。</span></a></li>
+ <li><a class="row" href="life/living-cost-ledger.html" title="一千五过一个月：鸡腿、泡面与九点后的面包"><span class="top"><span class="t">一千五过一个月：鸡腿、泡面与九点后的面包</span><time class="date" datetime="2026-12-05T21:20:00+08:00">2026-12-05</time></span><span class="d"><span class="cat">生活记账本</span>生活费一千五怎么过一个月：食堂二楼鸡腿、超市泡面、九点后的打折面包。</span></a></li>
 </ul>
 
 <p class="more">想看别的小玩意儿，回 <a href="../">大肥狗的小破站首页</a> 慢慢逛。</p>

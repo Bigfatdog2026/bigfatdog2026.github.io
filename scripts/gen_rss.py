@@ -10,6 +10,7 @@ r"""gen_rss.py — 给「大肥狗的小破站」生成 RSS 2.0 订阅源。
   notes/2026/12/review.html         -> https://bigfatdog2026.github.io/notes/2026/12/review.html
   notes/life/index.html             -> https://bigfatdog2026.github.io/notes/life/
   以下划线或点开头的文件/目录视为草稿，跳过：notes/_draft.html、notes/.wip/x.html
+  迁移跳转页（含 data-no-feed 或 <meta http-equiv="refresh">）自动跳过，不进订阅源。
 
 每篇文章的元数据按优先级从页面自身读取，不需要额外的清单文件：
   标题  <meta property="og:title"> / <meta name="title"> > 第一个 <h1> > <title>
@@ -168,6 +169,9 @@ def read_post(site: Path, path: Path) -> dict | None:
         html = path.read_text(encoding="utf-8", errors="replace")
     except OSError as e:
         print(f"  [跳过] {rel}: 读不了 ({e})", file=sys.stderr)
+        return None
+    if "data-no-feed" in html or re.search(r"""<meta[^>]+http-equiv=["']?refresh""", html, re.I):
+        print(f"  [跳过] {rel}: 迁移跳转页不进 feed")
         return None
     p = PageMeta()
     try:

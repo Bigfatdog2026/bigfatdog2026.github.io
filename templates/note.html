@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{文章标题}} · 大肥狗的小破站</title>
+<meta name="description" content="{{一句话摘要}}">
+<meta name="keywords" content="{{关键词}}">
+<!-- 新文章请放到 notes/<programming|study|life>/<slug>.html，并同步 notes/index.html 与 feed.xml -->
+<link rel="canonical" href="https://bigfatdog2026.github.io/notes/{{主题目录}}/{{slug}}.html">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
+<!-- 若本页需要特殊组件（源码块高亮、结果矩阵等），在这里追加只属于本页的 <style> -->
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="/">← 返回大肥狗的小破站</a>
+
+<p class="kicker">{{栏目标签，例如：编 译 器 小 实 验}}</p>
+<h1>{{文章标题}}</h1>
+<p class="lead">{{导语}}</p>
+<p class="meta"><time datetime="{{2026-01-01T12:00:00+08:00}}">{{2026-01-01}}</time> · 沙河 · {{主题}}</p>
+
+<!-- 正文：小节用 <h2>；代码用 <pre><code>；表格外包 <div class="tw"><table>…</table></div>；配图用 <figure> -->
+<p>{{正文}}</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <!-- issue-term 默认用 pathname；若从旧路径迁移且要保留原 GitHub Issue，可写死旧的 pathname，例如 data-issue-term="notes/old-name" -->
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="/notes/">回目录</a></footer>
+</body>
+</html>

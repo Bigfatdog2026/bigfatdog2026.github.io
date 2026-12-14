@@ -11,8 +11,8 @@
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少</title>
-      <link>https://bigfatdog2026.github.io/notes/nth-element-vs-bfprt.html</link>
-      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/nth-element-vs-bfprt.html</guid>
+      <link>https://bigfatdog2026.github.io/notes/programming/nth-element-vs-bfprt.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/nth-element-vs-bfprt.html</guid>
       <pubDate>Sat, 12 Dec 2026 15:40:00 +0800</pubDate>
       <description>本来只想让手写三数取中快选和 BFPRT 打一架，顺手把 std::nth_element 和 std::partial_sort(k=3) 也测了：随机数据谁赢、有序数据快选有没有退化、标准库源码里到底藏了什么。</description>
       <category>算法</category>
@@ -24,8 +24,8 @@
     </item>
     <item>
       <title>四级考完了：听力没咬住开头，阅读收尾靠赶，翻译卡在家门口</title>
-      <link>https://bigfatdog2026.github.io/notes/cet4-post-exam.html</link>
-      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/cet4-post-exam.html</guid>
+      <link>https://bigfatdog2026.github.io/notes/study/cet4-post-exam.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/study/cet4-post-exam.html</guid>
       <pubDate>Sat, 12 Dec 2026 13:20:00 +0800</pubDate>
       <description>12-12 上午刚考完四级，记一下考场上的真实节奏：听力开头两题没跟上，阅读第三篇开始赶时间，翻译里传统文化的词卡了半天壳。分数不想了，先吃个烤红薯。</description>
       <category>四级</category>
@@ -34,8 +34,8 @@
     </item>
     <item>
       <title>一段死循环，两个编译器，三种结局</title>
-      <link>https://bigfatdog2026.github.io/notes/infinite-loop-optimization.html</link>
-      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/infinite-loop-optimization.html</guid>
+      <link>https://bigfatdog2026.github.io/notes/programming/infinite-loop-optimization.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/infinite-loop-optimization.html</guid>
       <pubDate>Thu, 10 Dec 2026 16:38:00 +0800</pubDate>
       <description>本来以为开了 -O2 纯空转的死循环会被编译器整个删掉，结果 g++ 和 clang++ 给了我不一样的答案。</description>
       <category>编译器</category>
@@ -46,31 +46,31 @@
     </item>
     <item>
       <title>宿舍开黑小记：一胜一负，十二点前散场</title>
-      <link>https://bigfatdog2026.github.io/notes/dorm-cs2-night.html</link>
-      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/dorm-cs2-night.html</guid>
+      <link>https://bigfatdog2026.github.io/notes/life/dorm-cs2-night.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/life/dorm-cs2-night.html</guid>
       <pubDate>Mon, 07 Dec 2026 21:48:00 +0800</pubDate>
       <description>晚上和室友打 CS2，一胜一负；打累了换小丑牌，全寝室围观出主意；十二点前一定洗好躺下。</description>
       <category>宿舍夜话</category>
     </item>
     <item>
       <title>两个 DNS 在抢答，我写了个探针看谁在答</title>
-      <link>https://bigfatdog2026.github.io/notes/dns-split-probe.html</link>
-      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/dns-split-probe.html</guid>
+      <link>https://bigfatdog2026.github.io/notes/programming/dns-split-probe.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/dns-split-probe.html</guid>
       <pubDate>Mon, 07 Dec 2026 15:22:10 +0800</pubDate>
       <description>用纯 Python 标准库手搓 UDP DNS 查询，分别打系统 resolver 和 Tailscale MagicDNS，把结果摆成表格，看看到底谁在答。</description>
     </item>
     <item>
       <title>四级备考流水：一天两篇阅读，错两三个</title>
-      <link>https://bigfatdog2026.github.io/notes/cet4-reading-log.html</link>
-      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/cet4-reading-log.html</guid>
+      <link>https://bigfatdog2026.github.io/notes/study/cet4-reading-log.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/study/cet4-reading-log.html</guid>
       <pubDate>Sun, 06 Dec 2026 22:35:00 +0800</pubDate>
       <description>一天两篇真题阅读，稳定错两三个；长难句读三遍，AF 调频耳机在窗边试了台。</description>
       <category>备考流水</category>
     </item>
     <item>
       <title>一千五过一个月：鸡腿、泡面与九点后的面包</title>
-      <link>https://bigfatdog2026.github.io/notes/living-cost-ledger.html</link>
-      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/living-cost-ledger.html</guid>
+      <link>https://bigfatdog2026.github.io/notes/life/living-cost-ledger.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/life/living-cost-ledger.html</guid>
       <pubDate>Sat, 05 Dec 2026 21:20:00 +0800</pubDate>
       <description>月初生活费一千五，食堂二楼的鸡腿、地超的白象泡面，还有好邻居九点以后的打折面包，都记在这本流水账里。</description>
       <category>生活费账本</category>

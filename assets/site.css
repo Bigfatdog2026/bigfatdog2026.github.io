@@ -1,0 +1,45 @@
+/* 大肥狗的小破站 · 全站公共样式（深色主题基础层）
+   2026-12 重构：把首页、notes 目录页与各篇随笔里重复的内联样式抽到这里。
+   改主题色/字体/正文基础排版只需改这个文件。 */
+:root{
+  --font-sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:Georgia,"Times New Roman","Songti SC","Noto Serif SC","SimSun",serif;
+  --serif:Georgia,"Songti SC","Noto Serif SC","SimSun",serif;
+  --bg:#15181d;--card:#1c2027;--card2:#22272f;--line:#2c313a;
+  --ink:#e9ecf1;--dim:#98a1ad;--accent:#ffb454;--ok:#8ddb8c;--bad:#ff7b72;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.85;font-size:16.5px;
+  background-image:radial-gradient(circle at 18% -10%,#2a2116 0,transparent 45%),radial-gradient(circle at 92% 0,#1b2430 0,transparent 40%)}
+a{color:var(--accent)}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 40px}
+.back{display:inline-block;margin:30px 0 26px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;
+  background:var(--card);color:var(--dim);font-size:13px;text-decoration:none}
+.back:hover,.back:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.kicker{color:var(--accent);font-size:13px;letter-spacing:3px;margin:0 0 12px}
+h1{font-family:var(--serif);font-size:36px;line-height:1.28;margin:0 0 14px;font-weight:700}
+.lead{color:var(--dim);font-size:16.5px;margin:0 0 6px}
+.meta{color:var(--dim);font-size:13px;margin:22px 0 0;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:24px;margin:44px 0 10px;font-weight:700}
+h2::before{content:"§ ";color:var(--accent);font-size:19px}
+p{margin:12px 0}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:#232a33;border-radius:4px;padding:1px 6px;font-size:.88em;color:#ffd9a0}
+pre{font-family:"JetBrains Mono",Consolas,monospace;background:#10141a;border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.7;color:#cfe3ff;margin:18px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-family:"JetBrains Mono",Consolas,monospace;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;white-space:nowrap}
+th{background:var(--card2);color:var(--dim);font-weight:600;font-family:var(--font);font-size:13px}
+tr:last-child td{border-bottom:none}
+td.ok{color:var(--ok)}td.dim{color:var(--dim)}
+blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--accent);background:linear-gradient(90deg,rgba(255,180,84,.08),transparent);
+  border-radius:0 10px 10px 0;color:#d6dbe3;font-size:15.5px}
+blockquote p{margin:6px 0}
+.note{color:var(--dim);font-size:14px}
+ul{margin:12px 0;padding-left:22px}li{margin:6px 0}
+footer{max-width:780px;margin:52px auto 0;padding:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+footer a{color:var(--dim);text-decoration:none;border-bottom:1px dashed var(--line)}
+footer a:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:560px){h1{font-size:28px}body{font-size:16px}.wrap{padding-left:16px;padding-right:16px}}

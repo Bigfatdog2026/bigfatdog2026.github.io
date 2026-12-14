@@ -6,22 +6,15 @@
 <title>大肥狗的小破站 · 作品目录</title>
 <meta name="description" content="北邮沙河大一男生的折腾页：干饭转盘、老爷爷生成器、大模型训练科普、Switch 游戏转盘、快选与 BFPRT 对比实验随笔、四级考后随笔、七篇个人笔记、简历 PDF。">
 <link rel="alternate" type="application/rss+xml" title="大肥狗的小破站 · 随笔 RSS" href="https://bigfatdog2026.github.io/feed.xml">
+<link rel="stylesheet" href="/assets/site.css">
 <style>
-:root{
-  --font-sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-serif:Georgia,"Times New Roman","Songti SC","Noto Serif SC","SimSun",serif;
-  --bg:#15181d;--card:#1c2027;--card2:#22272f;--line:#2c313a;
-  --ink:#e9ecf1;--dim:#98a1ad;--accent:#ffb454;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);line-height:1.75;
-  background-image:radial-gradient(circle at 20% -10%,#2a2116 0,transparent 45%),radial-gradient(circle at 90% 0,#1b2430 0,transparent 40%)}
-a{color:var(--accent)}
-.wrap{max-width:880px;margin:0 auto;padding:64px 20px 40px}
-.kicker{color:var(--accent);font-size:13px;letter-spacing:3px;margin:0 0 12px}
-h1{font-family:var(--font-serif);font-size:38px;line-height:1.25;margin:0 0 14px;font-weight:700}
-.lead{color:var(--dim);font-size:16px;margin:0 0 8px;max-width:640px}
-h2{font-size:15px;color:var(--dim);font-weight:600;margin:44px 0 16px;letter-spacing:1px}
+/* 首页专属：作品卡片网格 / 图标按钮 / 订阅入口（基础主题见 assets/site.css） */
+body{line-height:1.75;font-size:16px;background-image:radial-gradient(circle at 20% -10%,#2a2116 0,transparent 45%),radial-gradient(circle at 90% 0,#1b2430 0,transparent 40%)}
+.wrap{max-width:880px;padding:64px 20px 40px}
+h1{font-family:var(--font-serif);font-size:38px;line-height:1.25;margin:0 0 14px}
+.lead{font-size:16px;margin:0 0 8px;max-width:640px}
+h2{font-family:var(--font);font-size:15px;color:var(--dim);font-weight:600;margin:44px 0 16px;letter-spacing:1px}
+h2::before{content:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
   text-decoration:none;color:inherit;transition:border-color .15s,background .15s,transform .15s}
@@ -84,15 +77,15 @@ footer{max-width:880px;margin:56px auto 0;padding:20px 20px 60px;border-top:1px 
     <p>今晚玩啥不纠结。二十款真 Switch 游戏，按类型标签筛一筛，转一下随机拍板，同一款不会连着中两次。</p>
     <span class="tag">/switch.html</span>
   </a>
-  <a class="card" href="notes/nth-element-vs-bfprt.html">
+  <a class="card" href="notes/programming/nth-element-vs-bfprt.html">
     <h3>快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少</h3>
     <p>随笔。本来只想让手写的三数取中快选和 BFPRT 打一架，顺手把两个标准库函数也拽进来，在一百万个整数上数着比较次数掐表；还去扒了 libstdc++ 源码，发现 nth_element 里藏的根本不是 BFPRT。</p>
-    <span class="tag">/notes/nth-element-vs-bfprt.html</span>
+    <span class="tag">/notes/programming/nth-element-vs-bfprt.html</span>
   </a>
-  <a class="card" href="notes/cet4-post-exam.html">
+  <a class="card" href="notes/study/cet4-post-exam.html">
     <h3>四级考完了：听力没咬住开头，阅读收尾靠赶，翻译卡在家门口</h3>
     <p>随笔。12-12 上午刚从考场出来：听力开头两题没跟上节奏，阅读第三篇手心冒汗赶时间，翻译里传统文化的词憋了半天只憋出大白话。分数不估了，先吃个烤红薯。</p>
-    <span class="tag">/notes/cet4-post-exam.html</span>
+    <span class="tag">/notes/study/cet4-post-exam.html</span>
   </a>
   <a class="card" href="cv.pdf">
     <h3>大一版简历</h3>

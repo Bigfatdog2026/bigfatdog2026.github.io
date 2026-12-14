@@ -1,0 +1,17 @@
+/* 大肥狗的小破站 · notes 文章与目录页排版层
+   依赖 /assets/site.css，先引 site.css 再引本文件。 */
+.wrap{max-width:720px}
+/* 配图约定：<figure><img src="..." alt="..."><figcaption>图注</figcaption></figure> */
+img{display:block;max-width:100%;height:auto;margin:24px auto;border:1px solid var(--line);border-radius:12px}
+figure{margin:26px auto;max-width:680px;text-align:center}
+figure img{margin:0 auto}
+figcaption{margin-top:10px;color:var(--dim);font-size:12.5px;line-height:1.7;letter-spacing:.3px;text-align:center}
+figcaption a{color:var(--dim)}
+/* 评论区 · utterances（基于 GitHub Issues） */
+.talk{margin:50px 0 0;padding:22px 22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.talk h2{margin:0 0 8px;font-size:23px}
+.talk p{color:var(--dim);font-size:14px;line-height:1.8;margin:0 0 16px}
+.talk-slot{min-height:132px}
+.talk-slot .utterances{min-height:132px}
+.talk-slot .utterances-frame{border-radius:10px}
+@media(max-width:560px){.talk{padding:18px 16px 20px}}
