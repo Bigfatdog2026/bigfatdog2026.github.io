@@ -6,9 +6,22 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Sat, 12 Dec 2026 15:40:00 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 20:10:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>几十行 Python 搓了个会话归档小本，踩进了 SQLite 中文分词的坑</title>
+      <link>https://bigfatdog2026.github.io/notes/programming/fts5-session-archive.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/fts5-session-archive.html</guid>
+      <pubDate>Tue, 15 Dec 2026 20:10:00 +0800</pubDate>
+      <description>聊天记录一长就翻不到，我在拯救者上写了百来行 Python：JSONL 按 message_id 去重入 SQLite，切成 300 字小段建 FTS5 索引。去重稳了，却撞上默认分词器 unicode61 不切中文的坑：句中词串 6 个词只命中 1/56 片段。换成 trigram 又发现两字词查不到，最后靠 LIKE 回退兜底。</description>
+      <category>SQLite</category>
+      <category>FTS5</category>
+      <category>中文分词</category>
+      <category>trigram</category>
+      <category>unicode61</category>
+      <category>会话归档</category>
+    </item>
     <item>
       <title>快选、BFPRT、nth_element 和 partial_sort(k=3) 到底差多少</title>
       <link>https://bigfatdog2026.github.io/notes/programming/nth-element-vs-bfprt.html</link>

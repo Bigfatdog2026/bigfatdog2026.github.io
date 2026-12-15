@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>几十行 Python 搓了个会话归档小本，踩进了 SQLite 中文分词的坑 · 大肥狗的小破站</title>
+<meta name="description" content="聊天记录一长就翻不到，我在拯救者上写了百来行 Python：JSONL 按 message_id 去重入 SQLite，切成 300 字小段建 FTS5 索引。去重稳了，却撞上默认分词器 unicode61 不切中文的坑：句中词串 6 个词只命中 1/56 片段。换成 trigram 又发现两字词查不到，最后靠 LIKE 回退兜底。">
+<meta name="keywords" content="SQLite,FTS5,中文分词,trigram,unicode61,会话归档">
+<link rel="canonical" href="https://bigfatdog2026.github.io/notes/programming/fts5-session-archive.html">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="/">← 返回大肥狗的小破站</a>
+
+<p class="kicker">折 腾 小 工 具</p>
+<h1>几十行 Python 搓了个会话归档小本，踩进了 SQLite 中文分词的坑</h1>
+<p class="lead">聊天记录一长就翻不到，我花一晚上在拯救者上敲了个小脚本：把消息切成小段塞进 SQLite，以后搜个词就能把上下文捞回来。去重挺争气，没想到转头在中文分词上摔了一跤。</p>
+<p class="meta"><time datetime="2026-12-15T20:10:00+08:00">2026-12-15</time> · 沙河 · SQLite 踩坑记</p>
+
+<h2>起因：几十行的事</h2>
+<p>前阵子看到有人做了个叫 Familiar 的小东西：把会话日志采下来、切成小片、建索引，再按关键词把相关几段捞回来。我一看，这不就是几十行 Python 的事吗，于是照着思路在拯救者上敲了个原型 <code>archive.py</code>，一百一十行，三个命令：<code>ingest</code> 入库、<code>search</code> 搜索、<code>stats</code> 看统计。先说清楚：日志全是 <code>make_sample.py</code> 随机造的模拟数据，八个虚构会话，翻来覆去聊「星落湖渲染」「链表反转」「沙河食堂」，纯本地跑，没碰任何真实会话文件，也没上传。</p>
+
+<h2>去重：主键一句话，重放全拦下</h2>
+<p>日志是 JSONL，一行一条消息，每条 <code>message_id</code> 是 uuid4；采集脚本多跑几遍，同一条消息就会被重复写进来。我没在 Python 里维护 <code>set</code>，直接把 <code>message_id</code> 设成主键，配上 <code>INSERT OR IGNORE</code>：<code>rowcount</code> 为 0 就是老熟人，跳过，片段也不写。</p>
+<p>样本 110 行，96 条唯一消息，另 14 行是随机挑出来原样重放的老记录，文件 89214 字节。第一遍 <code>ingest</code>：新增 96、跳过 14，库里 96 条；每条硬切 300 字一段，共 125 个片段、8 个会话，库 360448 字节。同一条命令再跑一遍：新增 0、跳过 110，还是 96 条。</p>
+<p>我又模拟了一次增量：往文件尾追加 32 行，16 行旧重放加 16 条全新消息，整份重扫只新增 16 条、跳过 126 行，库变成 112 条消息、145 个片段，新片段 id 从 126 到 145 没空洞。前 96 条旧消息和重扫前逐行比，一个字节没动，内容指纹 sha256 前 12 位两遍都是 <code>916c6c418e11</code>。不改文件再扫第三遍，新增 0。</p>
+
+<h2>翻车现场：搜「星落湖」，一半的话搜不到</h2>
+<p>真正挠头的是搜索。建 FTS 虚表时我没多想，用了 FTS5 默认分词 <code>unicode61</code>。拿「星落湖」一试，命中 17 个片段，挺美；可翻样本越看越不对——句子中间明明也写了好几处，查出来的条数怎么比我肉眼数的少？</p>
+<p>用自带的 <code>fts5vocab</code> 看一眼词元表才明白：<code>unicode61</code> 压根不懂中文词，一串连续汉字只要中间没标点空格，全算<b>一个</b>词元。样本每段末尾都有「关键词标记：星落湖。」这种冒号句号隔开的写法，它才算独立词元；可「今天在星落湖旁边调试渲染脚本」十四个字在索引里是一整个大词，拿「星落湖」去查当然对不上。</p>
+<p>数字更扎心：主题 8 个词（星落湖、链表反转、SQLite、缓冲区、沙河食堂、段错误、深度优先、课程表）真实出现 344 次，<code>unicode61</code> 只认出 191 次，出现级召回 55.5%；片段级 132/135 看着有 97.8%，其实是靠句末那个独立标记撑着的假象。真正嵌在句中的 6 个词串（星落湖旁边、缓冲区大小等），真值 56 个片段只中 1 个，1.8%；出现 95 次只认出 1 次，1.1%。</p>
+
+<h2>换成 trigram，又被短词拦了一下</h2>
+<p>后来查到可以指定 <code>tokenize='trigram'</code>：把文本切成一个个叠三字符的小片建索引，等于给任意子串都留了门。重建后再查，三个字及以上的 15 个关键词，片段命中数与真值一分不差，全 100%。</p>
+<p>高兴没两分钟又撞墙：「湖面」「链表」「食堂」这种两字词，<code>trigram</code> 直接返回 0 行——它最小单位就是三个字。只好在 <code>search()</code> 里留条退路：不足 3 个字不走 FTS，改用 <code>LIKE</code> 全表扫，实测捡回 16、14、19 个片段，跟真值一致。</p>
+
+<p class="note">同一批 145 个片段上的实测命中片段数。「真值」＝直接在片段文本里做子串包含判断，不看分词器脸色。</p>
+<div class="tw">
+<table>
+<thead><tr><th>关键词</th><th>类型</th><th>真值片段</th><th>unicode61</th><th>trigram</th></tr></thead>
+<tbody>
+<tr><td>星落湖</td><td>主题词</td><td>17</td><td>17</td><td>17</td></tr>
+<tr><td>缓冲区</td><td>主题词</td><td>16</td><td>15</td><td>16</td></tr>
+<tr><td>段错误</td><td>主题词</td><td>16</td><td>14</td><td>16</td></tr>
+<tr><td>主题 8 词合计</td><td>—</td><td>135</td><td>132</td><td>135</td></tr>
+<tr><td>星落湖旁边</td><td>句中词串</td><td>15</td><td>0</td><td>15</td></tr>
+<tr><td>缓冲区大小</td><td>句中词串</td><td>13</td><td>1</td><td>13</td></tr>
+<tr><td>句中 6 词合计</td><td>—</td><td>56</td><td>1</td><td>56</td></tr>
+<tr><td>湖面 / 链表 / 食堂</td><td>两字短词</td><td>16 / 14 / 19</td><td>0</td><td>0，靠 LIKE 回退找回 16 / 14 / 19</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">unicode61 对主题词看着命中不低，是因为那些片段碰巧带着句末「关键词标记：X。」；按出现次数算它只认出 191/344 次。实测 trigram 遇到两字短词是查不到、不是报错，所以回退那层得自己写。</p>
+
+<h2>收个尾：两句教训</h2>
+<p>折腾到这儿，小本子能跑，但离好用还差几步：每 300 字一刀硬切，会不会把关键词拦腰截断，还没顾上系统测；两字词走 <code>LIKE</code>，库大了肯定慢。不过这晚上的坑踩得值：一是去重交给主键约束，比自己在代码里记「哪些见过」靠谱；二是中文搜索不是把文本丢进 FTS5 就完事，分词器选不对索引白建，<code>trigram</code> 能查子串，也得记得给短词留退路。脚本和自造样本都躺在本地目录里，没上传没开源，就当这周的练手作业。</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <!-- 评论用 utteranc.es：GitHub App utterance-bot 已装在本仓库时，评论会在本仓库的 Issues 里自动开 issue。issue-term=pathname，一页一个 issue。 -->
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="/notes/">回目录</a></footer>
+</body>
+</html>
