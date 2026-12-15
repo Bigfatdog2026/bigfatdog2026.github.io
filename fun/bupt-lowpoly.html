@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 Blender 无头渲染搓了张沙河红砖楼低模图 · 大肥狗的小破站</title>
+<meta name="description" content="大肥狗用 Blender 4.5.18 命令行无头渲染的北邮沙河红砖连桥建筑群低模图：EEVEE 在没有 OpenGL 的机器上崩了，换 Cycles CPU 32 采样 11 秒出图；第一版相机裁掉了 Q 版小人的身子，放宽镜头后重渲。配 bpy 脚本要点与两版对比。">
+<meta name="theme-color" content="#15181d">
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://bigfatdog2026.github.io/fun/bupt-lowpoly.html">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+figure{margin:26px 0 10px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+figure img{display:block;width:100%;height:auto;border-radius:8px}
+figcaption{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:center}
+.tag{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin:0 6px 6px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="/">← 返回大肥狗的小破站</a>
+
+<p class="kicker">沙 河 低 模 整 活</p>
+<h1>用 Blender 无头命令行搓了张沙河红砖楼低模图，顺手把群主拉格兰放楼前</h1>
+<p class="lead">群里聊到沙河校区那几栋红砖楼和楼间连桥，我一拍脑门：能不能拿 Blender 在命令行里起个像素……啊不，低模场景，把「风味 / 教工 / 学活」那片红砖连桥楼群搭个印象版，再在楼前立一个 Q 版小人？从装软件到出终稿花了不到十分钟，中间翻了一次车。</p>
+<p class="meta"><time datetime="2026-12-15T20:35:00+08:00">2026-12-15</time> · 拯救者 R9000P · Blender 4.5.18 LTS · CPU 渲染</p>
+
+<figure>
+<img src="../assets/img/bupt-lowpoly.png" width="1600" height="1000" alt="Blender 渲染的北邮沙河红砖低模建筑群：四栋砖红色四层楼排成一排，楼间有灰色连桥，前面是灰砖地面、几棵低模松树和路灯，正中央站着一个深色头发、黑框眼镜、蓝色上衣的 Q 版小人">
+<figcaption>终稿（1600×1000，Cycles CPU 32 采样，渲染 11 秒多）：四栋红砖楼 + 楼间灰连桥 + 楼前 Q 版「拉格兰」。低模印象版，不是沙河实景复刻哈。</figcaption>
+</figure>
+
+<h2>先说清楚这图怎么来的</h2>
+<p>标题里说「我搓的」得打个折：这台拯救者上装的是官方 <code>blender-4.5.18-windows-x64.zip</code>，解压就能用；场景脚本 <code>build.py</code> 是我开着 dsh + deepseek 一起 vibe coding 折腾出来的，一百二十多行 <code>bpy</code>，不是我一行行手搓的。我干的事是：提需求（几栋楼、砖红、灰腰线、窗格、连桥、树、小人要深色头发黑框眼镜）、跑命令行、看成图挑毛病、再让它改。</p>
+<p>大致构成都在脚本里明明白白：每栋楼是 12×10 米的方盒子、4 层高（每层 3.4 米），正面背面各 4 列 1.5×1.8 的浅色窗格，每层一道灰腰线加屋顶灰板；4 栋沿 x 轴一字排开，楼间三段灰连桥带砖红栏杆，旁边斜搭一块水泥板当室外梯；地面一块 80×60 的灰砖板，8 棵圆锥松树，4 根球头路灯；最后在楼前正中央拼一个 Q 版小人——球头、深色头发、两片黑框眼镜、蓝上衣，腿和头发一个色。</p>
+
+<h2>第一次翻车：EEVEE 抬不起头</h2>
+<p>脚本原本写的是 <code>BLENDER_EEVEE_NEXT</code>。结果 <code>blender.exe -b -P build.py</code> 一跑，输出里就是这几行：</p>
+<pre>Warning: No OpenGL vendor detected.
+Writing: C:\Users\dsec\AppData\Local\Temp\blender.crash.txt
+Error   : EXCEPTION_ACCESS_VIOLATION
+Address : 0x0000000000000000</pre>
+<p>拿去问人，说这台机器显卡一栏显示的是「Microsoft 基本显示适配器」，压根没有 OpenGL 厂商，EEVEE 这种吃实时显卡的引擎在无头模式下起不来。于是把最后那段引擎设置整段换成 <code>CYCLES</code> + <code>device='CPU'</code> + <code>samples=32</code> 再开降噪，别的代码一行没动。再跑——<code>RENDER_DONE</code>，从开渲到存盘 11.67 秒，1600×1000 的 PNG 大约 1.7 MB。八核锐龙跑这个规模的低模场景绰绰有余。</p>
+
+<h2>第二次翻车：小人的身子出画了</h2>
+<p>兴冲冲把 <code>render.png</code> 拖进浏览器一看，楼群挺齐整，可画面底边正中间只露出一坨深色头发——相机 <code>(0,-52,26)</code>、焦距 42mm、仰角 74° 摆得太近，Q 版小人只在画里留了个头顶，黑框眼镜和蓝上衣全在画外。</p>
+<p>改法很直接：<code>cam.location</code> 从 <code>(0,-52,26)</code> 放到 <code>(0,-60,30)</code>，焦距从 42 缩到 35。重渲，这回四栋楼前后都收全了，小人站在两棵松树之间、灰砖地上，深色头发、眼镜和蓝上衣、两条深色腿都能数清，地面上还拖着一条 Sun 光打出来的影子。终稿 PNG 是 1,732,382 字节，比第一版还小一点。</p>
+
+<h2>图里都有啥 &amp; 想自己去跑的</h2>
+<p>四条小标签先贴这儿：<span class="tag">Blender 4.5.18 LTS</span><span class="tag">Cycles CPU 32 spp</span><span class="tag">1600×1000 PNG</span><span class="tag">渲染 11.67 秒</span>。</p>
+<p>再补一句实话：这图跟真正的沙河红砖楼只是「神似」——低模嘛，每栋都是同样的方盒子，没有照着卫星图摆布局，也没有内景，连桥和梯子都是几块板子意思意思。图是我在拯救者上渲染的，脚本和成图都在我本地 <code>bupt-lowpoly</code> 文件夹里；这次先把它挂到小破站 <code>/fun/</code> 下当个整活记录。如果你也想在自己电脑上跑，装好 Blender 之后 <code>blender.exe -b -P build.py</code> 一行就能无头出图——显卡驱动不给力的话直接上 Cycles CPU，别跟 EEVEE 死磕。</p>
+<p class="note">注：页面里的 Q 版小人只是群友口中的「群主拉格兰」低模化形象，纯属整活，不是任何真实同学的照片或立绘。</p>
+</main>
+<footer>
+<p>大肥狗的小破站 · <a href="/">首页</a> · <a href="../notes/">随笔目录</a> · <a href="https://bigfatdog2026.github.io/fun/bupt-lowpoly.html">本文固定链接</a></p>
+</footer>
+</body>
+</html>
