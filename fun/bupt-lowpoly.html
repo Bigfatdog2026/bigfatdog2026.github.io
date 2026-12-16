@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>用 Blender 无头渲染搓了张沙河红砖楼低模图 · 大肥狗的小破站</title>
-<meta name="description" content="大肥狗用 Blender 4.5.18 命令行无头渲染的北邮沙河红砖连桥建筑群低模图：EEVEE 在没有 OpenGL 的机器上崩了，换 Cycles CPU 32 采样 11 秒出图；第一版相机裁掉了 Q 版小人的身子，放宽镜头后重渲。配 bpy 脚本要点与两版对比。">
+<meta name="description" content="大肥狗用 Blender 4.5.18 命令行无头渲染的北邮沙河红砖连桥建筑群低模图：EEVEE 在没有 OpenGL 的机器上崩了，换 Cycles CPU 32 采样 11 秒出图；第一版相机裁掉了 Q 版小人的身子，放宽镜头后重渲；同一个场景又导出 GLB，在网页里用 three.js 拖着看。配 bpy 脚本要点与两版对比。">
 <meta name="theme-color" content="#15181d">
 <link rel="icon" href="data:,">
 <link rel="canonical" href="https://bigfatdog2026.github.io/fun/bupt-lowpoly.html">
@@ -14,6 +14,22 @@ figure{margin:26px 0 10px;padding:10px;background:var(--card);border:1px solid v
 figure img{display:block;width:100%;height:auto;border-radius:8px}
 figcaption{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:center}
 .tag{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin:0 6px 6px 0}
+
+/* 3D 预览（three.js） */
+.viewer{margin:22px 0 10px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.stage{position:relative;width:100%;aspect-ratio:16/10;border-radius:8px;overflow:hidden;
+  background:radial-gradient(circle at 50% 32%,#2c3646 0,#1b212b 62%,#12161c 100%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+.stage canvas:active{cursor:grabbing}
+.viewer-msg{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;
+  padding:0 24px;text-align:center;color:var(--dim);font-size:14px;pointer-events:none}
+.viewer-msg[hidden]{display:none}
+.viewer-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:0 4px}
+.viewer-hint{color:var(--dim);font-size:13px;line-height:1.6}
+.viewer-btn{flex:none;font:inherit;font-size:13px;color:var(--accent);background:transparent;border:1px solid var(--line);
+  border-radius:999px;padding:4px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.viewer-btn:hover,.viewer-btn:focus-visible{border-color:var(--accent);background:var(--card2);outline:none}
+@media(max-width:560px){.viewer{padding:8px}.stage{aspect-ratio:4/3}.viewer-bar{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -29,6 +45,20 @@ figcaption{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:center}
 <img src="../assets/img/bupt-lowpoly.png" width="1600" height="1000" alt="Blender 渲染的北邮沙河红砖低模建筑群：四栋砖红色四层楼排成一排，楼间有灰色连桥，前面是灰砖地面、几棵低模松树和路灯，正中央站着一个深色头发、黑框眼镜、蓝色上衣的 Q 版小人">
 <figcaption>终稿（1600×1000，Cycles CPU 32 采样，渲染 11 秒多）：四栋红砖楼 + 楼间灰连桥 + 楼前 Q 版「拉格兰」。低模印象版，不是沙河实景复刻哈。</figcaption>
 </figure>
+
+<h2>同一个场景搬进网页：现在能拖着转了</h2>
+<p>光看静态图不过瘾，我又让 <code>export.py</code> 在 Blender 里把 <code>build.py</code> 建好的同一套场景（相机和灯光之前的全部模型，一个面没减）导成了 <code>assets/models/bupt-lowpoly.glb</code>：393,956 字节（约 385 KB），198 个物体、3728 个三角面、9 种材质。下面这块玻璃卡片是 three.js 0.187.0 直接读这个 GLB 实时画的，不是视频也不是 GIF。</p>
+<div class="viewer" id="lowpoly-viewer">
+  <div class="stage" id="lowpoly-stage">
+    <canvas id="lowpoly-canvas" role="img" aria-label="可拖动旋转的北邮沙河红砖楼低模 3D 预览：四栋红砖楼、灰色连桥与楼前的 Q 版拉格兰"></canvas>
+    <p class="viewer-msg" id="lowpoly-msg">正在加载低模…</p>
+  </div>
+  <div class="viewer-bar">
+    <span class="viewer-hint">拖动旋转 · 滚轮 / 双指缩放（不碰它的话会自己慢慢转）</span>
+    <button type="button" id="lowpoly-reset" class="viewer-btn">复位视角</button>
+  </div>
+</div>
+<p class="note">3D 预览靠 jsdelivr CDN 上的 three.js，首次打开要联网等它下完；脚本或模型没加载出来时卡片里会留一句提示，上面的静态渲染图不受影响。模型文件本身就在本站仓库里，没有别的后端。</p>
 
 <h2>先说清楚这图怎么来的</h2>
 <p>标题里说「我搓的」得打个折：这台拯救者上装的是官方 <code>blender-4.5.18-windows-x64.zip</code>，解压就能用；场景脚本 <code>build.py</code> 是我开着 dsh + deepseek 一起 vibe coding 折腾出来的，一百二十多行 <code>bpy</code>，不是我一行行手搓的。我干的事是：提需求（几栋楼、砖红、灰腰线、窗格、连桥、树、小人要深色头发黑框眼镜）、跑命令行、看成图挑毛病、再让它改。</p>
@@ -47,9 +77,242 @@ Address : 0x0000000000000000</pre>
 <p>改法很直接：<code>cam.location</code> 从 <code>(0,-52,26)</code> 放到 <code>(0,-60,30)</code>，焦距从 42 缩到 35。重渲，这回四栋楼前后都收全了，小人站在两棵松树之间、灰砖地上，深色头发、眼镜和蓝上衣、两条深色腿都能数清，地面上还拖着一条 Sun 光打出来的影子。终稿 PNG 是 1,732,382 字节，比第一版还小一点。</p>
 
 <h2>图里都有啥 &amp; 想自己去跑的</h2>
-<p>四条小标签先贴这儿：<span class="tag">Blender 4.5.18 LTS</span><span class="tag">Cycles CPU 32 spp</span><span class="tag">1600×1000 PNG</span><span class="tag">渲染 11.67 秒</span>。</p>
+<p>四条小标签先贴这儿：<span class="tag">Blender 4.5.18 LTS</span><span class="tag">Cycles CPU 32 spp</span><span class="tag">1600×1000 PNG</span><span class="tag">渲染 11.67 秒</span><span class="tag">GLB 约 385 KB</span><span class="tag">three.js 可旋转预览</span>。</p>
 <p>再补一句实话：这图跟真正的沙河红砖楼只是「神似」——低模嘛，每栋都是同样的方盒子，没有照着卫星图摆布局，也没有内景，连桥和梯子都是几块板子意思意思。图是我在拯救者上渲染的，脚本和成图都在我本地 <code>bupt-lowpoly</code> 文件夹里；这次先把它挂到小破站 <code>/fun/</code> 下当个整活记录。如果你也想在自己电脑上跑，装好 Blender 之后 <code>blender.exe -b -P build.py</code> 一行就能无头出图——显卡驱动不给力的话直接上 Cycles CPU，别跟 EEVEE 死磕。</p>
 <p class="note">注：页面里的 Q 版小人只是群友口中的「群主拉格兰」低模化形象，纯属整活，不是任何真实同学的照片或立绘。</p>
+<script>
+/* 兜底：如果 CDN 上的 three.js 一直没下来，18 秒后把“正在加载”换成一句人话 */
+(function(){
+  setTimeout(function(){
+    var stage=document.getElementById('lowpoly-stage');
+    var msg=document.getElementById('lowpoly-msg');
+    if(!stage||!msg||stage.dataset.ready||msg.dataset.final) return;
+    msg.textContent='还没加载出来：可能是网速慢，或者 jsdelivr 的 three.js 没连上。上面的静态渲染图照常能看，刷新一下再试试。';
+  },18000);
+})();
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const stage = document.getElementById('lowpoly-stage');
+const canvas = document.getElementById('lowpoly-canvas');
+const msg = document.getElementById('lowpoly-msg');
+const resetBtn = document.getElementById('lowpoly-reset');
+
+function showError(text) {
+  msg.textContent = text;
+  msg.dataset.final = '1';
+  msg.hidden = false;
+  stage.dataset.state = 'error';
+}
+
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (err) {
+  showError('这个浏览器没开出 WebGL，3D 预览转不起来，先看上面的静态渲染图吧。');
+}
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 600);
+
+  // 模型中心与 3/4 俯拍方向。Blender 里相机在 -Y 往 +Y 拍，导成 glTF 后楼正面朝 +Z，
+  // 所以把网页相机放在 +Z 这一侧的右前上方（仰角约 23.6°）。
+  const TARGET = new THREE.Vector3(0, 5.0, 0);
+  const VIEW_DIR = new THREE.Vector3(0.55, 0.5, 1.0).normalize();
+  const VIEW_ELEV = Math.asin(VIEW_DIR.y);
+
+  // 天光 + 暖色斜阳 + 一点冷色轮廓光，尽量靠近 Cycles 那张渲染图的味道
+  scene.add(new THREE.HemisphereLight(0xd6e4ff, 0x4a3f37, 1.9));
+
+  const sun = new THREE.DirectionalLight(0xfff0d6, 3.1);
+  sun.position.set(34, 58, 40);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -56;
+  sun.shadow.camera.right = 56;
+  sun.shadow.camera.top = 56;
+  sun.shadow.camera.bottom = -56;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 220;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.03;
+  scene.add(sun);
+  scene.add(sun.target);
+
+  const rim = new THREE.DirectionalLight(0x9fc2ff, 0.6);
+  rim.position.set(-40, 26, -35);
+  scene.add(rim);
+
+  let controls = null;
+  let fitDist = 0;
+  let lastW = 0, lastH = 0;
+
+  // 机位不是拍脑袋定的：把楼群、连桥、树、路灯、Q 版小人的外包角点列出来，
+  // 对一圈可能的方位角逐个二分，找一个“转到哪个角度都不会被裁掉”的最小距离。
+  // 底下那块 80×60 的大地台不参与约束——它本来就该铺出画面外。
+  const KEY_POINTS = (() => {
+    const pts = [];
+    const add = (x, y, z) => pts.push(new THREE.Vector3(x, y, z));
+    for (const x of [-30.5, -18.1, -13.9, -2.1, 2.1, 13.9, 18.1, 30.5]) {
+      for (const z of [-5.3, 5.3]) { add(x, -0.2, z); add(x, 14.2, z); }
+    }
+    for (const [bx, by] of [[-30, -9], [-16, -10], [0, -11], [16, -10], [30, -9], [-30, 9], [0, 10], [30, 9]]) {
+      for (const dx of [-1.8, 1.8]) { add(bx + dx, 6.0, -by); add(bx + dx, 0, -by); }
+    }
+    for (const x of [-1.05, 1.05]) { for (const z of [13.0, 14.0]) { add(x, 4.2, z); add(x, 0, z); } }
+    for (const lx of [-20, -4, 12, 26]) { add(lx - 0.3, 5.4, 7.0); add(lx + 0.3, 5.4, 7.0); }
+    return pts;
+  })();
+  const FIT_MARGIN = 0.93; // 留 7% 余量，别让边线贴边
+  const fitCam = new THREE.PerspectiveCamera(32, 1, 0.5, 600);
+  const fitCache = new Map();
+
+  function computeFitDistance(aspect) {
+    const key = aspect.toFixed(3);
+    if (fitCache.has(key)) return fitCache.get(key);
+    fitCam.aspect = aspect;
+    fitCam.updateProjectionMatrix();
+    const probe = new THREE.Vector3();
+    let worst = 0;
+    for (let deg = 0; deg < 360; deg += 6) {
+      const phi = THREE.MathUtils.degToRad(deg);
+      const dx = Math.cos(VIEW_ELEV) * Math.sin(phi);
+      const dz = Math.cos(VIEW_ELEV) * Math.cos(phi);
+      let lo = 20, hi = 400;
+      for (let it = 0; it < 22; it++) {
+        const d = (lo + hi) / 2;
+        fitCam.position.set(TARGET.x + dx * d, TARGET.y + Math.sin(VIEW_ELEV) * d, TARGET.z + dz * d);
+        fitCam.lookAt(TARGET);
+        fitCam.updateMatrixWorld(true);
+        let ok = true;
+        for (const p of KEY_POINTS) {
+          probe.copy(p).project(fitCam);
+          if (Math.abs(probe.x) > FIT_MARGIN || Math.abs(probe.y) > FIT_MARGIN) { ok = false; break; }
+        }
+        if (ok) hi = d; else lo = d;
+      }
+      if (hi > worst) worst = hi;
+    }
+    fitCache.set(key, worst);
+    return worst;
+  }
+
+  function resize() {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    if (!w || !h) return;
+    if (w === lastW && h === lastH) return;
+    lastW = w; lastH = h;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+
+    const nextFit = computeFitDistance(camera.aspect);
+    if (!controls) {
+      fitDist = nextFit;
+      camera.position.copy(TARGET).addScaledVector(VIEW_DIR, fitDist);
+      controls = new OrbitControls(camera, canvas);
+      controls.target.copy(TARGET);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.enablePan = false;
+      controls.minDistance = fitDist * 0.3;
+      controls.maxDistance = fitDist * 1.9;
+      controls.maxPolarAngle = Math.PI * 0.48; // 别钻到地板底下去
+      controls.minPolarAngle = Math.PI * 0.12;
+      controls.rotateSpeed = 0.8;
+      controls.zoomSpeed = 0.9;
+      controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      controls.autoRotateSpeed = 0.55;
+      controls.addEventListener('start', () => { controls.autoRotate = false; });
+      controls.update();
+    } else if (fitDist > 0) {
+      // 窗口或手机横竖屏变了：保持用户当前转到的角度和缩放比例，按新画布等比缩放距离
+      const k = nextFit / fitDist;
+      if (k !== 1) {
+        camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);
+        controls.minDistance = nextFit * 0.3;
+        controls.maxDistance = nextFit * 1.9;
+        fitDist = nextFit;
+        controls.update();
+      }
+    }
+  }
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(resize).observe(stage);
+  } else {
+    window.addEventListener('resize', resize);
+  }
+  resize();
+
+  const loader = new GLTFLoader();
+  loader.load(
+    '../assets/models/bupt-lowpoly.glb',
+    (gltf) => {
+      const model = gltf.scene;
+      let tris = 0;
+      model.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+          const g = o.geometry;
+          if (g && g.index) tris += g.index.count / 3;
+          else if (g && g.attributes.position) tris += g.attributes.position.count / 3;
+        }
+      });
+      scene.add(model);
+      stage.dataset.ready = '1';
+      stage.dataset.tris = String(Math.round(tris));
+      stage.dataset.dist = fitDist.toFixed(1);
+      msg.hidden = true;
+      msg.textContent = '';
+    },
+    (ev) => {
+      if (ev && ev.total) {
+        const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+        msg.textContent = '正在加载低模… ' + pct + '%';
+      }
+    },
+    () => {
+      showError('低模 bupt-lowpoly.glb 没加载出来，刷新一下再试试；上面的静态渲染图照常能看。');
+    }
+  );
+
+  resetBtn.addEventListener('click', () => {
+    if (!controls) return;
+    camera.position.copy(TARGET).addScaledVector(VIEW_DIR, fitDist);
+    controls.target.copy(TARGET);
+    controls.autoRotate = true;
+    controls.update();
+  });
+
+  renderer.setAnimationLoop(() => {
+    if (controls) controls.update();
+    renderer.render(scene, camera);
+  });
+}
+</script>
+
 </main>
 <footer>
 <p>大肥狗的小破站 · <a href="/">首页</a> · <a href="../notes/">随笔目录</a> · <a href="https://bigfatdog2026.github.io/fun/bupt-lowpoly.html">本文固定链接</a></p>
