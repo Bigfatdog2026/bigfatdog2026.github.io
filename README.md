@@ -33,7 +33,7 @@
 公共样式已抽到 `assets/site.css`（全站基础主题）和 `assets/notes.css`（随笔排版层），新随笔可从 `templates/note.html` 起稿。
 托管在 GitHub Pages，`main` 分支根目录直接发布，所以**在线访问是走网络的**。
 
-八篇随笔（分在 `notes/programming/`、`notes/study/`、`notes/life/`，旧平铺路径保留跳转页）底部的评论区接的是 utteranc.es（拿本仓库的 GitHub Issues 当评论区存着，深色 github-dark-orange 主题），只有随笔页会因此加载它那一个外部脚本；首页和作品页依然零外链。
+九篇随笔（分在 `notes/programming/`、`notes/study/`、`notes/life/`，旧平铺路径保留跳转页）底部的评论区接的是 utteranc.es（拿本仓库的 GitHub Issues 当评论区存着，深色 github-dark-orange 主题），只有随笔页会因此加载它那一个外部脚本；首页和作品页依然零外链。
 
 ## 在线看还是下载看
 

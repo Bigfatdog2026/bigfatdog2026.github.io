@@ -6,9 +6,26 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Tue, 15 Dec 2026 20:10:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 15:38:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>打字时最多 0.47% 的像素在动，滚起网页来一半小格都变了</title>
+      <link>https://bigfatdog2026.github.io/notes/programming/screen-frame-diff.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/screen-frame-diff.html</guid>
+      <pubDate>Thu, 17 Dec 2026 15:38:00 +0800</pubDate>
+      <description>录屏只传变了的像素能省多少？我在拯救者上录了两段：记事本打字时最多只有 0.47% 的像素在变；换成滚自己的博客长文，正在滚的每一对帧里有 14%–20% 的像素、近一半的 32×32 小格都在动，外接矩形占掉六成多。顺手还试了 JPEG 压缩噪声能把网格变化率从 1% 炸到 48%。</description>
+      <category>帧差</category>
+      <category>ffmpeg</category>
+      <category>录屏</category>
+      <category>gdigrab</category>
+      <category>Python</category>
+      <category>Pillow</category>
+      <category>变化检测</category>
+      <category>帧间差分</category>
+      <category>JPEG噪声</category>
+      <category>小实验</category>
+    </item>
     <item>
       <title>几十行 Python 搓了个会话归档小本，踩进了 SQLite 中文分词的坑</title>
       <link>https://bigfatdog2026.github.io/notes/programming/fts5-session-archive.html</link>
