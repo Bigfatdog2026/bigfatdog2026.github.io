@@ -6,9 +6,25 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Thu, 17 Dec 2026 15:38:00 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 22:40:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>同一台拯救者三个出口：直连、yxms、机场 HKT 1，IP、时区、语言谁跟谁对得上</title>
+      <link>https://bigfatdog2026.github.io/notes/programming/exit-consistency.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/exit-consistency.html</guid>
+      <pubDate>Sat, 19 Dec 2026 22:40:00 +0800</pubDate>
+      <description>在拯救者上写了个一百多行的纯标准库小脚本，把出口切成直连、平时挂的 yxms、机场香港 HKT 1 三组，各问了一圈网站：直连出口其实是华为云新加坡；yxms 下 ipinfo 看到 Proton 新加坡、其余站点却看到北京 BUPT/CERNET；机场 HKT 1 是香港住宅宽带 IP，可本机时区名、语言、DNS 都没跟过去。只记这台机器这次实测的字段对应，不吹万能检测。</description>
+      <category>出口一致性</category>
+      <category>代理</category>
+      <category>GeoIP</category>
+      <category>时区</category>
+      <category>ASN</category>
+      <category>DNS</category>
+      <category>whoami</category>
+      <category>nslookup</category>
+      <category>小实验</category>
+    </item>
     <item>
       <title>打字时最多 0.47% 的像素在动，滚起网页来一半小格都变了</title>
       <link>https://bigfatdog2026.github.io/notes/programming/screen-frame-diff.html</link>

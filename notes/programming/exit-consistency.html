@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一台拯救者三个出口：直连、yxms、机场 HKT 1，IP、时区、语言谁跟谁对得上 · 大肥狗的小破站</title>
+<meta name="description" content="在拯救者上写了个一百多行的纯标准库小脚本，把出口切成直连、平时挂的 yxms、机场香港 HKT 1 三组，各问了一圈网站：直连出口其实是华为云新加坡；yxms 下 ipinfo 看到 Proton 新加坡、其余站点却看到北京 BUPT/CERNET；机场 HKT 1 是香港住宅宽带 IP，可本机时区名、语言、DNS 都没跟过去。只记这台机器这次实测的字段对应，不吹万能检测。">
+<meta name="keywords" content="出口一致性,代理,GeoIP,时区,ASN,DNS,whoami,nslookup,小实验">
+<link rel="canonical" href="https://bigfatdog2026.github.io/notes/programming/exit-consistency.html">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
+<style>
+/* 本页专用：对照表字多，允许单元格换行；窄屏取消 min-width，竖着刷也能看 */
+.tw.soft table{min-width:620px}
+.tw.soft td,.tw.soft th{white-space:normal;vertical-align:top;line-height:1.7}
+.tw.soft td:first-child,.tw.soft th:first-child{white-space:nowrap;color:var(--dim)}
+.tw.soft td.y{color:var(--ok)}
+.tw.soft td.n{color:var(--bad)}
+.tw.soft td.h{color:#ffd9a0}
+@media(max-width:560px){.tw.soft table{min-width:0;font-size:12.5px}.tw.soft td,.tw.soft th{padding:6px 7px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="/">← 返回大肥狗的小破站</a>
+
+<p class="kicker">出 口 自 检 小 实 验</p>
+<h1>同一台拯救者三个出口：直连、yxms、机场 HKT 1，IP、时区、语言谁跟谁对得上</h1>
+<p class="lead">昨天下午在图书馆闲着，想起自己平时电脑一直挂着代理，忽然好奇：从网站那头看过来，我这台拯救者到底“住”在哪？于是写了个一百多行的小脚本，把出口切成三组——直连、平时开的 yxms、机场的香港 HKT 1——各问了一圈。问完发现，三组里没有一组是处处对得上的。</p>
+<p class="meta"><time datetime="2026-12-19T22:40:00+08:00">2026-12-19</time> · 沙河 · 出口自检小实验</p>
+
+<h2>起因：网站看到的我，和我自己电脑上的我</h2>
+<p>挂上代理以后，浏览器里一切照旧。但网站能看到的“我”其实是出口 IP，以及绑在这个 IP 上的归属地、运营商 ASN、时区；而我自己电脑里躺着的，是 Windows 设的时区名、系统区域、浏览器语言。这两边要是对不上，就叫“出口不一致”。</p>
+<p>我不是要做什么防封、隐身，那套我既不懂也没那本事。就是单纯想拿自己的机器量一量：哪些地方三组各自内部对得齐，哪些地方在打架。下面写的全部是这台拯救者、这个下午、这几轮请求里亲眼看到的返回值，不代表别的机器，更不代表什么万能规律。</p>
+
+<h2>怎么测的</h2>
+<p>时间是 12-18 下午，15:44 到 15:45 之间，人在图书馆，机器还是那台拯救者。脚本叫 <code>exit_probe.py</code>，Python 3.13.17，纯标准库，118 行。它只干三件事：发只读的 GET 请求问几个公开的 IP 查询站、跑几条 <code>nslookup</code>、读一读本机的时区和语言设置。不改任何系统设置，不登录，不对外发任何内容。</p>
+<p>三轮是这样切的：</p>
+<ul>
+<li><b>② yxms（平时挂着的）</b>：15:44:06–15:44:22，脚本显式走本机的 <code>http://127.0.0.1:7890</code>。</li>
+<li><b>① 直连 direct</b>：15:44:38–15:44:42，脚本里用 <code>ProxyHandler({})</code> 显式禁用代理、忽略环境变量，直接连。</li>
+<li><b>③ 机场 HKT 1</b>：15:45:00–15:45:04，还是走本机 7890，只是把电脑上的出口开关临时切到机场的香港 HKT 1 节点。</li>
+</ul>
+<p>测之前和测完之后，电脑都是默认的 yxms；中途只临时切了 direct 和 HKT 1，收尾已经恢复，还专门又访问了一次 GitHub 确认是 200。每轮问的站是：<code>ipinfo.io/json</code>、<code>ip-api.com/json</code>、Cloudflare 的 <code>/cdn-cgi/trace</code>、<code>api.ipify.org</code>、<code>ifconfig.co/json</code>、<code>ipwho.is</code>，外加几条 nslookup。</p>
+<p class="note">说句实在话：<code>exit_probe.py</code> 不是我一个字一个字手敲的，是开着 dsh 接 deepseek，一边查各站返回的字段格式一边让它跑、报错了再改，一起 vibe coding 折腾出来的。要抓哪几个字段、哪几张表放一起对照，是我自己盯的。</p>
+
+<h2>三组出口，一张表先摆下</h2>
+<p>表里每一格都是原始返回值里抄出来的，没做换算。“本机”那几行三轮逐字一致，所以合在一列里说。</p>
+<div class="tw soft">
+<table>
+<thead><tr><th>看到的字段</th><th>① 直连 direct</th><th>② yxms</th><th>③ 机场 HKT 1</th></tr></thead>
+<tbody>
+<tr><td>ipinfo.io 的出口 IP</td><td>124.243.154.143</td><td>159.26.115.170</td><td>218.250.116.230</td></tr>
+<tr><td>ipinfo.io 说的归属 / ASN</td><td>新加坡，AS136907 HUAWEI CLOUDS；hostname 是 <code>ecs-124-243-154-143.compute.hwclouds-dns.com</code></td><td>新加坡，AS208172 Proton AG，没有 hostname</td><td>香港，AS4760 HKT Limited；hostname 是 <code>n218250116230.netvigator.com</code></td></tr>
+<tr><td>ip-api.com 的出口 IP</td><td>124.243.154.141（和上面同一段 /24）</td><td>59.64.129.89</td><td>218.250.116.230</td></tr>
+<tr><td>ip-api.com 说的归属</td><td>Singapore；isp Huawei International PTE. LTD；AS136907 HUAWEI CLOUDS</td><td>中国北京 Beijing；isp BUPT；AS4538 China Education and Research Network Center（CERNET）</td><td>Hong Kong，Central and Western / Central；isp Pccw IMS，org PCCW Limited；AS4760 HKT Limited</td></tr>
+<tr><td>Cloudflare trace</td><td>ip 124.243.154.192；loc SG；colo SIN</td><td>ip 59.64.129.89；loc CN；colo HKG</td><td>ip 218.250.116.230；loc HK；colo HKG</td></tr>
+<tr><td>其余三个站看到的 IP</td><td>ipify 124.243.154.167；ifconfig.co 124.243.154.189；ipwho.is 124.243.154.147，都标 SG</td><td>ipify 报 TLS <code>UNEXPECTED_EOF_WHILE_READING</code>；ifconfig.co 59.64.129.89（China）；ipwho.is 59.64.129.89（Beijing，AS4538 CERNET）</td><td>ipify、ifconfig.co、ipwho.is 全是 218.250.116.230（HK，HKT / PCCW）</td></tr>
+<tr><td>IP 那一侧说的时区</td><td>Asia/Singapore，+8</td><td>分站：ipinfo 说 Asia/Singapore；ip-api、ifconfig.co、ipwho.is 说 Asia/Shanghai，都是 +8</td><td>Asia/Hong_Kong，+8</td></tr>
+<tr><td>本机系统时区（三轮逐字一致）</td><td colspan="3">now_local 带 <code>+08:00</code>；tzname「中国标准时间」；utcoffset +0800；time.timezone = -28800</td></tr>
+<tr><td>本机语言 / 区域（三轮逐字一致）</td><td colspan="3">locale <code>('Chinese (Simplified)_China','936')</code>，编码 cp936，LANG 没设；注册表 LocaleName=zh-CN；PowerShell CurrentCulture zh-CN / SystemLocale zh-CN</td></tr>
+<tr><td>Edge 浏览器自己报的（三轮逐字一致）</td><td colspan="3">navigator.language = zh-CN；navigator.languages = [zh-CN, en, en-GB, en-US]；Intl 的 timeZone = Asia/Shanghai，locale = zh-CN</td></tr>
+<tr><td>DNS whoami A 记录（单点，会抖）</td><td>104.22.225.72，ip-api 标 Cloudflare WARP，SG</td><td>172.217.44.220，ip-api 标 Google Public DNS (sin)，SG</td><td>104.22.225.72，Cloudflare WARP，SG</td></tr>
+<tr><td>Cloudflare trace 的 warp 字段</td><td>off</td><td>off</td><td>off</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>直连：我以为是沙河校园网，结果出口在华为云新加坡</h2>
+<p>“直连”那一轮最反直觉。脚本把代理显式关掉以后，六个站一致看到的是 <code>124.243.154.0/24</code> 里的地址，AS136907 HUAWEI CLOUDS，新加坡。只是云的出口池末段在轮换：ipinfo 看到 .143、ip-api 看到 .141、trace 看到 .192、ipify 看到 .167、ifconfig.co 看到 .189、ipwho.is 看到 .147。ipinfo 给的 hostname 是 <code>ecs-…compute.hwclouds-dns.com</code>，一看就是台云主机。</p>
+<p>所以就算关了代理，我也不是从北京直接出去的。跨站的国家、城市、ASN 全部对得上，属于三组里出口这一层最干净的一组。DNS 那边看到的递归解析器也都在新加坡，和出口同地。</p>
+<p>但本机这一侧对不上：出口 IP 被标成 Asia/Singapore，我电脑里还是「中国标准时间」，浏览器 Intl 报 Asia/Shanghai，语言 zh-CN。好在新加坡也是 UTC+8，偏移都是 +0800，光看数字看不出任何毛病，只有时区名字露了馅。我自己的理解是：一台新加坡的出口机器上，坐着台把区域设成中国大陆的电脑。</p>
+
+<h2>yxms：同一套系统代理，不同网站看到两个地方</h2>
+<p>平时挂着的 yxms 就有意思了。同一个脚本、同一个 <code>127.0.0.1:7890</code>，问不同域名，答案分成两拨：</p>
+<ul>
+<li><b>ipinfo.io</b> 看到的是 159.26.115.170，AS208172 Proton AG，新加坡，时区 Asia/Singapore。</li>
+<li><b>ip-api、Cloudflare trace、ifconfig.co、ipwho.is</b> 看到的却是 59.64.129.89。ip-api 写得最细：country China、regionName Beijing、city Beijing、zip 100000、isp <b>BUPT</b>、as AS4538 China Education and Research Network Center；trace 里 loc CN、colo HKG；ipwho.is 的域名是 cernet.edu.cn。</li>
+<li><b>ipify</b> 走代理直接没通，报 TLS <code>UNEXPECTED_EOF_WHILE_READING</code>。</li>
+</ul>
+<p>也就是说，同一套系统代理设置下，ipinfo 那一路从海外 Proton 的新加坡出去，其余大多数站看到的是北京教育网 CERNET。只看一次结果就下结论，很容易误判。至于 Clash 的规则是怎么分流才这样的，我没去翻配置，只记下我看到的这个现象。</p>
+<p>自洽性也要分视角说：对看到北京 CERNET 的那些站来说，出口中国、ip-api 的 Asia/Shanghai、本机的中国标准时间、zh-CN，是互相搭得上的；可同样的本机配置，在 ipinfo 的视角里就变成“新加坡的 IP 配着中国大陆的时区和语言”。同一台电脑，两拨网站，两套说法。</p>
+
+<h2>机场 HKT 1：最像穿帮的那一组</h2>
+<p>把出口临时切到机场的香港 HKT 1 节点以后，六个站前所未有地齐：全是 <b>218.250.116.230</b>，香港，AS4760 HKT Limited。ipinfo 给的 hostname 是 <code>n218250116230.netvigator.com</code>；ip-api 说是 isp Pccw IMS、org PCCW Limited、邮编 96521；ipwho.is 写 org 是 Hong Kong Telecommunications HKT Limited Mass Internet，域名 netvigator.com。ipify、ifconfig.co 也都没再换地址。</p>
+<p>从 ASN 和 hostname 看，这是香港住宅宽带那一类的段。但网站眼里的“香港用户”和我这台机器实际报出来的东西差了一截：IP 侧时区是 Asia/Hong_Kong，我这边系统 tzname 还是「中国标准时间」、utcoffset +0800；注册表 LocaleName 是 zh-CN，locale 是 936；Edge 的 navigator.language 是 zh-CN，Intl 的 timeZone 是 Asia/Shanghai。</p>
+<p>说白了，时区偏移还是 +8，跟香港凑巧一样，数字上看不出破绽；可时区 ID / 名字和语言（zh-CN，而不是 zh-HK 或繁体那一路）都没跟着出口走。三轮里它的“穿帮感”最强。不过得说清楚：这只是我这台电脑从来没为中国香港改过区域设置，只说明字段没对齐，不代表网站真的会拿这个来拦谁，也不代表别人家的机场节点都这样。</p>
+
+<h2>DNS：三组里始终没跟出口一起走的那一项</h2>
+<p>先看本机配置。三轮里系统 DNS 都一样：网卡「以太网 2」只有一个 DNS 服务器 10.0.2.3，<code>nslookup</code> 显示的 Server 也是它。nslookup 问的是系统解析器，不吃 HTTP 代理那一套。</p>
+<p>想知道“是谁在替我查”，常用的办法是问几个 whoami 域名。结果单点真的会抖：</p>
+<ul>
+<li><b>whoami.akamai.net 的 A 记录</b>：direct 和 HKT 1 两轮拿到 104.22.225.72（ip-api 标它是 Cloudflare WARP，SG，AS13335）；yxms 那轮拿到 172.217.44.220（Google Public DNS (sin)，SG）。测完 15:45:47 在 yxms 下又连查 5 次 A，全是 104.22.225.72；15:42 第一次试跑还见过 162.158.92.38（Cloudflare WARP SG）。同一轮里换个时间问，答案就可能换一个。</li>
+<li><b>whoami.ds.akahelp.net 的 TXT</b>：三轮都稳定返回 ip=190.92.192.73、ns=162.158.188.40、ecs=190.92.192.0/24/24。ip-api 说 190.92.192.73 是 Huawei International PTE. LTD.（AS136907 HUAWEI CLOUDS，SG），162.158.188.40 是 Cloudflare WARP（SG）。</li>
+<li><b>o-o.myaddr.l.google.com 的 TXT</b>（指定问 ns1.google.com）：direct 和 HKT 1 返回 “172.217.32.158” 和 “edns0-client-subnet 114.119.180.0/24”；yxms 返回的是 IPv6 “2400:cb00:497:1024::a29e:a90b”（Cloudflare WARP，SG）。</li>
+</ul>
+<p>所以 DNS 这边不能看单个 IP，要看集合：这一下午见到的解析器出口全是新加坡的云或 CDN——Cloudflare WARP、Google Public DNS 的 sin 节点、华为云新加坡。整个过程里没出现过北京电信、联通、移动或者 CERNET 的运营商 DNS，也没冒出过 10.0.2.3 以外的本机配置。</p>
+<p>拿集合跟出口比：direct 出口在新加坡，DNS 也在新加坡，同地，算对得上；yxms 那批站看到的是北京 CERNET，DNS 却还在新加坡；HKT 1 出口是香港住宅宽带，DNS 也还是新加坡的云。后两组的 DNS 都没随出口走，而且不是“漏回了本地运营商”，是“漏到了新加坡的云”。</p>
+<p>还有两个容易误读的地方。第一，trace 里三轮 warp 全是 off，那是 Cloudflare 对 HTTP 出口的观察，不代表 DNS 这条路径没用上 Cloudflare WARP 的段，两件事不矛盾。第二，nslookup 只量到了系统解析器；走 HTTP 代理时，浏览器实际是让代理端帮忙解析域名的，那部分这次没测到，不敢乱说。</p>
+
+<h2>哪些自洽，哪些在打架</h2>
+<p>把三组放在一起打分，只按“网站看到的”和“本机自己报的”能不能对上：</p>
+<div class="tw soft">
+<table>
+<thead><tr><th>对一对</th><th>① 直连 direct</th><th>② yxms</th><th>③ 机场 HKT 1</th></tr></thead>
+<tbody>
+<tr><td>出口 IP / 归属 / ASN 跨站一致吗</td><td class="y">对得上：全是 124.243.154.0/24 华为云新加坡</td><td class="n">打架：ipinfo 看是 Proton 新加坡，其余站看是北京 BUPT/CERNET</td><td class="y">对得上：全是 218.250.116.230，香港 HKT</td></tr>
+<tr><td>IP 侧时区 vs 本机时区偏移</td><td class="y">都是 +8，数字对得上</td><td class="y">都是 +8（分站的说法另算）</td><td class="y">都是 +8，数字对得上</td></tr>
+<tr><td>时区名 / 浏览器 Intl vs 出口所在地</td><td class="n">对不上：本机是中国标准时间、Asia/Shanghai，出口是新加坡</td><td class="h">一半一半：对看北京的那批站算自洽；对 ipinfo 那一路就变成 SG 的 IP 配大陆时区</td><td class="n">对不上：本机仍是中国标准时间、Asia/Shanghai，出口在香港</td></tr>
+<tr><td>系统语言 / 区域 zh-CN</td><td class="h">不太搭：出口 SG，仍是大陆 Windows 默认的 zh-CN</td><td class="y">对北京视角自洽</td><td class="n">对不上：出口 HK，仍 zh-CN，没跟着变 zh-HK 或繁体</td></tr>
+<tr><td>DNS 出口跟着出口走了吗</td><td class="y">跟了：都在新加坡</td><td class="n">没跟：出口北京，DNS 在新加坡的云</td><td class="n">没跟：出口香港，DNS 在新加坡的云</td></tr>
+</tbody>
+</table>
+</div>
+<p>按我自己的粗排，从最容易看出来到最不容易看出来：出口 IP 的国别 / ASN 这一层最实在（直连、HKT 1 各自站内一致，yxms 跨站就不一致）；然后是时区偏移，三组全 +0800，碰巧把时区名的矛盾盖住了；再往上是时区 ID 和浏览器的 Intl，HKT 1 和 direct 都对不上；再是系统语言 zh-CN，只有 yxms 里看 CERNET 北京的那批站配得上；最底下是 DNS 解析器出口，三组里两组没跟着走。而脚本能稳定抓到的，其实只有出口 IP、归属、时区、语言和 DNS 配置这些面上的字段。</p>
+
+<h2>两句实话和收尾</h2>
+<p>第一，这只是<strong>一台机器、一个下午、每轮基本一次</strong>的实测，样本少得不好意思叫统计。GeoIP 库之间有差异：direct 那轮 ipinfo 说 region 是 Singapore，ip-api 却说 regionName 是 North West；同一轮不同站看到的出口 IP 末段也不一样。那多半是云出口池在轮换，不是谁报错了。DNS whoami 这种单点更会抖，只能多问几次取集合。换个网络环境、换个时间，数字肯定变。</p>
+<p>第二，trace 里三轮都是 tls TLSv1.3、kex X25519MLKEM768，那是 Python 用的 OpenSSL 栈报出来的；先前手工用 curl.exe（走 Windows 的 Schannel）试同一个站显示的是 TLSv1.2。这是客户端栈差异，不是线路差异，拿这个当证据会闹笑话。WebRTC、TLS 指纹之类更复杂的东西这次都没碰。</p>
+<p>回到最开始的疑问：在这台拯救者这一次实测里，<strong>没有一组出口是处处自洽的</strong>。直连出口本来就是新加坡的云，只是 +8 的偏移把时区名盖住了；yxms 跨站就能问出两个地方；机场 HKT 1 的 IP 最像香港住宅用户，可系统时区名和语言都没跟过去；DNS 则三组都没随出口动。这只是我自己机器上字段的对应情况记录，<b>不是什么万能检测，也不是教你防封</b>——网站到底怎么判断，我既不知道，也测不出来。</p>
+<p>收尾状态：实验结束已经切回 yxms（本机 7890），新开终端里代理环境变量都回来了，再访问 GitHub 是 200。原始输出和脚本都在本地拯救者上，没上传也没开源。</p>
+<p class="note">原始记录是实验目录里的 <code>round_direct.json</code>、<code>round_yxms.json</code>、<code>round_hkt1.json</code> 和 <code>dns_whoami_repeat.txt</code>，和 <code>exit_probe.py</code> 放在一起，就当昨天下午的练手小作业。</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="/notes/">回目录</a></footer>
+</body>
+</html>
