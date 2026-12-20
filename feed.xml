@@ -6,9 +6,22 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Sat, 19 Dec 2026 22:40:00 +0800</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 14:20:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>校园乐跑截止这天：冷风里一圈一圈凑够的里程</title>
+      <link>https://bigfatdog2026.github.io/notes/life/lepao-final-sprint.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/life/lepao-final-sprint.html</guid>
+      <pubDate>Sun, 20 Dec 2026 14:20:00 +0800</pubDate>
+      <description>校园乐跑今晚截止，男生这学期要凑满一百公里。一个不算能跑的大一男生，在零下的北京晚上戴着手套绕操场，一圈圈把里程凑够的流水账。</description>
+      <category>校园乐跑</category>
+      <category>智慧体育</category>
+      <category>操场</category>
+      <category>冬天跑步</category>
+      <category>大一生活</category>
+      <category>流水账</category>
+    </item>
     <item>
       <title>同一台拯救者三个出口：直连、yxms、机场 HKT 1，IP、时区、语言谁跟谁对得上</title>
       <link>https://bigfatdog2026.github.io/notes/programming/exit-consistency.html</link>
