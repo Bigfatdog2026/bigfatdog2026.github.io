@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关于我 · 大肥狗的小破站</title>
+<meta name="description" content="关于大肥狗：北邮沙河校区大一，计算机相关专业。座右铭「先跑起来，再谈优雅。」在学 C 语言的数组与指针，啃线代和数分，每天在力扣中国站打卡每日一题，刚开通 Codeforces 账号 bigfatdog2026。">
+<meta name="theme-color" content="#15181d">
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://bigfatdog2026.github.io/about.html">
+<!-- 与首页同一份公共样式：/assets/site.css；下面只放关于页自己的排版 -->
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+/* 关于页专属：顶部小导航 / 自述卡片 / 座右铭 / 爱好标签（深色主题基础层见 /assets/site.css） */
+.wrap{max-width:780px;padding-top:38px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 34px}
+.nav a{display:inline-block;padding:5px 15px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+  color:var(--dim);font-size:13.5px;line-height:1.7;text-decoration:none;transition:border-color .15s,color .15s,background .15s}
+.nav a:hover,.nav a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.nav a[aria-current="page"]{border-color:var(--accent);color:var(--accent);background:rgba(255,180,84,.08)}
+h1{font-size:38px;margin:0 0 12px}
+.lead{max-width:640px;margin:0 0 8px}
+/* 座右铭：沿用全站 blockquote 的暖色竖线，字放大一点 */
+.motto{margin:28px 0 6px;padding:16px 22px 15px}
+.motto .q{margin:0;font-family:var(--font-serif);font-size:23px;font-weight:700;color:#ffd9a0;letter-spacing:.5px;line-height:1.6}
+.motto .note-line{margin:6px 0 0;font-size:14.5px;color:var(--dim)}
+/* 在折腾的事：左列小标题 + 右列一句话，窄屏自动上下排 */
+.rows{list-style:none;margin:16px 0 0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rows li{display:grid;grid-template-columns:152px 1fr;gap:4px 16px;align-items:baseline;margin:0;padding:13px 18px}
+.rows li+li{border-top:1px solid var(--line)}
+.rows .k{color:var(--accent);font-size:14px;letter-spacing:.5px;font-weight:600}
+.rows .v{color:#d6dbe3;font-size:15.5px;line-height:1.8}
+.rows .v a{overflow-wrap:anywhere}
+/* 爱好：两列小卡片 */
+.likes{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.likes li{margin:0;padding:14px 18px 13px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.likes b{display:block;font-size:15px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.likes span{display:block;color:var(--dim);font-size:14.5px;line-height:1.8}
+/* 站内作品卡片：和首页 .grid/.card 同一套长相 */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
+  text-decoration:none;color:inherit;transition:border-color .15s,background .15s,transform .15s}
+.card:hover,.card:focus-visible{background:var(--card2);border-color:var(--accent);transform:translateY(-2px);outline:none}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:600;color:var(--ink)}
+.card p{margin:0;color:var(--dim);font-size:14.5px;line-height:1.8}
+.card .tag{display:inline-block;margin-top:12px;font-size:12px;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+@media(max-width:560px){
+  .wrap{padding-top:26px}
+  h1{font-size:30px}
+  .nav{margin-bottom:26px}
+  .motto{padding:14px 16px}
+  .motto .q{font-size:20px}
+  .rows li{grid-template-columns:1fr;gap:0;padding:12px 15px}
+  .likes{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.nav a,.card{transition:none}.card:hover,.card:focus-visible{transform:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<nav class="nav" aria-label="站点导航">
+  <a href="./">首页</a>
+  <a href="notes/">随笔</a>
+  <a href="about.html" aria-current="page">关于</a>
+</nav>
+
+<p class="kicker">关 于 · ABOUT ME</p>
+<h1>关于我</h1>
+<p class="lead">网名大肥狗，北邮沙河校区大一，计算机相关专业。白天上课，晚上瞎折腾，这个小破站就是我的自留地。</p>
+
+<blockquote class="motto">
+  <p class="q">「先跑起来，再谈优雅。」</p>
+  <p class="note-line">给自个儿定的规矩：题先让它能跑通、结果对了，再回头琢磨怎么写得好看。</p>
+</blockquote>
+
+<h2 id="now">现在在折腾</h2>
+<ul class="rows">
+  <li><span class="k">C 语言</span><span class="v">计导课刚学到数组和指针，还在边写边翻书的阶段。</span></li>
+  <li><span class="k">线代 · 数分</span><span class="v">线代和数分都在啃，课后题一道道慢慢磨。</span></li>
+  <li><span class="k">力扣中国</span><span class="v">每天打卡一道每日一题，账号 <a href="https://leetcode.cn/u/bigfatdog2026/" target="_blank" rel="noopener">bigfatdog2026</a>。</span></li>
+  <li><span class="k">Codeforces</span><span class="v">刚开通账号 <a href="https://codeforces.com/profile/bigfatdog2026" target="_blank" rel="noopener">bigfatdog2026</a>，新手上路。</span></li>
+</ul>
+
+<h2 id="hobbies">课余爱好</h2>
+<ul class="likes">
+  <li><b>听老歌</b><span>周杰伦《晴天》常单曲循环；也听披头士的《Abbey Road》、RADWIMPS、花谱。</span></li>
+  <li><b>CS2</b><span>偶尔被室友拉去打两把。</span></li>
+  <li><b>小丑牌</b><span>睡前搓两把。</span></li>
+  <li><b>b 站</b><span>没事的时候翻一翻。</span></li>
+</ul>
+
+<h2 id="site">这个站里有什么</h2>
+<p>都是纯静态的 HTML/CSS/JS，没框架、没后端，也没挂任何统计脚本，托管在 GitHub Pages 上。想玩哪个直接点进去，也可以把单个 html 文件存下来离线打开。</p>
+<div class="grid">
+  <a class="card" href="notes/">
+    <h3>随笔</h3>
+    <p>课上、宿舍里、食堂排队时鼓捣出来的记录，攒够一点就写一篇，目前 11 篇。</p>
+    <span class="tag">/notes/</span>
+  </a>
+  <a class="card" href="wheel/">
+    <h3>北邮沙河干饭转盘</h3>
+    <p>剔除教工三楼版。转一转，今晚吃啥不纠结，分月初富裕版和月底吃土版两套池子。</p>
+    <span class="tag">/wheel/</span>
+  </a>
+  <a class="card" href="grandpa/">
+    <h3>沙河老周唠计算机</h3>
+    <p>一个不调用任何大模型的老爷爷直播体生成器，纯词表往外冒段子，三种味儿可换。</p>
+    <span class="tag">/grandpa/</span>
+  </a>
+  <a class="card" href="llm101/">
+    <h3>一个模型是怎么被喂大的</h3>
+    <p>用大白话讲大模型从预训练、中训练、后训练到 OPD 蒸馏、模型合并的流程，不摆公式。</p>
+    <span class="tag">/llm101/</span>
+  </a>
+  <a class="card" href="switch.html">
+    <h3>Switch 游戏推荐转盘</h3>
+    <p>二十款真 Switch 游戏，按类型标签筛一筛，转一下随机拍板，同一款不会连着中两次。</p>
+    <span class="tag">/switch.html</span>
+  </a>
+</div>
+
+<h2 id="contact">联系我</h2>
+<p>想交流、问问题，或者想换友链，都欢迎直接来 GitHub 找我：<a href="https://github.com/Bigfatdog2026" target="_blank" rel="noopener">github.com/Bigfatdog2026</a>。友链都挂在<a href="index.html#friends">首页底部</a>。</p>
+</main>
+<footer>北邮沙河 · 大肥狗 · 这个小破站托管在 GitHub Pages 上 · <a href="./">回首页</a> · <a href="notes/">随笔目录</a></footer>
+</body>
+</html>

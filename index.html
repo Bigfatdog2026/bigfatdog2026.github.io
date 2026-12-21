@@ -40,6 +40,11 @@ footer{max-width:880px;margin:56px auto 0;padding:20px 20px 60px;border-top:1px 
 .ico:hover,.ico:focus-visible{color:var(--accent);border-color:var(--accent);background:var(--card2);transform:translateY(-1px);outline:none}
 @media(max-width:520px){.topbar{gap:8px}.ico{width:40px;height:40px}}
 .friends-lead{color:var(--dim);font-size:14px;margin:-4px 2px 14px;max-width:640px}
+/* 顶部文字导航（首页 / 随笔 / 关于）：深色小药丸，配色跟全站一致 */
+.mainnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.mainnav a{display:inline-block;padding:5px 15px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--dim);font-size:13.5px;line-height:1.7;text-decoration:none;transition:border-color .15s,color .15s,background .15s}
+.mainnav a:hover,.mainnav a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.mainnav a[aria-current="page"]{border-color:var(--accent);color:var(--accent)}
 @media(max-width:520px){h1{font-size:29px}.wrap{padding-top:44px}}
 </style>
 </head>
@@ -52,6 +57,11 @@ footer{max-width:880px;margin:56px auto 0;padding:20px 20px 60px;border-top:1px 
 <a class="ico ico-txt" href="https://www.luogu.com.cn/user/2435823" target="_blank" rel="noopener"><svg role="img" viewBox="0 0 24 24" width="24" height="24"><title>洛谷 · Bigfatdog2026（UID 2435823）</title><text x="12" y="12.6" text-anchor="middle" dominant-baseline="central" font-family="&#39;Microsoft YaHei&#39;,&#39;PingFang SC&#39;,&#39;Noto Sans SC&#39;,sans-serif" font-size="15.5" font-weight="700" fill="currentColor">洛</text></svg></a>
 <a class="ico" href="https://leetcode.cn/u/bigfatdog2026/" target="_blank" rel="noopener"><svg role="img" viewBox="0 0 24 24" width="24" height="24"><title>力扣 LeetCode 中国站 · bigfatdog2026</title><path fill="currentColor" d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg></a>
 </header>
+<nav class="mainnav" aria-label="站点导航">
+  <a href="./" aria-current="page">首页</a>
+  <a href="notes/">随笔</a>
+  <a href="about.html">关于</a>
+</nav>
 <p class="kicker">北 邮 沙 河</p>
 <h1>大肥狗的小破站</h1>
 <p class="lead">北邮沙河计院大一，白天上课，晚上瞎折腾。下面几件小东西都已经上线了。转盘、唠嗑机这些能玩的，每件就一个 html 文件，没后端、也没挂统计代码。想玩直接点卡片在线打开——这得联网，因为页面是挂在 GitHub Pages 上的；把那个 html 文件下载到自己电脑上，双击就能玩，那时候断网也行。</p>
@@ -130,6 +140,6 @@ footer{max-width:880px;margin:56px auto 0;padding:20px 20px 60px;border-top:1px 
   </a>
 </div>
 </main>
-<footer>北邮沙河 大肥狗 的折腾页</footer>
+<footer>北邮沙河 大肥狗 的折腾页 · <a href="about.html">关于</a></footer>
 </body>
 </html>
