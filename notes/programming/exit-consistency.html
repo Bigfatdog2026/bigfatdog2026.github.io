@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>同一台拯救者三个出口：直连、yxms、机场 HKT 1，IP、时区、语言谁跟谁对得上 · 大肥狗的小破站</title>
-<meta name="description" content="在拯救者上写了个一百多行的纯标准库小脚本，把出口切成直连、平时挂的 yxms、机场香港 HKT 1 三组，各问了一圈网站：直连出口其实是华为云新加坡；yxms 下 ipinfo 看到 Proton 新加坡、其余站点却看到北京 BUPT/CERNET；机场 HKT 1 是香港住宅宽带 IP，可本机时区名、语言、DNS 都没跟过去。只记这台机器这次实测的字段对应，不吹万能检测。">
-<meta name="keywords" content="出口一致性,代理,GeoIP,时区,ASN,DNS,whoami,nslookup,小实验">
+<meta name="description" content="纯标准库小脚本把拯救者出口切成直连、yxms、机场 HKT 1 各问一圈：直连其实是华为云新加坡；yxms 下 ipinfo 看是 Proton 新加坡、其余站看是北京 BUPT/CERNET；HKT 1 是香港住宅 IP，可时区名、语言、DNS 都没跟过去。12-21 晚又用 Chrome 独立 profile 覆盖时区语言补测七轮：香港出口配香港时区、zh-HK 基本对齐，硬配东京差一小时。">
+<meta name="keywords" content="出口一致性,代理,GeoIP,时区,ASN,DNS,whoami,nslookup,指纹浏览器,Chrome,DevTools,Intl,Accept-Language,Client Hints,小实验">
 <link rel="canonical" href="https://bigfatdog2026.github.io/notes/programming/exit-consistency.html">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/notes.css">
@@ -120,6 +120,64 @@
 <p>回到最开始的疑问：在这台拯救者这一次实测里，<strong>没有一组出口是处处自洽的</strong>。直连出口本来就是新加坡的云，只是 +8 的偏移把时区名盖住了；yxms 跨站就能问出两个地方；机场 HKT 1 的 IP 最像香港住宅用户，可系统时区名和语言都没跟过去；DNS 则三组都没随出口动。这只是我自己机器上字段的对应情况记录，<b>不是什么万能检测，也不是教你防封</b>——网站到底怎么判断，我既不知道，也测不出来。</p>
 <p>收尾状态：实验结束已经切回 yxms（本机 7890），新开终端里代理环境变量都回来了，再访问 GitHub 是 200。原始输出和脚本都在本地拯救者上，没上传也没开源。</p>
 <p class="note">原始记录是实验目录里的 <code>round_direct.json</code>、<code>round_yxms.json</code>、<code>round_hkt1.json</code> 和 <code>dns_whoami_repeat.txt</code>，和 <code>exit_probe.py</code> 放在一起，就当昨天下午的练手小作业。</p>
+<h2>补记 · 指纹浏览器再测一组：把时区语言改成当地，就对得上了吗？</h2>
+<p>上一篇发出去两天，我心里一直惦记着一件事：上次量的是 Edge 的日常状态，浏览器自己报的 zh-CN、Asia/Shanghai 动都没动过。可要是有人用那种能改时区、改语言的“指纹浏览器”，让浏览器这边主动去迁就出口，是不是就处处对得上了？12-21 晚上回寝室，我本来想装一个现成的试试，翻了下开始菜单和安装列表，这台拯救者上压根没有 AdsPower、BitBrowser 那类商业指纹浏览器，装着的就是 Chrome 159 和 Edge 两个。于是退而求其次：Chrome 本来就是装着的，我给它开了一个全新的独立用户目录，起无头模式，再用 DevTools 协议临时覆盖浏览器报出去的时区、locale 和 Accept-Language，自己凑一个“人设”。所以这一节严格说是<strong>Chrome 独立 profile + DevTools 覆盖模拟的指纹浏览器</strong>，不是真买了一款指纹浏览器来测，先把话说在前头。</p>
+
+<p>时间是 21:33 到 21:36，一共七轮；21:41 到 21:42 又复跑了其中三轮核对，前后十分钟不到。每轮都用新的空 profile，走本机 <code>http://127.0.0.1:7890</code> 的代理，依次用浏览器打开 <code>ipinfo.io/json</code>、<code>ip-api.com/json</code>、Cloudflare 的 <code>/cdn-cgi/trace</code>、<code>httpbin.org/headers</code> 和 <code>browserleaks.com/ip</code>：前四个 IP 站看出口和归属，httpbin 看服务器实际收到的请求头，BrowserLeaks 看它眼里的 IP 归属；再用 DevTools 的 <code>Runtime.evaluate</code> 在页面里读 <code>navigator.language</code>、<code>navigator.languages</code>、<code>Intl.DateTimeFormat().resolvedOptions()</code>、<code>Date</code> 的时区偏移和 <code>toString()</code>。全程只发只读 GET，不登录，不改 Windows 的系统时区、语言和注册表；只临时切了代理节点，测完已经切回 yxms。覆盖能生效的范围也就是这个浏览器上下文里 JS 和请求头看到的值，别的什么都没动。</p>
+
+<div class="tw soft">
+<table>
+<thead><tr><th>轮次</th><th>走的出口节点</th><th>给浏览器覆盖的人设：时区 / Accept-Language / locale</th><th>ipinfo.io 看到的出口</th><th>ip-api、Cloudflare、BrowserLeaks 看到的出口</th></tr></thead>
+<tbody>
+<tr><td>默认（不改）</td><td>yxms</td><td>不覆盖</td><td>159.26.115.170，新加坡，AS208172 Proton AG，时区 Asia/Singapore</td><td>三家全是 59.64.129.89，中国北京，BUPT / CERNET AS4538，时区 Asia/Shanghai</td></tr>
+<tr><td>香港对齐</td><td>机场 HKT 1</td><td>Asia/Hong_Kong / zh-HK,zh,en / zh-HK</td><td rowspan="3">218.250.116.230，香港，AS4760 HKT Limited（hostname <code>n218250116230.netvigator.com</code>），时区 Asia/Hong_Kong</td><td rowspan="3">三家全是同一个 218.250.116.230：ip-api 说是 Hong Kong、Central and Western / Central、Pccw IMS / PCCW Limited、AS4760，时区 Asia/Hong_Kong，offset +28800；Cloudflare trace 是 loc HK、colo HKG；BrowserLeaks 说是 Hong Kong / Central、ISP Pccw IMS、Organization PCCW Limited、时区 Asia/Hong_Kong (HKT)</td></tr>
+<tr><td>香港 + 英文</td><td>机场 HKT 1</td><td>Asia/Hong_Kong / en-US,en / en-US</td></tr>
+<tr><td>香港出口 + 东京人设</td><td>机场 HKT 1</td><td>Asia/Tokyo / ja-JP,ja,en / ja-JP</td></tr>
+<tr><td>美国 + 洛杉矶</td><td>机场 United States (Edge) 1</td><td>America/Los_Angeles / en-US,en / en-US</td><td rowspan="2">156.229.165.48，Los Angeles / California，US，AS213169 Catixs Ltd，时区 America/Los_Angeles</td><td rowspan="2">三家全是同一个 156.229.165.48：ip-api 说是 United States / California / Los Angeles，isp Catixs Ltd，org Akile LTD，AS213169，时区 America/Los_Angeles，offset -28800；Cloudflare trace 是 loc US、colo LAX；BrowserLeaks 说是 Los Angeles / California、ISP Catixs Ltd、Organization Akile LTD、Network AS213169 Catixs Ltd (PERSO)、时区 America/Los_Angeles (PST)</td></tr>
+<tr><td>美国出口 + 纽约时区</td><td>机场 United States (Edge) 1</td><td>America/New_York / en-US,en / en-US</td></tr>
+<tr><td>yxms 出口 + 纽约人设</td><td>yxms</td><td>America/New_York / en-US,en / en-US</td><td>和前两轮 yxms 一样：159.26.115.170，新加坡，AS208172 Proton AG，时区 Asia/Singapore</td><td>三家全是 59.64.129.89，中国北京，BUPT / CERNET AS4538，时区 Asia/Shanghai</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>出口这半边先看结论：除了 yxms 下 ipinfo 自己唱反调（Proton 新加坡）之外，ip-api、Cloudflare trace、BrowserLeaks 三家在七轮里逐轮一致，HKT 1 全是香港那个 218.250.116.230，美国节点全是洛杉矶那个 156.229.165.48。机场节点名字叫“United States (Edge) 1”，落到地理上其实是洛杉矶，不是纽约——这点后面还要用到。</p>
+
+<p>再看浏览器这半边。右边两列是 httpbin 回显的请求头，和 JS 自己报的：</p>
+<div class="tw soft">
+<table>
+<thead><tr><th>轮次</th><th>JS：language / languages / Intl.locale</th><th>JS：Intl 时区 / Date 偏移</th><th>JS：Date.toString 尾巴</th><th>httpbin 回显的 Accept-Language</th><th>Sec-CH-UA 三件套</th></tr></thead>
+<tbody>
+<tr><td>默认（不改）</td><td>zh-CN / [zh-CN, zh] / zh-CN</td><td>Asia/Shanghai / GMT+0800</td><td><code>(中国标准时间)</code></td><td>zh-CN,zh;q=0.9</td><td>有</td></tr>
+<tr><td>香港对齐</td><td>zh-HK / [zh-HK, zh, en] / zh-HK</td><td>Asia/Hong_Kong / GMT+0800</td><td><code>(香港標準時間)</code></td><td>zh-HK,zh;q=0.9,en;q=0.8</td><td>没了</td></tr>
+<tr><td>香港 + 英文</td><td>en-US / [en-US, en] / en-US</td><td>Asia/Hong_Kong / GMT+0800</td><td><code>(Hong Kong Standard Time)</code></td><td>en-US,en;q=0.9</td><td>没了</td></tr>
+<tr><td>香港出口 + 东京人设</td><td>ja-JP / [ja-JP, ja, en] / ja-JP</td><td>Asia/Tokyo / GMT+0900</td><td><code>(日本標準時)</code></td><td>ja-JP,ja;q=0.9,en;q=0.8</td><td>没了</td></tr>
+<tr><td>美国 + 洛杉矶</td><td>en-US / [en-US, en] / en-US</td><td>America/Los_Angeles / GMT-0800</td><td><code>(Pacific Standard Time)</code></td><td>en-US,en;q=0.9</td><td>没了</td></tr>
+<tr><td>美国出口 + 纽约时区</td><td>en-US / [en-US, en] / en-US</td><td>America/New_York / GMT-0500</td><td><code>(Eastern Standard Time)</code></td><td>en-US,en;q=0.9</td><td>没了</td></tr>
+<tr><td>yxms 出口 + 纽约人设</td><td>en-US / [en-US, en] / en-US</td><td>America/New_York / GMT-0500</td><td><code>(Eastern Standard Time)</code></td><td>en-US,en;q=0.9</td><td>没了</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>七行一个个说太啰嗦，挑四轮对着看就够了。</p>
+
+<p><b>第一轮，什么都不改的默认状态。</b>新开的 Chrome 和上一篇里的 Edge 一个脾气：<code>navigator.language</code> 是 zh-CN，<code>navigator.languages</code> 是 <code>[zh-CN, zh]</code>（比 Edge 少了几项，Edge 报的是 <code>[zh-CN, en, en-GB, en-US]</code>），<code>Intl</code> 的时区 Asia/Shanghai、locale zh-CN，Date 偏移 +0800，<code>toString</code> 尾巴是「中国标准时间」，httpbin 收到的 Accept-Language 是 <code>zh-CN,zh;q=0.9</code>。可出口那边 ipinfo 看是 Proton 新加坡，另三家看是北京教育网——跟 12-18 那次一模一样，换了浏览器也没变。</p>
+
+<p><b>第二轮，香港对齐，也是七轮里最好看的一轮。</b>出口切到机场 HKT 1，再让 Chrome 报 Asia/Hong_Kong、zh-HK,zh,en、locale zh-HK。出口侧四家全指香港 218.250.116.230、AS4760 HKT Limited，ip-api 和 BrowserLeaks 给的时区都是 Asia/Hong_Kong；浏览器这边 <code>navigator.language</code> 变成 zh-HK，<code>navigator.languages</code> 是 <code>[zh-HK, zh, en]</code>，<code>Intl</code> 时区 Asia/Hong_Kong、locale zh-HK，Date 偏移 +0800，<code>toString</code> 尾巴变成繁体的「香港標準時間」，<code>toLocaleString</code> 从原来的 <code>2026/12/21 21:34:46</code> 变成 <code>21/12/2026 下午9:34:34</code>，小时制也从 24 小时的 h23 变成 12 小时的 h12；httpbin 回显的 Accept-Language 是 <code>zh-HK,zh;q=0.9,en;q=0.8</code>（我发给浏览器的纯列表是 zh-HK,zh,en，q 值是它自己补的）。<strong>出口、ASN、时区名、偏移 +8、语言、locale 这一轮全对得上</strong>，是我上次三组加固这次七轮里，面上这些字段最齐的一次。</p>
+
+<p><b>第三轮，把语言换成英文，时区仍钉在香港。</b>出口还是 HKT 1 那串。给 Chrome 设 Asia/Hong_Kong、en-US,en、locale en-US：时区还是 Asia/Hong_Kong、GMT+0800，可 <code>navigator.language</code> 成了 en-US，Date 尾巴成了 <code>Hong Kong Standard Time</code>，<code>toLocaleString</code> 成了 <code>12/21/2026, 9:34:50 PM</code>，2026-12-25 的星期显示也从「星期五」变成 <code>Friday, December 25, 2026</code>。香港的 IP 配英文界面算不算矛盾？我觉得不算硬伤，香港本来就有相当多用英文的人；它只是说明 locale 这一改，连日期顺序、上下午写法、星期的语言都会跟着整串变，不是只换了一个字符串。</p>
+
+<p><b>第四轮，故意找茬：香港出口配东京人设。</b>出口不动，还在 HKT 1；给 Chrome 设 Asia/Tokyo、ja-JP,ja,en、locale ja-JP。IP 那侧四家还是香港、Asia/Hong_Kong，BrowserLeaks 给的 Local Time 还是 <code>+0800</code>；可浏览器这边 <code>Intl</code> 报 Asia/Tokyo、locale ja-JP，Date 偏移变成 GMT+0900，<code>toString</code> 是 <code>22:35:00 GMT+0900 (日本標準時)</code>，离 IP 侧本地时间 21:35 差了整整一小时，星期的说法也成了「2026年12月25日金曜日」。<strong>这是摆明了的不自洽</strong>：一个号自称在东京，出口却在香港。顺便说一句，BrowserLeaks 的 IP 页那个 Local Time 是照 IP 库算的，不是 JS 报的，所以它还老老实实显示 +0800，别拿它当浏览器时区的证据。</p>
+
+<p><b>第五组，美国出口，两轮只差一个时区。</b>把出口切到机场的 United States (Edge) 1，人设设成洛杉矶：IP 侧四家一致，156.229.165.48、Los Angeles / California、AS213169 Catixs Ltd，时区 America/Los_Angeles、offset -28800；浏览器 <code>Intl</code> 也报 America/Los_Angeles，Date 偏移 GMT-0800，<code>toString</code> 是 <code>05:35:26 GMT-0800 (Pacific Standard Time)</code>，<code>navigator.language</code> 是 en-US，Accept-Language 是 <code>en-US,en;q=0.9</code>。十二月的洛杉矶正是标准时 PST，-8 对 -8，这轮也对齐了。可要是出口不变，只把浏览器时区改成 America/New_York，同一个出口 IP 还标着洛杉矶和 -28800，浏览器却报 America/New_York、GMT-0500、Eastern Standard Time，时间显示成 8:35。国家都是美国、语言都是 en-US，乍看挑不出毛病，细看就是「一个自称在纽约的浏览器，从一个洛杉矶的 IP 出去」，差了三个小时。BrowserLeaks 的 Local Time 也还停在 05:35 -0800，跟 JS 报的对不上。同一个国家也分时区，这点小聪明凑不齐。</p>
+
+<p><b>最后一轮，切回 yxms，人设还是纽约。</b>这下更热闹：ipinfo 看出口是 Proton 新加坡 159.26.115.170、时区 Asia/Singapore；ip-api、Cloudflare、BrowserLeaks 看是北京 59.64.129.89、时区 Asia/Shanghai；浏览器这边 <code>Intl</code> 报 America/New_York、GMT-0500、Eastern Standard Time，语言 en-US。三个地方各说各的。浏览器把语言和时区改成英文、纽约，一条也没救回出口本身的分歧。</p>
+
+<p>还有个没料到的副作用。第一轮什么都没覆盖的时候，httpbin 回显里能看到 <code>sec-ch-ua: "Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"</code>、<code>sec-ch-ua-mobile: ?0</code>、<code>sec-ch-ua-platform: "Windows"</code> 三个 Client Hints 头，跟当时浏览器自己报的 Chrome 159 对得上。可后面凡是我用 <code>Network.setUserAgentOverride</code> 去改 Accept-Language 的轮次，回显里这三个头全都不见了，只剩 UA 和 Accept-Language。我猜是我覆盖时只传了 UA 字符串和语言列表，没同时带 userAgentMetadata，Chrome 就把 Client Hints 省掉了（这是我猜的，没翻源码核实）。本意是把语言对上，结果顺手把另一处弄丢了，这算我自己这套土办法带来的副作用，不能算指纹浏览器的普遍规律。</p>
+
+<p>得老实交代的局限也列一列：这次改的只有浏览器 JS 眼里的时区 / locale 和请求里的 Accept-Language；UA 字符串压根没动，七轮全是 <code>HeadlessChrome/159.0.0.0</code>，里面明晃晃写着 Headless；命令行写了 <code>--window-size=1366,900</code>，可 JS 读出来的 <code>screen</code> 还是 800×600，<code>hardwareConcurrency</code> 是 8，<code>navigator.userAgentData.languages</code> 读出来是 null；WebRTC、Canvas、WebGL、字体、TLS 指纹这些更硬的东西一个都没测。真的商业指纹浏览器改的面比这多得多，我这个只能算个玩具版人设。为了确认不是手滑，21:41–21:42 我又用全新 profile 复跑了默认 yxms、HKT 1 香港对齐、美国 Edge 1 纽约时区这三轮，出口 IP、归属、时区、偏移、navigator.languages、Accept-Language 回显、Sec-CH-UA 在不在，都和前面逐项一致，只有时间戳、耗时和 Date.toString 的秒数在变。</p>
+
+<p>所以“指纹浏览器再测一组”量下来就两句话：<b>能改的那几个面上字段，改对了确实能和出口对齐</b>——香港出口配 Asia/Hong_Kong + zh-HK 那轮、洛杉矶出口配 America/Los_Angeles + en-US 那轮，在我量的范围里都是齐的；<b>可它是按人设硬凑出来的，一超出人设或者出口本身有分歧，立刻露馅</b>——香港出口配东京时区差一小时，洛杉矶出口配纽约时区差三小时，到了 yxms 这种 ipinfo 和别家各说各话的出口，浏览器怎么改都白搭。还是上一篇那句：这只是我自己机器上几个字段的对照记录，不是万能检测，更不是教谁防封，网站到底怎么结合这些信息判断，我不知道，也测不出来。</p>
+<p class="note">这一节的原始记录都在实验目录 <code>exit-probe/browser-round/</code> 下：探测脚本 <code>fingerprint_probe.py</code>、七轮加三轮复跑的 <code>fp_round_*.json</code>。脚本同样是开着 dsh 接 deepseek 一块儿 vibe coding 搓的，测哪几个字段、怎么对照是我盯的。跑完已切回 yxms，GitHub 访问正常。</p>
 
 <section class="talk" aria-labelledby="talk-title">
   <h2 id="talk-title">评论区</h2>

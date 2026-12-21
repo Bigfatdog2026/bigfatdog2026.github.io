@@ -27,7 +27,7 @@
       <link>https://bigfatdog2026.github.io/notes/programming/exit-consistency.html</link>
       <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/exit-consistency.html</guid>
       <pubDate>Sat, 19 Dec 2026 22:40:00 +0800</pubDate>
-      <description>在拯救者上写了个一百多行的纯标准库小脚本，把出口切成直连、平时挂的 yxms、机场香港 HKT 1 三组，各问了一圈网站：直连出口其实是华为云新加坡；yxms 下 ipinfo 看到 Proton 新加坡、其余站点却看到北京 BUPT/CERNET；机场 HKT 1 是香港住宅宽带 IP，可本机时区名、语言、DNS 都没跟过去。只记这台机器这次实测的字段对应，不吹万能检测。</description>
+      <description>纯标准库小脚本把拯救者出口切成直连、yxms、机场 HKT 1 各问一圈：直连其实是华为云新加坡；yxms 下 ipinfo 看是 Proton 新加坡、其余站看是北京 BUPT/CERNET；HKT 1 是香港住宅 IP，可时区名、语言、DNS 都没跟过去。12-21 晚又用 Chrome 独立 profile 覆盖时区语言补测七轮：香港出口配香港时区、zh-HK 基本对齐，硬配东京差一小时。</description>
       <category>出口一致性</category>
       <category>代理</category>
       <category>GeoIP</category>
@@ -36,6 +36,12 @@
       <category>DNS</category>
       <category>whoami</category>
       <category>nslookup</category>
+      <category>指纹浏览器</category>
+      <category>Chrome</category>
+      <category>DevTools</category>
+      <category>Intl</category>
+      <category>Accept-Language</category>
+      <category>Client Hints</category>
       <category>小实验</category>
     </item>
     <item>
@@ -43,7 +49,7 @@
       <link>https://bigfatdog2026.github.io/notes/programming/screen-frame-diff.html</link>
       <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/screen-frame-diff.html</guid>
       <pubDate>Thu, 17 Dec 2026 15:38:00 +0800</pubDate>
-      <description>录屏只传变了的像素能省多少？我在拯救者上录了两段：记事本打字时最多只有 0.47% 的像素在变；换成滚自己的博客长文，正在滚的每一对帧里有 14%–20% 的像素、近一半的 32×32 小格都在动，外接矩形占掉六成多。顺手还试了 JPEG 压缩噪声能把网格变化率从 1% 炸到 48%。</description>
+      <description>录屏只传变了的像素省多少？拯救者上录两段：记事本打字时最多 0.47% 像素在变；滚博客长文时，在滚的每对帧有 14%–20% 的像素、近一半 32×32 小格在动，外接矩形占六成多。JPEG 噪声能把网格变化率从 1% 炸到 48%。12-21 晚换阈值、网格、抽帧率重跑：阈值 2→32，滚字段平均像素变化率 14.82%→6.66%；网格 4→64，滚字段网格均值 14.67%→31.09%。</description>
       <category>帧差</category>
       <category>ffmpeg</category>
       <category>录屏</category>
@@ -53,6 +59,10 @@
       <category>变化检测</category>
       <category>帧间差分</category>
       <category>JPEG噪声</category>
+      <category>阈值</category>
+      <category>网格</category>
+      <category>抽帧率</category>
+      <category>参数敏感性</category>
       <category>小实验</category>
     </item>
     <item>
