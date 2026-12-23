@@ -6,9 +6,23 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Tue, 22 Dec 2026 21:30:00 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 19:52:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>两行 gcc 就编上了 cJSON 1.7.19：没等来 fabs 报错，先被 valueint 截了小数</title>
+      <link>https://bigfatdog2026.github.io/notes/programming/cjson-local-build.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/cjson-local-build.html</guid>
+      <pubDate>Wed, 23 Dec 2026 19:52:00 +0800</pubDate>
+      <description>图书馆下午照着 README 试手 DaveGamble/cJSON 1.7.19：MinGW gcc 15.2.0 下 -Wall 不带 -lm 直接 exit 0 零警告，没复现 undefined reference to fabs。写了个两百来行的小 demo 解析手写 JSON、用 GetErrorPtr 定位多出来的逗号，也记住了 Print 要 free、valueint 会截小数。</description>
+      <category>cJSON</category>
+      <category>C语言</category>
+      <category>MinGW</category>
+      <category>gcc</category>
+      <category>单文件库</category>
+      <category>JSON解析</category>
+      <category>编译实测</category>
+    </item>
     <item>
       <title>AGI时代一条大肥狗的意义</title>
       <link>https://bigfatdog2026.github.io/notes/life/agi-era-big-fat-dog.html</link>

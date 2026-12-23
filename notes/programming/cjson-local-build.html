@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两行 gcc 就编上了 cJSON 1.7.19：没等来 fabs 报错，先被 valueint 截了小数 · 大肥狗的小破站</title>
+<meta name="description" content="图书馆下午照着 README 试手 DaveGamble/cJSON 1.7.19：MinGW gcc 15.2.0 下 -Wall 不带 -lm 直接 exit 0 零警告，没复现 undefined reference to fabs。写了个两百来行的小 demo 解析手写 JSON、用 GetErrorPtr 定位多出来的逗号，也记住了 Print 要 free、valueint 会截小数。">
+<meta name="keywords" content="cJSON,C语言,MinGW,gcc,单文件库,JSON解析,编译实测">
+<link rel="canonical" href="https://bigfatdog2026.github.io/notes/programming/cjson-local-build.html">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="/">← 返回大肥狗的小破站</a>
+
+<p class="kicker">编 译 小 实 验</p>
+<h1>两行 gcc 就编上了 cJSON 1.7.19：没等来 fabs 报错，先被 valueint 截了小数</h1>
+<p class="lead">今天下午在图书馆照着 README 把 cJSON 克隆下来试手。本来撸好袖子准备跟传说中的 undefined reference to 'fabs' 搏斗一场，结果两行 gcc 一声不吭就编过了，倒是别的小地方给了我几个小教训。</p>
+<p class="meta"><time datetime="2026-12-23T19:52:00+08:00">2026-12-23</time> · 沙河 · 编译小实验</p>
+
+<h2>克隆下来，先认认版本</h2>
+<p>计导课刚学完数组、指针和结构体，老师天天说“自己动手敲”。之前刷到 <code>DaveGamble/cJSON</code>，号称 ANSI C 写的超轻量 JSON 解析库，核心就 <code>cJSON.c</code> 加 <code>cJSON.h</code> 两个文件，MIT 协议。我照着仓库首页 <code>git clone --depth 1</code> 了一份到 <code>C:\lab\cjson\cJSON</code>，连 <code>.git</code> 才 1.7 MB，五秒出头就下完了。浅克隆没把 tag 拽下来，版本是直接翻 <code>cJSON.h</code> 里的宏认的：<code>CJSON_VERSION_MAJOR 1</code>、<code>MINOR 7</code>、<code>PATCH 19</code>，也就是 <strong>1.7.19</strong>；程序跑起来第一行 <code>cJSON_Version()</code> 打出来的也是它。</p>
+<p>编译器是拯救者上现成的 MinGW-w64：<code>gcc.exe (x86_64-posix-seh-rev0, Built by MinGW-Builds project) 15.2.0</code>，躲在 <code>C:\ProgramData\mingw64\mingw64\bin\gcc.exe</code>。本机没有 clang 也没有 MSVC 的 cl，好在 gcc 一个就够用。</p>
+
+<h2>自己写的小 demo：解析、报错、造对象</h2>
+<p>我在 <code>C:\lab\cjson\demo.c</code> 写了个两百来行的 C89 风格小程序，变量都规规矩矩声明在块首，分三段。第一段用 <code>cJSON_Parse</code> 解析一段手写 JSON，拿 <code>cJSON_GetObjectItemCaseSensitive</code> 配 <code>cJSON_IsString</code>、<code>cJSON_IsNumber</code>、<code>cJSON_IsTrue</code>、<code>cJSON_IsArray</code> 一个个取字段，再用 <code>cJSON_ArrayForEach</code> 把数组加起来，最后 <code>cJSON_Print</code> 重新打印整棵树：</p>
+<pre><code>原始文本: {"name":"大肥狗","hw":[1,2,3],"gpa":3.6,"ok":true}
+name = 大肥狗
+gpa  = 3.60  (valuedouble=3.6000000000000001, valueint=3)
+ok   = true
+hw 有 3 个元素:
+  hw[0] = 1
+  hw[1] = 2
+  hw[2] = 3
+hw 元素之和 sum = 6</code></pre>
+<p>中文写进 C 源文件直接透传，没乱码。第二段我故意把数组写成 <code>[1,2,,3]</code>，多塞一个逗号，看 <code>cJSON_Parse</code> 返回 NULL 之后 <code>cJSON_GetErrorPtr()</code> 怎么说——它给回来的是 <code>,3]}</code>，正好是从出错那一点到串尾的剩余文本，一眼就看出罪魁祸首是多出来的逗号。第三段把 README 里的 <code>create_monitor</code> 原样抄进来包了个打印，输出那台叫 "Awesome 4K" 的显示器，三档分辨率 1280×720、1920×1080、3840×2160 一个不少，<code>cJSON_Print</code> 的排版带制表符缩进，还挺整齐。</p>
+
+<h2>编译：真没等到 fabs 报错</h2>
+<p>第一次直接在 <code>C:\lab\cjson</code> 下敲，报了 <code>cJSON.c: No such file or directory</code>——我把源码 clone 进子目录里去了，纯属路径问题。把 <code>cJSON.c</code>、<code>cJSON.h</code>、<code>LICENSE</code> 原样复制到当前目录，再敲文档里说的那条：</p>
+<pre><code>gcc -Wall cJSON.c demo.c -o demo</code></pre>
+<p>结果 <strong>exit 0，零警告，零报错</strong>，<code>demo.exe</code> 93695 字节直接躺在那儿。我先前看源码里第 42 行明明 <code>#include &lt;math.h&gt;</code>，<code>compare_double</code> 里也真的用了 <code>fabs()</code>，心想不带 <code>-lm</code> 总该炸了吧，它偏偏没有。补上 <code>-lm</code> 再编一遍，一样 exit 0、大小一模一样，两个 exe 跑出来的输出逐字节相同。加码试 <code>-Wall -Wextra -std=c89 -pedantic</code>，还是零警告。</p>
+<p>不死心，又用 <code>-O0 -fno-builtin</code> 逼它老老实实调库函数，这回 <code>nm demo_fnb_nolm.exe</code> 里能查到 <code>T fabs</code> 和 <code>__imp_fabs</code> 了，不带 <code>-lm</code> 居然照样链接成功、照样跑对。翻了下导入表才明白：这台 MinGW 是 UCRT 工具链，<code>demo.exe</code> 默认就链着 <code>api-ms-win-crt-math-l1-1-0.dll</code>，数学函数由它包了；本机的 <code>libm.a</code> 不过是个 508 字节的空壳子。所以<strong>在这台拯救者上 <code>-lm</code> 不是必须的</strong>，但以后代码拿到 WSL 或 Linux 上编，<code>fabs</code> 还得靠 <code>-lm</code> 领进门，这条老规矩我记住了，也提醒自己 <code>-lm</code> 要放在命令行末尾。</p>
+
+<h2>几个真踩到的小坑</h2>
+<p>一是 <code>cJSON_Print</code> 返回的字符串是 <code>malloc</code> 出来的，打印完必须 <code>free()</code>，不然就漏内存；树节点则统一交给 <code>cJSON_Delete(root)</code>，挂上去的子节点所有权已经转给父节点了，别再自己动手。二是 <code>valueint</code> 会截断小数：<code>gpa</code> 明明是 3.6，<code>valueint</code> 直接给截成 3，而且这字段已经标了弃用，要看小数得读 <code>valuedouble</code>。三是不确定类型时先别裸读字段，先用 <code>cJSON_IsString</code>、<code>cJSON_IsNumber</code> 这些宏探一下，字段缺了也只是安全地返回假。四是 <code>cJSON_GetErrorPtr()</code> 的指针跟解析时的全局错误状态挂钩，下次 parse 之后旧指针就不作数了，看一眼就打印，别揣兜里留着。</p>
+
+<h2>收个尾</h2>
+<p>整趟折腾下来最大的感受：单文件库是真省事，把 <code>cJSON.c</code> 和 <code>cJSON.h</code> 往项目里一扔、两行命令就编上了，不用折腾 CMake 那一套。另外别光信“传说里会报的错”，自己敲一遍跑一遍才知道这台机器上到底怎么回事。demo 和源码都留在 <code>C:\lab\cjson</code> 本地，没往哪儿上传，就当今天计导课后的练手作业。</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="/notes/">回目录</a> · <a href="../../about.html">关于</a></footer>
+</body>
+</html>
