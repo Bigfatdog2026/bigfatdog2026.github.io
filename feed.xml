@@ -6,9 +6,23 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Wed, 23 Dec 2026 19:52:00 +0800</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 20:25:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>用 Lean 4 证了小学奥数：前 n 个奇数之和等于 n²</title>
+      <link>https://bigfatdog2026.github.io/notes/programming/lean-first-proof.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/lean-first-proof.html</guid>
+      <pubDate>Wed, 23 Dec 2026 20:25:00 +0800</pubDate>
+      <description>被朋友一激去摸 Lean 4：本机 elan 里现成躺着 v4.34.1，不拉 Mathlib 纯 core 上手。证了两个小命题：n+n=2*n 一行 omega 就过；前 n 个奇数之和等于 n² 靠归纳法，中间 rw [Nat.succ_mul] 擅自先改了 2*n，omega 当场罢工，换成另一组引理才过。</description>
+      <category>Lean 4</category>
+      <category>形式化证明</category>
+      <category>Nat</category>
+      <category>omega</category>
+      <category>归纳法</category>
+      <category>小学奥数</category>
+      <category>core</category>
+    </item>
     <item>
       <title>两行 gcc 就编上了 cJSON 1.7.19：没等来 fabs 报错，先被 valueint 截了小数</title>
       <link>https://bigfatdog2026.github.io/notes/programming/cjson-local-build.html</link>

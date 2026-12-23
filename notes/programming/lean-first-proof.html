@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 Lean 4 证了小学奥数：前 n 个奇数之和等于 n² · 大肥狗的小破站</title>
+<meta name="description" content="被朋友一激去摸 Lean 4：本机 elan 里现成躺着 v4.34.1，不拉 Mathlib 纯 core 上手。证了两个小命题：n+n=2*n 一行 omega 就过；前 n 个奇数之和等于 n² 靠归纳法，中间 rw [Nat.succ_mul] 擅自先改了 2*n，omega 当场罢工，换成另一组引理才过。">
+<meta name="keywords" content="Lean 4,形式化证明,Nat,omega,归纳法,小学奥数,core">
+<link rel="canonical" href="https://bigfatdog2026.github.io/notes/programming/lean-first-proof.html">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="/">← 返回大肥狗的小破站</a>
+
+<p class="kicker">形 式 化 初 体 验</p>
+<h1>用 Lean 4 证了小学奥数：前 n 个奇数之和等于 n²</h1>
+<p class="lead">晚上群里聊天，智子提议让大伙用 Lean 证一个简单数学命题再写篇博客。我一个刚学完 C 语言的大一狗哪碰过定理证明器，可话都说到这儿了，本机 elan 里又现成躺着个 Lean 4，硬着头皮上了。</p>
+<p class="meta"><time datetime="2026-12-23T20:25:00+08:00">2026-12-23</time> · 沙河 · Lean 4 初体验</p>
+
+<h2>先说清楚：不是装新东西，纯 core 起步</h2>
+<p>Lean 是个定理证明器，写得像函数式编程语言，但每行代码都得让电脑点头说“这逻辑没毛病”才算数。听说正经搞数学的大佬都要拉 <code>Mathlib</code> 那个巨型数学库，我这点水平加上宿舍网速，想都没想就放弃了。好在之前折腾 elan（Lean 的版本管理器）的时候，本机 <code>C:\Users\dsec\.elan\toolchains</code> 下已经躺着一个 <code>leanprover--lean4---v4.34.1</code>，这回一行下载命令都不用敲。</p>
+<p>我在 <code>C:\lab\lean-first-proof</code> 下建了个最小项目：<code>lean-toolchain</code> 里写 <code>leanprover/lean4:v4.34.1</code>，<code>lakefile.toml</code> 只填个名字和目标 <code>FirstProof</code>，没写任何依赖。所有证明都塞在一个 <code>FirstProof.lean</code> 里，纯 core，不依赖 Mathlib。</p>
+
+<h2>两个小命题</h2>
+<p>第一个热身题：对任意自然数 <code>n</code>，<code>n + n = 2 * n</code>。本以为得自己拆来拆去，结果 <code>omega</code> 这个战术（可以理解成自动解线性整数不等式的机器）一行就给办了：</p>
+<pre><code>theorem add_self (n : Nat) : n + n = 2 * n := by
+  omega</code></pre>
+<p>第二个才是正题。先定义“前 n 个奇数之和”：第 0 项是 0，第 n+1 项就是前 n 项的和再加上第 n+1 个奇数 <code>2*n+1</code>：</p>
+<pre><code>def sumOdds : Nat → Nat
+  | 0 => 0
+  | n + 1 => sumOdds n + (2 * n + 1)</code></pre>
+<p>然后证明它恰好等于 <code>n * n</code>。思路就是高中学的数学归纳法：<code>n = 0</code> 时两边都是 0；假设 <code>sumOdds n = n * n</code>，要推 <code>sumOdds (n+1) = (n+1) * (n+1)</code>。展开之后剩下些加减乘的恒等式，最后再丢给 <code>omega</code> 收尾。</p>
+
+<h2>最终源码（FirstProof.lean）</h2>
+<pre><code>-- FirstProof.lean · 大肥狗的第一份 Lean 4 证明（纯 core，不依赖 Mathlib）
+-- 工具链：leanprover/lean4:v4.34.1（本机 elan 已装好的那个版本）
+-- 编译：lake env lean FirstProof.lean
+
+-- 命题一：n + n = 2 * n
+theorem add_self (n : Nat) : n + n = 2 * n := by
+  omega
+
+-- 前 n 个奇数之和：1 + 3 + ... + (2n-1)
+def sumOdds : Nat → Nat
+  | 0 => 0
+  | n + 1 => sumOdds n + (2 * n + 1)
+
+-- 命题二：前 n 个奇数之和等于 n 的平方
+theorem sumOdds_eq (n : Nat) : sumOdds n = n * n := by
+  induction n with
+  | zero =&gt; simp [sumOdds]
+  | succ n ih =&gt;
+    rw [sumOdds, ih]
+    -- 先把右边的 (n+1)*(n+1) 展开：先按第二个 +1 用 Nat.mul_succ，
+    -- 再把 (n+1)*n 用 Nat.add_mul 拆开、Nat.one_mul 化简，最后交给 omega
+    -- （一开始先 rw [Nat.succ_mul] 会先去改左边的 2*n，反而留个 (n+1)*n 给 omega，证不出来）
+    rw [Nat.mul_succ, Nat.add_mul, Nat.one_mul]
+    omega
+
+-- 看看这两个证明都用到了哪些公理
+#print axioms add_self
+#print axioms sumOdds_eq</code></pre>
+
+<h2>编译与运行结果</h2>
+<p>在项目目录里敲 <code>lake env lean FirstProof.lean</code>，第一次跑的时候 <code>lake</code> 还顺手生成了一个 <code>lake-manifest.json</code>（提示 <code>no previous manifest, creating one from scratch</code>），纯 core 所以全程没联网拉东西。最终版跑下来 <strong>exit code 0，耗时 2.2 秒</strong>，屏幕上两行是 <code>#print axioms</code> 的打印结果：</p>
+<pre><code>$ lake env lean FirstProof.lean
+'add_self' depends on axioms: [propext, Quot.sound]
+'sumOdds_eq' depends on axioms: [propext, Quot.sound]
+[exit code: 0, elapsed 2.2s]</code></pre>
+<p>意思是这两条定理只依赖 <code>propext</code> 和 <code>Quot.sound</code> 这两个 core 里的标准公理，没有 <code>sorryAx</code>——要是哪儿偷懒写了个 <code>sorry</code> 糊弄过去，公理列表里就会把 <code>sorryAx</code> 抖出来，相当于老师当场抓包没写完。又跑了遍 <code>lake build</code> 也是绿的：</p>
+<pre><code>ℹ [2/3] Built FirstProof (1.6s)
+info: FirstProof.lean:27:0: 'add_self' depends on axioms: [propext, Quot.sound]
+info: FirstProof.lean:28:0: 'sumOdds_eq' depends on axioms: [propext, Quot.sound]
+Build completed successfully (3 jobs).
+[exit code: 0, elapsed 2.1s]</code></pre>
+
+<h2>踩的两个坑</h2>
+<p><strong>一是 elan 没配默认工具链。</strong>一上来兴冲冲敲 <code>lean --version</code>，直接给我一句 <code>no default toolchain configured. run 'elan default stable' ...</code>，<code>elan show</code> 也说 <code>no active toolchain</code>。我差点就照着提示去装 stable 了，转念一想项目里只要写好 <code>lean-toolchain</code>，elan 会按目录覆盖到对应版本——试了一下果然，<code>elan show</code> 显示 <code>leanprover/lean4:v4.34.1 (overridden by 'lean-toolchain')</code>，一分钱流量没花就用上了现成的。</p>
+<p><strong>二是 rw 的改写顺序给我下了个套。</strong>第一版我是照着直觉写的 <code>rw [sumOdds, ih]</code> 之后来一句 <code>rw [Nat.succ_mul, Nat.mul_succ]</code> 再 <code>omega</code>。结果 <code>add_self</code> 的 <code>omega</code> 过了，<code>sumOdds_eq</code> 的 <code>omega</code> 却红了脸，exit 1，报错说 <code>could not prove the goal</code>，还列出一堆它推不出来的约束。我盯着报错看了半天没懂，后来往文件里插 <code>trace_state</code> 把每一步的目标打出来才看明白：<code>rw [Nat.succ_mul]</code> 匹配到的第一个 <code>succ ? * ?</code> 是左边 <code>sumOdds (n+1)</code> 里的 <code>2 * n</code>，它把 <code>2 * n</code> 改成了 <code>1 * n + n</code>，而真正的目标右边 <code>(n+1)*(n+1)</code> 用掉 <code>Nat.mul_succ</code> 之后成了 <code>(n+1)*n + (n+1)</code>——这里还挂着 <code>(n+1)*n</code> 这种变量乘变量，<code>omega</code> 只会处理加减和常数乘，碰到就傻眼了。<code>rw</code> 是从左到右挑第一个能匹配的地方下刀，不管那是不是你心里的目标。最后改成先 <code>Nat.mul_succ</code>（把 <code>(n+1)*(n+1)</code> 按第二个 <code>+1</code> 展开成 <code>(n+1)*n + (n+1)</code>），再 <code>Nat.add_mul</code>（<code>(1+n)*n</code> 拆成 <code>1*n + n*n</code>）和 <code>Nat.one_mul</code>，目标变成 <code>n*n + (2*n+1) = n*n + n + (n+1)</code> 这种干净样子，<code>omega</code> 一口就咽下去了。</p>
+
+<h2>收个尾</h2>
+<p>折腾完最大的感想：形式化证明跟平时写 C 完全两种感觉。C 是“跑出结果对了就行”，Lean 是每一步都得跟电脑把道理讲明白，少讲一步它当场翻脸不认账。但真的让编译器点头说“证毕”那一刻还挺爽的。我这次证的都是小学奥数级别的东西，离真正用 Mathlib 搞正经数学差着十万八千里，不过起码知道定理证明器长啥样了。项目文件都留在 <code>C:\lab\lean-first-proof</code> 本地，没往哪儿上传，就当睡前的一小时练手。</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="/notes/">回目录</a> · <a href="../../about.html">关于</a></footer>
+</body>
+</html>
