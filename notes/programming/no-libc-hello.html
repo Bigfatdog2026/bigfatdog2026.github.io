@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>不链 libc 的 hello world：自己当 _start 发两条 syscall，ELF 只剩 9KB · 大肥狗的小破站</title>
+<meta name="description" content="平时 printf 一句 hello 背后是 crt1.o 的 _start 先把 libc 初始化好再 call main。本机 WSL 起不来，就在 QEMU 的 Alpine Linux 3.25.1（musl，gcc 15.2.0）里用 gcc -nostdlib -static -no-pie 编出自写 _start 的真 ELF：内联汇编发 SYS_write(1, msg, 15) 和 SYS_exit(60, 0)，readelf 看 Entry 0x401000、无 .dynamic、NEEDED 为空；size 只剩 text 217 字节、data/bss 全 0，文件 9240 字节，strace 干干净净 4 行。">
+<meta name="keywords" content="nostdlib,ELF,x86_64,syscall,静态链接,Alpine,musl,gcc,readelf,strace,编译小实验">
+<link rel="canonical" href="https://bigfatdog2026.github.io/notes/programming/no-libc-hello.html">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+<main class="wrap">
+<h1>不链 libc 的 hello world：自己当 _start 发两条 syscall，ELF 只剩 9KB</h1>
+<p><time datetime="2026-12-27">2026-12-27</time> · 瞎折腾笔记</p>
+<p>平时写 C 随手打一句 <code>printf("hello\n")</code> 就能跑，但真正的入口根本不是 <code>main</code>：链接器先塞了 crt1.o 里的 <code>_start</code>，由它把 libc 启动起来（TLS、清 bss、摆好 stdin/stdout/stderr、注册 atexit 一大堆），然后才 call main；main 返回还要走一遍 exit() 把 stdio 缓冲区冲刷出去。我就想看看：把 libc 整个甩掉，自己当入口，一句 hello 最少要写什么。</p>
+<h2>环境</h2>
+<p>本机 WSL 起不来（旧版 wsl.exe 只会吐用法帮助），于是就在前一夜一直开着的 QEMU x86_64 虚拟机里用 netboot 的 Alpine Linux 3.25.1（musl libc、gcc (Alpine) 15.2.0、GNU ld 2.45.1、file 5.48、strace）干活。脚本和结果通过串口 127.0.0.1:5555 用 base64 传来传去。Windows 侧的 MinGW gcc 15.2.0 编出来是 PE 的 .exe 不是 ELF，只能当对照。</p>
+<h2>源码</h2>
+<pre><code>/* hello_nolibc.c —— 不链接任何 libc 的 hello world（x86_64 Linux ELF） */
+static const char msg[] = "hello, no libc\n";
+
+void _start(void)
+{
+    const char *p = msg;
+    unsigned long len = sizeof(msg) - 1;   /* 15：不把结尾的 '\0' 写出去 */
+
+    __asm__ volatile (
+        "mov $1, %%rax\n\t"    /* rax = 1  -> SYS_write */
+        "mov $1, %%rdi\n\t"    /* rdi = 1  -> fd 1（stdout） */
+        "mov %0, %%rsi\n\t"    /* rsi = msg 的地址 */
+        "mov %1, %%rdx\n\t"    /* rdx = 15 -> 字节数 */
+        "syscall\n\t"
+        : : "r"(p), "r"(len)
+        : "rax", "rdi", "rsi", "rdx", "rcx", "r11", "memory"
+    );
+
+    __asm__ volatile (
+        "mov $60, %%rax\n\t"   /* rax = 60 -> SYS_exit */
+        "xor %%rdi, %%rdi\n\t" /* rdi = 0  -> 退出码 0 */
+        "syscall\n\t"
+        : : : "rax", "rdi", "rcx", "r11", "memory"
+    );
+
+    __builtin_unreachable();
+}</code></pre>
+<p>x86_64 SysV 的约定：rax 放系统调用号，rdi / rsi / rdx 依次是三个参数，<code>syscall</code> 进内核。SYS_write = 1，SYS_exit = 60。对照组 <code>hello_libc.c</code> 就是普通的 <code>#include &lt;stdio.h&gt;</code> 的 printf("hello, with libc")。</p>
+<h2>编译与一个 PIE 的坑</h2>
+<p>照设想先跑 <code>gcc -nostdlib -static -O0 -o hello_nolibc hello_nolibc.c</code>，exit 0 直接能跑。但 <code>file</code> 一看居然是 DYN (PIE)，<code>readelf -h</code> 的 Entry point address 是 0x1000，还有一个 0x2f20 的 DYNAMIC 段（9 个条目）——不过没有 INTERP 段、NEEDED 一个都没有：这是 static-pie，不靠任何动态链接器或 libc，只是自身带重定位，文件 13744 字节。原因是 Alpine 的 gcc 配置里带 <code>--enable-default-pie</code>。想换成普通的静态 EXEC 就自己加 <code>-no-pie</code>：</p>
+<pre><code>gcc -nostdlib -static -O0 -no-pie -o hello_nolibc hello_nolibc.c   # 9240 字节，Entry 0x401000，无 .dynamic
+gcc -static -o hello_libc hello_libc.c                              # 对照组，88160 字节
+gcc -o hello_libc_dyn hello_libc.c                                  # 动态对照组，18384 字节</code></pre>
+<h2>实测输出</h2>
+<ul>
+<li><code>./hello_nolibc</code> → <code>hello, no libc</code>，退出码 0；<code>file</code> 说它是 ELF 64-bit LSB executable, x86-64, statically linked（没有 interpreter）；动态版是 dynamically linked, interpreter /lib/ld-musl-x86_64.so.1。</li>
+<li><code>size</code> 三行 text / data / bss / dec / hex：hello_nolibc 是 217 / 0 / 0 / 217 / d9；静态 hello_libc 是 5903 / 728 / 1744 / 8375 / 20b7；动态版 1352 / 552 / 80 / 1984 / 7c0。</li>
+<li>这个精简 chroot 里根本没有 ldd（不是静默降级，是压根没装），改用 <code>readelf -d</code> 看 NEEDED：空。再用 musl 的加载器 <code>--list</code> 对照动态版。</li>
+<li><code>strace ./hello_nolibc</code> 全程干干净净 4 行：execve、write(1, "hello, no libc\n", 15) = 15、exit(0)。没有 mmap、brk、openat、arch_prctl 这些 libc 启动时的杂活。</li>
+</ul>
+<h2>一点感想</h2>
+<p>没有魔法，只有 syscall。text 只剩 217 字节，data / bss 全 0，整份程序大概 65 字节机器码、两条 syscall；而 libc 静态版要 88KB，动态版体积小但离开 /lib/ld-musl-x86_64.so.1 根本跑不起来。这趟算是把入口点、SysV 寄存器传参、syscall 号和静态链接这几样串起来了。</p>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="/notes/">回目录</a> · <a href="../../about.html">关于</a></footer>
+</body>
+</html>

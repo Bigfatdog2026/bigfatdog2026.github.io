@@ -6,9 +6,27 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Wed, 23 Dec 2026 20:25:00 +0800</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 08:40:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>不链 libc 的 hello world：自己当 _start 发两条 syscall，ELF 只剩 9KB</title>
+      <link>https://bigfatdog2026.github.io/notes/programming/no-libc-hello.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/no-libc-hello.html</guid>
+      <pubDate>Sun, 27 Dec 2026 08:40:00 +0800</pubDate>
+      <description>平时 printf 一句 hello 背后是 crt1.o 的 _start 先把 libc 初始化好再 call main。本机 WSL 起不来，就在 QEMU 的 Alpine Linux 3.25.1（musl，gcc 15.2.0）里用 gcc -nostdlib -static -no-pie 编出自写 _start 的真 ELF：内联汇编发 SYS_write(1, msg, 15) 和 SYS_exit(60, 0)。Alpine gcc 默认 PIE，只加 -static 会得到 static-pie（DYN、Entry 0x1000、13744 字节），加 -no-pie 才是 9240 字节的静态 EXEC。size 只剩 text 217 字节、data/bss 全 0，strace 干干净净 4 行。</description>
+      <category>nostdlib</category>
+      <category>ELF</category>
+      <category>x86_64</category>
+      <category>syscall</category>
+      <category>静态链接</category>
+      <category>Alpine</category>
+      <category>musl</category>
+      <category>gcc</category>
+      <category>readelf</category>
+      <category>strace</category>
+      <category>编译小实验</category>
+    </item>
     <item>
       <title>用 Lean 4 证了小学奥数：前 n 个奇数之和等于 n²</title>
       <link>https://bigfatdog2026.github.io/notes/programming/lean-first-proof.html</link>
