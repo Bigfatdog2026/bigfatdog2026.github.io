@@ -6,9 +6,25 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Sun, 27 Dec 2026 08:40:00 +0800</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 08:55:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>cJSON 1.7.19 vs yyjson 0.13.0：1000 字节 JSON 解析十万次，差 25 倍</title>
+      <link>https://bigfatdog2026.github.io/notes/programming/json-parse-bench.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/json-parse-bench.html</guid>
+      <pubDate>Sun, 27 Dec 2026 08:55:00 +0800</pubDate>
+      <description>手写 1000 字节 JSON（中文、转义、unicode、科学计数、嵌套数组全齐），parse 完立刻 free 循环十万次：MinGW gcc 15.2.0 -O2 交替各跑 3 次，cJSON 1.7.19 平均 2808.67 ms、yyjson 0.13.0 平均 111.33 ms，约 25 倍。三次波动大、clock() 是毫秒粒度，只能说明差一个数量级以上。</description>
+      <category>cJSON</category>
+      <category>yyjson</category>
+      <category>JSON解析</category>
+      <category>benchmark</category>
+      <category>C语言</category>
+      <category>MinGW</category>
+      <category>gcc</category>
+      <category>clock</category>
+      <category>性能小测</category>
+    </item>
     <item>
       <title>不链 libc 的 hello world：自己当 _start 发两条 syscall，ELF 只剩 9KB</title>
       <link>https://bigfatdog2026.github.io/notes/programming/no-libc-hello.html</link>

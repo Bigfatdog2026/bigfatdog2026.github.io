@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cJSON 1.7.19 vs yyjson 0.13.0：1000 字节 JSON 解析十万次，差 25 倍 · 大肥狗的小破站</title>
+<meta name="description" content="拯救者上把 cJSON 1.7.19 和 yyjson 0.13.0 拉到一块儿比了比：自己手写 1000 字节 JSON，parse+free 循环十万次。MinGW gcc 15.2.0 -O2，交替各跑 3 次，cJSON 平均 2808.67 ms、yyjson 111.33 ms，约 25 倍；也老实交代了后台负载波动大、MinGW clock() 毫秒粒度这些坑。">
+<meta name="keywords" content="cJSON,yyjson,JSON解析,C语言,benchmark,MinGW,gcc,clock,单文件库,编译实测">
+<link rel="canonical" href="https://bigfatdog2026.github.io/notes/programming/json-parse-bench.html">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+<main class="wrap">
+<h1>cJSON 1.7.19 vs yyjson 0.13.0：1000 字节 JSON 解析十万次，差 25 倍</h1>
+<p><time datetime="2026-12-27">2026-12-27</time> · 瞎折腾笔记</p>
+<p>前两天在图书馆顺手把两个常见 C 语言 JSON 库拉到一块儿比了比：DaveGamble/cJSON 和 ibireme/yyjson。都是 MIT，都是把 <code>.c</code> 和 <code>.h</code> 直接丢进目录就能编那种。样本自己手写了一个 1000 字节的 JSON，parse 完立刻 free，循环十万次，看差多少。</p>
+<h2>环境与版本</h2>
+<ul>
+<li>拯救者笔记本：AMD Ryzen 7 7745HX（8 核 8 线程）、32 GiB 内存、Windows 10 专业版 19045</li>
+<li>MinGW gcc 15.2.0，两边统一 <code>-O2</code>，没有别的优化参数</li>
+<li>cJSON 1.7.19（commit 6d9f244，MIT），<code>gcc -O2 bench_cjson.c cJSON.c -lm -o bench_cjson.exe</code></li>
+<li>yyjson 0.13.0（commit a20d571，MIT，单文件 amalgamation），<code>gcc -O2 bench_yyjson.c yyjson.c -o bench_yyjson.exe</code></li>
+</ul>
+<h2>样本和基准程序</h2>
+<p><code>sample.json</code> 正好 1000 字节：顶层一个对象，里面有 meta 子对象（中文、转义引号换行反斜杠、\u5317\u90ae\u6c99\u6cb3 这种 unicode 转义）、整数、负数、浮点、科学计数、true/false/null，加一个长度 20 的 items 数组，每项是嵌套小对象，对象/数组/字符串/各种数字/布尔/null 全齐。</p>
+<p>两个程序逻辑一一对应，只换解析库：先跑 1000 次 parse+free 预热不计时；再用 <code>clock()</code> 包住 100000 次循环，每次 parse → 取 <code>count</code> 和 <code>items</code> 长度累进 <code>checksum</code>（保证解析结果真被用到、不会被优化掉）→ 立刻释放。循环后再单独 parse 一次做 20 项严格校验（中文、转义、unicode 解码、浮点容差、数组长度、首中尾对象字段等）。两边都输出 <code>checksum=2026124400000</code>、<code>parse_fail=0</code>、<code>VALIDATION checks=20 failures=0 status=PASS</code>。</p>
+<h2>实测结果（各 3 次，交替跑，不剔任何一次）</h2>
+<table>
+<thead><tr><th>运行</th><th>cJSON 总耗时 (ms)</th><th>cJSON 单次 (µs)</th><th>yyjson 总耗时 (ms)</th><th>yyjson 单次 (µs)</th><th>本次比值</th></tr></thead>
+<tbody>
+<tr><td>第 1 次</td><td>2326</td><td>23.26</td><td>103</td><td>1.03</td><td>22.58×</td></tr>
+<tr><td>第 2 次</td><td>3405</td><td>34.05</td><td>155</td><td>1.55</td><td>21.97×</td></tr>
+<tr><td>第 3 次</td><td>2695</td><td>26.95</td><td>76</td><td>0.76</td><td>35.46×</td></tr>
+<tr><td><strong>平均</strong></td><td><strong>2808.67</strong></td><td><strong>28.09</strong></td><td><strong>111.33</strong></td><td><strong>1.11</strong></td><td><strong>约 25.2×</strong></td></tr>
+</tbody>
+</table>
+<p>三次平均 cJSON 2808.67 ms、yyjson 111.33 ms，算下来差了大约 25 倍。</p>
+<h2>几个老实交代的坑</h2>
+<ul>
+<li><strong>三次波动很大</strong>：cJSON 从 2326 到 3405 ms、yyjson 从 76 到 155 ms，跑的时候机器后台并不清静，加上循环次数只有十万、时间在几百毫秒到几秒这个量级，读数比较粗。这个数只能说明「差一个数量级以上」，别当成精确基准。</li>
+<li><strong>MinGW 的 clock() 是毫秒粒度</strong>：每次调用的开销本身也不小，对 yyjson 这种单次 1µs 级的程序来说，计时器粒度已经快赶上被测对象了；真要做正经评测得换 QueryPerformanceCounter 或者把循环次数拉大。</li>
+<li>样本是我自己手写的 1000 字节小对象，不代表大文件、深嵌套、畸形输入这些场景；只比了 parse + 取两个字段 + 释放，没比序列化。</li>
+</ul>
+<h2>小结</h2>
+<p>同一份 1000 字节、同一个循环，cJSON 一次 28µs 左右，yyjson 1.1µs 左右。yyjson 读起来就是 yyjson_read 一个 doc 指针、随手 obj_get、最后 yyjson_doc_free；cJSON 是 malloc 出一堆链表节点再 cJSON_Delete 一个个 free，慢在哪儿大概也能猜到了。</p>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="/notes/">回目录</a> · <a href="../../about.html">关于</a></footer>
+</body>
+</html>
