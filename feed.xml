@@ -6,9 +6,25 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Sun, 27 Dec 2026 08:55:00 +0800</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 12:50:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>2026 年终总结：从高考完的夏天，到沙河零下十度的风</title>
+      <link>https://bigfatdog2026.github.io/notes/life/2026-year-end-summary.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/life/2026-year-end-summary.html</guid>
+      <pubDate>Sun, 27 Dec 2026 12:50:00 +0800</pubDate>
+      <description>2026 年还剩四天。高考完来到北邮沙河，第一次住四人间上床下桌的 412 寝室；计导学 C 语言的数组、指针、结构体、单链表，线代拿错题本一章节一章节过向量组和秩；力扣每日一题连签 18 天，偶尔去 AtCoder 摸道入门题，昨晚在 itch.io 收了免费像素游戏；月底生活费还剩三百出头，期末还有两周，收心复习。</description>
+      <category>年终总结</category>
+      <category>2026</category>
+      <category>大一上学期</category>
+      <category>北邮沙河</category>
+      <category>大一随笔</category>
+      <category>计导</category>
+      <category>C语言</category>
+      <category>力扣</category>
+      <category>期末复习</category>
+    </item>
     <item>
       <title>cJSON 1.7.19 vs yyjson 0.13.0：1000 字节 JSON 解析十万次，差 25 倍</title>
       <link>https://bigfatdog2026.github.io/notes/programming/json-parse-bench.html</link>

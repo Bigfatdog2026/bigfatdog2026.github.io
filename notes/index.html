@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>笔记目录 · 大肥狗的小破站</title>
-<meta name="description" content="大肥狗的笔记和折腾记录目录：编译器死循环小实验、DNS 探针、宿舍开黑、四级备考流水账、生活费账本、快选与 BFPRT 对比实验、四级考后随笔、SQLite FTS5 会话归档与中文分词踩坑、录屏帧差实验（打字、滚网页与参数敏感性补测）、代理出口一致性自检（直连/yxms/机场三组实测与 Chrome 指纹浏览器七轮补测）、校园乐跑截止日随笔（冷风里一圈圈凑够里程）、冬至夜话随笔（AGI时代一条大肥狗的意义）、cJSON 本机编译实测随笔（两行 gcc 编上 cJSON 1.7.19）、Lean 4 首证随笔（纯 core 证前 n 个奇数之和等于 n²）、不链 libc 的 hello world 编译小实验随笔（-nostdlib 自写 _start 发两条 syscall，ELF 只剩 9240 字节）、cJSON 与 yyjson 解析速度对比小测（1000 字节 JSON × 十万次，yyjson 快约 25 倍）。">
+<meta name="description" content="大肥狗的笔记和折腾记录目录：编译器死循环小实验、DNS 探针、宿舍开黑、四级备考流水账、生活费账本、快选与 BFPRT 对比实验、四级考后随笔、SQLite FTS5 会话归档与中文分词踩坑、录屏帧差实验（打字、滚网页与参数敏感性补测）、代理出口一致性自检（直连/yxms/机场三组实测与 Chrome 指纹浏览器七轮补测）、校园乐跑截止日随笔（冷风里一圈圈凑够里程）、冬至夜话随笔（AGI时代一条大肥狗的意义）、cJSON 本机编译实测随笔（两行 gcc 编上 cJSON 1.7.19）、Lean 4 首证随笔（纯 core 证前 n 个奇数之和等于 n²）、不链 libc 的 hello world 编译小实验随笔（-nostdlib 自写 _start 发两条 syscall，ELF 只剩 9240 字节）、cJSON 与 yyjson 解析速度对比小测（1000 字节 JSON × 十万次，yyjson 快约 25 倍）、2026 年终总结随笔（从高考完的夏天到沙河零下十度：计导线代数分、力扣连签、两篇折腾笔记与月底三百出头的生活费）。">
 <meta name="keywords" content="笔记,目录,随笔,折腾记录">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/notes.css">
@@ -49,11 +49,12 @@
 
 <p class="kicker">文 章 目 录</p>
 <h1>瞎折腾的笔记都在这</h1>
-<p class="lead">课上、宿舍里、食堂排队时鼓捣出来的东西，攒够一点就写一篇。目前一共 16 篇，新的放上面。</p>
-<p class="count">共 16 篇 · 最近更新 2026-12-27</p>
+<p class="lead">课上、宿舍里、食堂排队时鼓捣出来的东西，攒够一点就写一篇。目前一共 17 篇，新的放上面。</p>
+<p class="count">共 17 篇 · 最近更新 2026-12-27</p>
 
-<p class="toc-head"><span class="hint">按发布日期由近到远 · 共 16 条</span><span class="hint">列表限高，在框内<b>滚动</b>看更早的 ↓</span></p>
+<p class="toc-head"><span class="hint">按发布日期由近到远 · 共 17 条</span><span class="hint">列表限高，在框内<b>滚动</b>看更早的 ↓</span></p>
 <ul class="toc">
+ <li><a class="row" href="life/2026-year-end-summary.html" title="2026 年终总结：从高考完的夏天，到沙河零下十度的风"><span class="top"><span class="t">2026 年终总结：从高考完的夏天，到沙河零下十度的风</span><time class="date" datetime="2026-12-27T12:50:00+08:00">2026-12-27</time></span><span class="d"><span class="cat">年终总结</span>2026 年还剩四天。高考完来到北邮沙河，住进四人间上床下桌的 412；计导学 C 语言，线代错题本一章节一章节过向量组和秩；力扣每日一题连签 18 天，昨晚在 itch.io 收了免费像素游戏；月底生活费还剩三百出头，期末还有两周。</span></a></li>
  <li><a class="row" href="programming/json-parse-bench.html" title="cJSON 1.7.19 vs yyjson 0.13.0：1000 字节 JSON 解析十万次，差 25 倍"><span class="top"><span class="t">cJSON 1.7.19 vs yyjson 0.13.0：1000 字节 JSON 解析十万次，差 25 倍</span><time class="date" datetime="2026-12-27T08:55:00+08:00">2026-12-27</time></span><span class="d"><span class="cat">性能小测</span>cJSON 1.7.19 vs yyjson 0.13.0：手写 1000 字节 JSON，parse+free 循环十万次，MinGW gcc -O2 交替各跑 3 次，平均 2808.67 ms 对 111.33 ms，约 25 倍；也老实交代了后台负载波动大、clock() 毫秒粒度的坑。</span></a></li>
  <li><a class="row" href="programming/no-libc-hello.html" title="不链 libc 的 hello world：自己当 _start 发两条 syscall，ELF 只剩 9KB"><span class="top"><span class="t">不链 libc 的 hello world：自己当 _start 发两条 syscall，ELF 只剩 9KB</span><time class="date" datetime="2026-12-27T08:40:00+08:00">2026-12-27</time></span><span class="d"><span class="cat">编译小实验</span>不链 libc 的 hello world：本机 WSL 起不来，就在 QEMU 的 Alpine Linux 3.25.1（musl，gcc 15.2.0）里用 -nostdlib 自己写 _start，内联汇编发 SYS_write(1, msg, 15) 和 SYS_exit(60, 0)，-no-pie 定住成干净静态 ELF：9240 字节，text 217、data/bss 全 0，strace 只有 4 行。</span></a></li>
  <li><a class="row" href="programming/lean-first-proof.html" title="用 Lean 4 证了小学奥数：前 n 个奇数之和等于 n²"><span class="top"><span class="t">用 Lean 4 证了小学奥数：前 n 个奇数之和等于 n²</span><time class="date" datetime="2026-12-23T20:25:00+08:00">2026-12-23</time></span><span class="d"><span class="cat">形式化初体验</span>晚上被朋友一激，拿本机现成的 elan v4.34.1 试手 Lean 4，纯 core 不拉 Mathlib：n+n=2*n 一行 omega 就过，前 n 个奇数之和等于 n² 靠归纳法，中间 rw 改错了地方把 omega 难住，最后 #print axioms 只依赖 propext 和 Quot.sound。</span></a></li>
