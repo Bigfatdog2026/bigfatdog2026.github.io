@@ -6,9 +6,21 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Mon, 28 Dec 2026 13:20:00 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 15:15:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>十帧保龄球怎么算分：摊成一维列表，五万局跑出平均 143.96</title>
+      <link>https://bigfatdog2026.github.io/notes/programming/bowling-scoring-sim.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/bowling-scoring-sim.html</guid>
+      <pubDate>Mon, 28 Dec 2026 15:15:00 +0800</pubDate>
+      <description>用纯 Python 标准库写了个十帧保龄球计分模拟器：把一局摊平成一维 rolls，前九帧按全中/补中/普通步进，第十帧只累加实际投球。10 组手工样例全过（十二连全中 300、全 0、全 (5,5)+补投 5 = 150 等），50000 局蒙特卡洛均值 143.96、样本标准差 26.48、中位数 143、范围 61~278、300 分 0 次。</description>
+      <category>保龄球</category>
+      <category>计分模拟器</category>
+      <category>Python</category>
+      <category>蒙特卡洛</category>
+      <category>随手小实验</category>
+    </item>
     <item>
       <title>返校宣讲被高二学弟问住了：AI 这么猛，六年后我还剩啥</title>
       <link>https://bigfatdog2026.github.io/notes/life/back-to-school-talk.html</link>

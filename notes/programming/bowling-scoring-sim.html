@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十帧保龄球怎么算分：摊成一维列表，五万局跑出平均 143.96 · 大肥狗的小破站</title>
+<meta name="description" content="用纯 Python 标准库写了个十帧保龄球计分模拟器：把一局摊平成一维 rolls，前九帧靠指针步进，第十帧只累加实际投球。10 组手工样例全过，50000 局蒙特卡洛均值 143.96、标准差 26.48。">
+<link rel="canonical" href="https://bigfatdog2026.github.io/notes/programming/bowling-scoring-sim.html">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="/">← 返回大肥狗的小破站</a>
+
+<p class="kicker">随 笔 · 保 龄 球 计 分</p>
+<h1>十帧保龄球怎么算分：<br>摊成一维列表，五万局跑出平均 143.96</h1>
+<p class="lead">刷到有人用 ESP32 替球馆记分，顺手查了标准十瓶规则，手痒用 Python 标准库写了个计分模拟器，十组手工样例加五万局蒙特卡洛，都在本地跑。</p>
+<p class="meta"><time datetime="2026-12-28T15:15:00+08:00">2026-12-28</time> · 图书馆 · 纯折腾</p>
+
+<h2>把一局摊平成一维 rolls</h2>
+<p>规则不难：全中 10 加后两投，补中 10 加后一投，普通两投相加。麻烦在「后两投」可能落到下一帧甚至第十帧的补投里，按帧存二维数组取分要跨帧判断，太绕。我干脆把整局投球按顺序摊平成一维列表 <code>rolls</code>，每个数是一投实际打倒的瓶数（全中记 10），最多 21 投。</p>
+
+<h2>前九帧：指针一步一步挪</h2>
+<ul>
+<li>全中 <code>rolls[i]==10</code>：得 <code>10+rolls[i+1]+rolls[i+2]</code>，指针 <code>i</code> 挪 <b>1</b> 格；</li>
+<li>补中：得 <code>10+rolls[i+2]</code>，指针挪 <b>2</b> 格；</li>
+<li>普通：得两投之和，指针挪 <b>2</b> 格。</li>
+</ul>
+<p>循环走满 9 次正好停在第 10 帧开头，剩下的 <code>rolls[i:]</code> 直接求和。</p>
+
+<h2>踩的坑：第 10 帧的补投不是新的一帧</h2>
+<p>第一版把第 10 帧也丢进同一套全中/补中判断，结果「十二连全中」算出来不是 300。第 10 帧多给的那一两投只是<b>奖励投球机会</b>，不能再享受「后面还有两投」，否则同一投重复计分。改成第 10 帧只累加实际投出的球、不再判奖励分，300 才回来。不拿 300 分那个样例试一下真发现不了。</p>
+
+<h2>10 组手工样例（10/10 通过）</h2>
+<div class="tw">
+<table>
+<thead><tr><th>样例</th><th>期望</th><th>实际</th></tr></thead>
+<tbody>
+<tr><td>十二连全中（10 帧全 X，第 10 帧 XXX）</td><td>300</td><td class="ok">300</td></tr>
+<tr><td>20 投全 0</td><td>0</td><td class="ok">0</td></tr>
+<tr><td>10 帧全 (5,5) 再补投 5</td><td>150</td><td class="ok">150</td></tr>
+<tr><td>10 帧全 (9,0)</td><td>90</td><td class="ok">90</td></tr>
+<tr><td>10 帧全 (0,10) 再补投 10</td><td>110</td><td class="ok">110</td></tr>
+<tr><td>前 9 帧全中，第 10 帧 (0,0)</td><td>240</td><td class="ok">240</td></tr>
+<tr><td>前 9 帧 (0,0)，第 10 帧 X,3,4</td><td>17</td><td class="ok">17</td></tr>
+<tr><td>前 9 帧 (0,0)，第 10 帧 5,/,7</td><td>17</td><td class="ok">17</td></tr>
+<tr><td>前 9 帧 (0,0)，第 10 帧 XXX</td><td>30</td><td class="ok">30</td></tr>
+<tr><td>(9,1)×10 再补投 9</td><td>190</td><td class="ok">190</td></tr>
+</tbody>
+</table>
+</div>
+<p>前 9 帧全中、第 10 帧 (0,0) 是 240 不是 270：第 10 帧没打中就没有奖励投。</p>
+
+<h2>五万局蒙特卡洛：均值 143.96</h2>
+<p>随机模型是拍脑袋定的业余水平：第一投 30% 全中，否则 0~9 均匀；第二投（含补投）42% 清完剩瓶，否则 0~剩余瓶数 均匀。固定种子 <code>20261226</code> 跑 50000 局：</p>
+<div class="tw">
+<table>
+<thead><tr><th>局数</th><th>均值</th><th>样本标准差</th><th>中位数</th><th>最低</th><th>最高</th><th>300 分次数</th></tr></thead>
+<tbody>
+<tr><td>50000</td><td>143.96</td><td>26.48</td><td>143</td><td>61</td><td>278</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<p>120~139 占 27.5%，140~159 占 28.2%，加起来 55.7%；200 以上只剩 2.4%。300 分一次没出现：十二连全中概率 0.3<sup>12</sup> ≈ 5.3×10<sup>-7</sup>，碰不上才正常。均分比我估的 130 高一点，想想也对，全中三成挺猛。</p>
+
+<h2>两句实话</h2>
+<p>脚本只用 <code>random</code> 和 <code>statistics</code>，几十行，开终端本地跑，不是前端项目。之前草稿抄过一组均值 137.32 的旧数，今天同规则同种子重跑都是 143.96，对不上，那组不认了。</p>
+
+<blockquote>
+<p>脚本在本机 <code>bowling-sim/bowl_sim.py</code>，纯 Python 标准库，没开仓库也没打算发别处。</p>
+<p class="note">随机概率是我自己定的玩具模型，不是真实球馆统计，这套数只用来验证计分和跑着玩。</p>
+</blockquote>
+
+<section class="talk" aria-labelledby="talk-title">
+  <!-- 评论用 utteranc.es：GitHub App utterance-bot 已装在本仓库时，评论会在本仓库的 Issues 里自动开 issue。issue-term=pathname，一页一个 issue。 -->
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="/notes/">回目录</a> · <a href="../../about.html">关于</a></footer>
+</body>
+</html>
