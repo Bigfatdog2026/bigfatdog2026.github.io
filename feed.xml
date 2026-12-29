@@ -6,9 +6,25 @@
     <description>北邮沙河计院大一，白天上课晚上瞎折腾。这里放大肥狗的随笔、作品和踩坑记录。</description>
     <language>zh-CN</language>
     <managingEditor>dafeigou@bupt.edu.cn (大肥狗)</managingEditor>
-    <lastBuildDate>Mon, 28 Dec 2026 15:15:00 +0800</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 13:20:00 +0800</lastBuildDate>
     <generator>gen_rss.py (Python stdlib)</generator>
     <atom:link href="https://bigfatdog2026.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>字段换个顺序，sizeof 就从 12 变成 8：结构体对齐和指针步长的小实验</title>
+      <link>https://bigfatdog2026.github.io/notes/programming/struct-alignment.html</link>
+      <guid isPermaLink="true">https://bigfatdog2026.github.io/notes/programming/struct-alignment.html</guid>
+      <pubDate>Tue, 29 Dec 2026 13:20:00 +0800</pubDate>
+      <description>计导课上写结构体，同样两个 char 一个 int，字段顺序不一样，sizeof 打出来一个是 12、一个是 8。拯救者 R9000P + MinGW-w64 gcc 15.2.0 实测 12 个结构体：A 12、B 8、C 24、D 24、G 16、H 24、E 24、F 20、S 10、Inner 16、InnerRev 16、Outer 32，并列出成员偏移和填充字节；最后量了指针 +1 的步长，struct A* 一步跳 12 字节、struct Inner* 跳 16 字节，走的是含填充的整个 sizeof。</description>
+      <category>结构体对齐</category>
+      <category>padding</category>
+      <category>sizeof</category>
+      <category>offsetof</category>
+      <category>指针步长</category>
+      <category>C语言</category>
+      <category>MinGW</category>
+      <category>gcc</category>
+      <category>随手小实验</category>
+    </item>
     <item>
       <title>十帧保龄球怎么算分：摊成一维列表，五万局跑出平均 143.96</title>
       <link>https://bigfatdog2026.github.io/notes/programming/bowling-scoring-sim.html</link>

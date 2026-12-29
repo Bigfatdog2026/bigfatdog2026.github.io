@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字段换个顺序，sizeof 就从 12 变成 8：结构体对齐和指针步长的小实验 · 大肥狗的小破站</title>
+<meta name="description" content="计导课写结构体，同一组 char、char、int 换个顺序，sizeof 一个是 12 一个是 8。昨天下午在拯救者上用 MinGW gcc 15.2.0 编了个 align.c，拿 sizeof、offsetof、_Alignof 把 12 个结构体量了一遍，又把 char* 到 struct Inner* 的指针 +1 步长打了出来。">
+<meta name="keywords" content="结构体对齐,padding,sizeof,offsetof,指针步长,C语言,MinGW,gcc,随手小实验">
+<link rel="canonical" href="https://bigfatdog2026.github.io/notes/programming/struct-alignment.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="字段换个顺序，sizeof 就从 12 变成 8：结构体对齐和指针步长的小实验">
+<meta property="og:description" content="计导课写结构体，同一组 char、char、int 换个顺序，sizeof 一个是 12 一个是 8。MinGW gcc 15.2.0 实测 12 个结构体的 sizeof、alignof、填充字节，外加指针 +1 的步长。">
+<meta property="og:url" content="https://bigfatdog2026.github.io/notes/programming/struct-alignment.html">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="/">← 返回大肥狗的小破站</a>
+
+<p class="kicker">结 构 体 小 实 验</p>
+<h1>字段换个顺序，sizeof 就从 12 变成 8：<br>结构体对齐和指针步长的小实验</h1>
+<p class="lead">计导课上写结构体，同样都是两个 char 一个 int，字段顺序不一样，sizeof 打出来一个是 12、一个是 8。昨天下午干脆在拯救者上开了个 <code>align.c</code>，把 sizeof、offsetof、_Alignof 都招呼上，看看 gcc 到底往里面塞了多少空字节，顺手量了各种指针 +1 到底走多远。</p>
+<p class="meta"><time datetime="2026-12-29T13:20:00+08:00">2026-12-29</time> · 沙河 · C 语言小实验</p>
+
+<h2>先把规则摆出来</h2>
+<p>书上讲对齐是三步。第一步，每个成员要放在它对齐数的整数倍偏移上，对齐数取「它自己的大小」和「最大成员对齐数」里小的那个：char 是 1，放哪儿都行；short 得落在 2 的倍数；int、float 要 4 的倍数；double、long long 和指针在 x86_64 上都是 8 字节，就得对齐到 8 的倍数。数组按元素类型对齐，嵌套结构体按它自己的最大对齐数对齐。第二步，前面的成员没排整齐，编译器就在中间插空字节（padding），给下一个成员让路。第三步，整个结构体的大小还要补齐到最大成员对齐数的整数倍，所以最后一个成员后面也常常拖着一条尾巴。</p>
+
+<h2>sizeof、alignof 和填充</h2>
+<p>环境是老几样：拯救者 R9000P（AMD Ryzen 7 7745HX，x86_64，Windows 专业版），MinGW-w64 的 gcc 15.2.0，编译命令 <code>gcc.exe -std=c17 -O2 -Wall -Wextra align.c -o align.exe</code>，零警告跑完。源码就一个 <code>align.c</code>，放在本机 <code>struct-align-lab/</code> 里。<code>_Alignof</code> 是 C11 起的关键字，<code>-std=c17</code> 直接能用；offsetof 要包含 <code>&lt;stddef.h&gt;</code>，返回的是 <code>size_t</code>，printf 用 <code>%zu</code>。下面「填充字节」一列不是机器直接打的，是我拿着每个成员的偏移，照着上面三步自己一格格数出来的。</p>
+<div class="tw">
+<table>
+<thead><tr><th>结构体</th><th>成员</th><th>sizeof</th><th>alignof</th><th>填充字节</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>char a; int b; char c;</td><td>12</td><td>4</td><td>6（3+3）</td></tr>
+<tr><td>B</td><td>char a; char b; int c;</td><td>8</td><td>4</td><td>2</td></tr>
+<tr><td>C</td><td>char a; double d; char b;</td><td>24</td><td>8</td><td>14（7+7）</td></tr>
+<tr><td>D</td><td>char a; double d; char b; int i;</td><td>24</td><td>8</td><td>10（7+3）</td></tr>
+<tr><td>G</td><td>double d; char c; int i;</td><td>16</td><td>8</td><td>3</td></tr>
+<tr><td>H</td><td>int i; double d; char c;</td><td>24</td><td>8</td><td>11（4+7）</td></tr>
+<tr><td>E</td><td>char c; int *p; char tail;</td><td>24</td><td>8</td><td>14（7+7）</td></tr>
+<tr><td>F</td><td>char c; int arr[3]; char tail;</td><td>20</td><td>4</td><td>6（3+3）</td></tr>
+<tr><td>S</td><td>char c; short arr[3]; char tail;</td><td>10</td><td>2</td><td>2（1+1）</td></tr>
+<tr><td>Inner</td><td>char a; double d;</td><td>16</td><td>8</td><td>7</td></tr>
+<tr><td>Outer</td><td>char c; struct Inner in; char e;</td><td>32</td><td>8</td><td>14（7+7）</td></tr>
+</tbody>
+</table>
+</div>
+<p>A 和 B 是我最先写的两个，字段一模一样，就只有 int 的位置不同。A 的 sizeof 是 12：a 在偏移 0，b 从 4 开始，c 在 8，中间和末尾一共填了 6 个字节，整块 12 字节里一半是空的。B 把两个 char 挨在一起，a 在 0、b 在 1，只空出 2~3 这一个缝，c 从 4 排到 7，总共 8 字节，填充只有 2 个字节。同一组字段，int 挪个位置就差了 4 字节。</p>
+<p>对着 offsetof 打出来的偏移看，还能发现后面几个有意思的。C 是 {char a; double d; char b;}，double 要 8 对齐，a 后面空 7 个字节；b 在 16，尾巴再补 7 个，一共 24。D 只是在 C 后面多加了个 int i，i 落在偏移 20、占 20~23，原来 17~19 还是空着，sizeof 照样是 24，等于白捡一个成员。G 和 H 字段也一样：G 把 double 放最前，中间只空 3 个字节，16 就够；H 把 int 放最前，int 和 double 中间空 4 个字节，末尾 c 后面再空 7 个，涨到了 24。</p>
+<p>带指针的 E 跟含 double 的差不多：指针在 x86_64 上 8 字节、对齐也是 8，c 后面空 7 个，p 占 8~15，tail 在 16，尾巴 17~23 再空 7 个，一共 24、填 14 个字节。数组就看元素类型：F 里的 int arr[3] 相当于 3 个连续的 int，对齐 4，从偏移 4 占到 15，tail 在 16，末尾补 3 个到 20，填 6 个字节；S 把数组换成 short arr[3]，对齐降到 2，arr 从 2 占到 7，tail 在 8，末尾只补 1 个，sizeof 是 10。最后是嵌套：Inner 16 字节、填 7 个；把它倒过来写的 InnerRev 也是 16，只是填充从前面挪到了后面。Outer 里放了 Inner，对齐数跟着 Inner 变成 8，c 后面空 7 个，in 占 8~23，e 在 24，25~31 再空 7 个，凑成 32。</p>
+
+<h2>指针 +1，一步迈多远</h2>
+<p>程序最后还量了指针步长。写法很土：每种类型开一个长度为 2 的数组，取 <code>&amp;buf[0]</code> 存进指针，加 1 之后再转成 <code>char *</code> 相减，看地址差了几个字节。</p>
+<div class="tw">
+<table>
+<thead><tr><th>指针类型</th><th>p + 1 跳过的字节</th><th>sizeof(*p)</th></tr></thead>
+<tbody>
+<tr><td>char*</td><td>1</td><td>1</td></tr>
+<tr><td>short*</td><td>2</td><td>2</td></tr>
+<tr><td>int*</td><td>4</td><td>4</td></tr>
+<tr><td>long long*</td><td>8</td><td>8</td></tr>
+<tr><td>double*</td><td>8</td><td>8</td></tr>
+<tr><td>int**</td><td>8</td><td>8</td></tr>
+<tr><td>struct A*</td><td>12</td><td>12</td></tr>
+<tr><td>struct Inner*</td><td>16</td><td>16</td></tr>
+</tbody>
+</table>
+</div>
+<p>规律就一句：<code>p + 1</code> 走的是 <code>sizeof(*p)</code>，不是 1 个字节。char* 一次 1 字节，int* 一次 4 字节，double* 和二级指针都是 8；轮到结构体指针，就跟着结构体整个的大小走，struct A* 一步 12 字节，struct Inner* 一步 16 字节。也难怪数组下标 <code>p[i]</code> 能直接算地址，底下的地址就是 p 加 i 个 sizeof(*p)。</p>
+<p>这趟做下来最打脸的是两件事。一是我原以为结构体有多大就是最后一个成员写到哪儿算哪儿，A 的 c 明明只到偏移 8，9 个字节就装完了，sizeof 却是 12，还得补齐到最大对齐数 4 的整数倍；二是 struct A* 加一步跳的是含填充的整个 sizeof，不是 1+4+1 那点成员大小之和，指针才不管中间哪几个字节是空着的。</p>
+
+<section class="talk" aria-labelledby="talk-title">
+  <!-- 评论用 utteranc.es：GitHub App utterance-bot 已装在本仓库时，评论会在本仓库的 Issues 里自动开 issue。issue-term=pathname，一页一个 issue。 -->
+  <h2 id="talk-title">评论区</h2>
+  <p>看完想说两句就写在下面。评论框是 utteranc.es 的小工具嵌进来的，评论会存进本站的 GitHub Issues；要登录自己的 GitHub 账号才能发，本站自己没有后端，也更不可能拿到你的邮箱。</p>
+  <div class="talk-slot">
+    <script src="https://utteranc.es/client.js"
+            data-repo="Bigfatdog2026/bigfatdog2026.github.io"
+            data-repo-id="R_kgDOWFXTGg"
+            data-issue-term="pathname"
+            data-label="comment"
+            data-theme="github-dark-orange"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+</main>
+<footer>大肥狗的个人折腾记录 · <a href="/notes/">回目录</a> · <a href="../../about.html">关于</a></footer>
+</body>
+</html>
