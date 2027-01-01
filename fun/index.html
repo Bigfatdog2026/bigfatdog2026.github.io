@@ -3,23 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TGA 与 Steam 冬促 前瞻 · 大肥狗的小破站</title>
-<meta http-equiv="refresh" content="0; url=wintersale.html?v=fb5cad8">
-<link rel="canonical" href="wintersale.html">
+<title>小页合集 · 大肥狗的小破站</title>
+<meta name="description" content="大肥狗的小破站 /fun/ 小页目录：TGA 与 Steam 冬促前瞻、TGA 2026 获奖名单、沙河红砖楼低模图，以及还在施工的 QQ 头像 SVG 复刻底稿。">
+<meta name="theme-color" content="#15181d">
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://bigfatdog2026.github.io/fun/">
+<link rel="stylesheet" href="../assets/site.css">
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#15181d;color:#e9ecf1;text-align:center;padding:24px;
-  font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;line-height:1.85;
-  background-image:radial-gradient(circle at 18% 0,#2a2116 0,transparent 45%)}
-a{color:#ffb454}
-p{margin:6px 0}
-small{color:#98a1ad}
+.lead{margin-bottom:20px}
+.list{display:flex;flex-direction:column;gap:14px;margin:26px 0 10px}
+.item{display:block;padding:16px 18px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;
+  transition:border-color .15s,background .15s,transform .15s}
+.item:hover,.item:focus-visible{border-color:var(--accent);background:var(--card2);outline:none;transform:translateY(-1px)}
+.item .t{display:block;font-family:var(--serif);font-size:20px;font-weight:700;color:var(--ink);line-height:1.45}
+.item .d{display:block;color:var(--dim);font-size:14.5px;line-height:1.75;margin-top:4px}
+.item .tags{margin-top:8px}
+.tag{display:inline-block;font-size:12px;line-height:1.9;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:0 10px;margin:0 6px 4px 0}
+.tag.hot{color:#15181d;background:var(--accent);border-color:var(--accent);font-weight:600}
+.item:hover .tag:not(.hot){border-color:var(--accent);color:var(--accent)}
+@media(max-width:560px){.item{padding:14px 15px 12px}.item .t{font-size:18px}}
 </style>
 </head>
 <body>
-<div>
-<p>正在带你去「TGA 与 Steam 冬促 前瞻」……</p>
-<p><a href="wintersale.html">没跳转的话点这里：fun/wintersale.html</a></p>
-<small>大肥狗的小破站 · /fun/</small>
-</div>
+<main class="wrap">
+<a class="back" href="../">← 返回大肥狗的小破站</a>
+
+<p class="kicker">/ f u n / · 小 页 合 集</p>
+<h1>不定期更新的小破页都堆在这儿</h1>
+<p class="lead">首页卡片放不下的整活、追更和半成品统一塞进 <code>/fun/</code>。最新的排最上面，没画完的也老老实实标着。</p>
+
+<nav class="list" aria-label="小页列表">
+<a class="item" href="qq-avatar.html">
+<span class="t">拿 SVG 复刻自己的 QQ 头像（施工底稿）</span>
+<span class="d">群里提议用 SVG 复刻 QQ 头像，我一拍脑门应了。矢量稿还在对着参考图磨 path，先挂出 640×640 的 PNG 原图和一张用像素统计做出来的内嵌 SVG 取色卡。</span>
+<span class="tags"><span class="tag hot">新 · 施工中</span><span class="tag">2027-01-01</span><span class="tag">原生 HTML + SVG</span></span>
+</a>
+<a class="item" href="wintersale.html">
+<span class="t">TGA 与 Steam 冬促 前瞻</span>
+<span class="d">我自己的蹲单：Epic 圣诞连送、TGA 直播看点、Steam 冬季特卖选单（大作 / 独立肉鸽 / 合作开黑 / 模拟经营 / 卡牌五类），价格只引 SteamDB 存档的往届史低。</span>
+<span class="tags"><span class="tag">2026-12-08</span><span class="tag">蹲折扣</span></span>
+</a>
+<a class="item" href="tga2026.html">
+<span class="t">TGA 2026 获奖名单与新游汇总</span>
+<span class="d">12 月 11 日早上有课没蹲成直播，后来对着公开报道把 31 个奖项的完整名单和当晚公布的新作逐条核了一遍。</span>
+<span class="tags"><span class="tag">2026-12</span><span class="tag">名单整理</span></span>
+</a>
+<a class="item" href="bupt-lowpoly.html">
+<span class="t">用 Blender 无头命令行搓了张沙河红砖楼低模图</span>
+<span class="d">把沙河「风味 / 教工 / 学活」那片红砖连桥楼群搭了个低模印象版，楼前还立了个 Q 版小人；同一个场景导出了 GLB，网页里能拖着转。</span>
+<span class="tags"><span class="tag">2026-12-15</span><span class="tag">Blender · three.js</span></span>
+</a>
+</nav>
+<p class="note">以前 <code>/fun/</code> 会自动跳到冬促前瞻页，现在改成正经目录了，旧文章都在上面。</p>
+</main>
+<footer>
+<p>大肥狗的小破站 · <a href="../">首页</a> · <a href="../notes/">随笔目录</a> · <a href="../about.html">关于</a></p>
+</footer>
 </body>
 </html>
