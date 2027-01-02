@@ -3,32 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>用 SVG 复刻自己的 QQ 头像（底稿施工中）· 大肥狗的小破站</title>
-<meta name="description" content="大肥狗拿 SVG 复刻自己 QQ 头像的施工底稿：目前还没画完，先挂出 640×640 的 PNG 参考原图和用 Python 统计出来的主色卡（内嵌 SVG）。满身橙黄渐变、头顶深棕大鼻子和五官的轮廓正在对着参考图一条条磨。">
+<title>用 SVG 复刻自己的 QQ 头像（七色矢量描摹版）· 大肥狗的小破站</title>
+<meta name="description" content="大肥狗拿 SVG 复刻自己 QQ 头像的成品页：把 640×640 的原图缩到 64×64 网格、按七个主色量化后，合并同色像素写成 485 条矩形 path 的外链矢量 qq-avatar.svg；满身橙黄渐变的原图和七色像素统计也一起留在页面上。">
 <meta name="theme-color" content="#15181d">
 <link rel="icon" href="data:,">
 <link rel="canonical" href="https://bigfatdog2026.github.io/fun/qq-avatar.html">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
-.wip{display:inline-block;font-size:12px;line-height:1.9;color:#15181d;background:var(--accent);border-radius:999px;padding:0 10px;margin:0 6px 6px 0;font-weight:600;vertical-align:middle}
 figure{margin:26px 0 10px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 figcaption{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:center;line-height:1.7}
 .ref-frame{display:flex;align-items:center;justify-content:center;padding:30px 14px;border-radius:10px;
   background:radial-gradient(circle at 50% 42%,#2e2216 0,#1b1f26 68%,#14171c 100%)}
 .ref-frame img{display:block;width:min(340px,76vw);height:auto;border-radius:22px;
   box-shadow:0 0 0 1px rgba(255,180,84,.28),0 22px 44px -18px rgba(212,122,9,.6)}
-.sheet{margin:22px 0 8px;padding:16px 14px 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.sheet svg{display:block;width:100%;min-width:580px;height:auto}
-.steps{margin:14px 0;padding:0;list-style:none}
-.steps li{margin:10px 0;padding:12px 16px 12px 46px;position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:15.5px}
-.steps li::before{position:absolute;left:14px;top:12px;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;font-size:12px;font-weight:700}
-.steps .done{border-color:#2f4634}
-.steps .done::before{content:"✓";background:rgba(141,219,140,.16);color:var(--ok)}
-.steps .doing{border-color:#5a4322}
-.steps .doing::before{content:"…";background:rgba(255,180,84,.16);color:var(--accent)}
-.steps .todo::before{content:"·";background:var(--card2);color:var(--dim)}
-.steps b{color:var(--ink)}
-.steps span{color:var(--dim)}
+.pair{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;justify-content:center}
+.pair>div{flex:1 1 260px;max-width:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 14px;border-radius:10px;
+  background:radial-gradient(circle at 50% 42%,#2e2216 0,#1b1f26 68%,#14171c 100%)}
+.pair img{display:block;width:min(300px,72vw);height:auto;border-radius:22px;
+  box-shadow:0 0 0 1px rgba(255,180,84,.28),0 22px 44px -18px rgba(212,122,9,.6)}
+.pair .lbl{display:block;margin-top:14px;font-size:12.5px;color:var(--dim);letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;padding:0;list-style:none}
+.chips li{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;background:var(--card);border:1px solid var(--line);border-radius:999px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink)}
+.chips i{display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.22)}
+.chips small{color:var(--dim);font-size:12px}
+.check{margin:14px 0;padding:0;list-style:none}
+.check li{margin:10px 0;padding:12px 16px 12px 46px;position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:15.5px}
+.check li::before{position:absolute;left:14px;top:12px;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;font-size:12px;font-weight:700;content:"✓";background:rgba(141,219,140,.16);color:var(--ok)}
+.check b{color:var(--ink)}
+.check span{color:var(--dim)}
 </style>
 </head>
 <body>
@@ -36,50 +38,48 @@ figcaption{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:center;l
 <a class="back" href="./">← 返回 /fun/ 小页目录</a>
 
 <p class="kicker">Q Q 头 像 · S V G 复 刻</p>
-<h1>拿 SVG 复刻自己的 QQ 头像：一份还没画完的底稿</h1>
-<p class="lead"><span class="wip">施工中 · 底稿</span>群里从零开始的roadside生活提了一嘴「要不拿 SVG 复刻一下自己的 QQ 头像」，我一拍脑门应了。真动手才知道自己这张头像有多难描：白底上一只奶乎乎的橙黄色小家伙，浑身都是渐变，头顶还顶着一颗深棕色的大鼻子，一只黑眼珠，还张着嘴笑、露出上排牙和粉舌头。</p>
-<p class="meta"><time datetime="2027-01-01T19:20:00+08:00">2027-01-01</time> · 拯救者 R9000P · 原生 HTML + 内嵌 SVG · 状态：矢量稿还在磨，先把参考图和取色底稿挂出来</p>
+<h1>拿 SVG 复刻自己的 QQ 头像：七色矢量描摹版完工了</h1>
+<p class="lead">群里从零开始的roadside生活提了一嘴「要不拿 SVG 复刻一下自己的 QQ 头像」，我一拍脑门应了。真动手才知道自己这张头像有多难描：白底上一只奶乎乎的橙黄色小家伙，浑身都是渐变，头顶还顶着一颗深棕色的大鼻子，一只黑眼珠，还张着嘴笑、露出上排牙和粉舌头。磨了两天，现在这张矢量稿总算定稿上线了——不是摆七个色块糊弄，是能直接放大看的 <code>qq-avatar.svg</code>。</p>
+<p class="meta"><time datetime="2027-01-01T19:20:00+08:00">2027-01-01</time> 开工 · <time datetime="2027-01-02T14:10:00+08:00">2027-01-02</time> 定稿 · 拯救者 R9000P · 原生 HTML + 外链 SVG · 状态：已完成（485 条 path）</p>
 
-<h2>先看一眼原头像</h2>
-<p>页面骨架是开着 <code>dsh</code> 接 deepseek 先起的，配色和 <code>&lt;path&gt;</code> 我打算自己对着参考图一条条调。先把要复刻的对象摆出来——这是从 QQ 资料页截下来、裁成 640×640 的原图，是张 PNG，不是矢量图：</p>
+<h2>成品和原图摆一起看</h2>
+<p>页面骨架是开着 <code>dsh</code> 接 deepseek 先起的，后来描图、调配色和改 <code>&lt;path&gt;</code> 是我自己对着渲染出来的图一遍遍改的。左边是成品矢量稿，右边是从 QQ 资料页截下来、裁成 640×640 的原图（PNG）。</p>
 <figure>
-<div class="ref-frame"><img src="qq-avatar-ref.png" width="639" height="640" alt="大肥狗的 QQ 头像参考原图：白底上一只橙黄渐变的卡通小家伙，头顶一颗深棕色大鼻子，一只黑眼珠，竖着一只耳朵，张着嘴笑，露出上排白牙和粉色舌头"></div>
-<figcaption>参考底图 · QQ 头像原图 640×640（PNG）· 身上那些橙黄渐变就是最难搞的部分</figcaption>
+<div class="pair">
+<div><img src="qq-avatar.svg" width="320" height="320" alt="大肥狗 QQ 头像的 SVG 复刻版：白底上一只橙黄渐变的卡通小家伙，头顶深棕色大鼻子，一只黑眼珠，竖着一只耳朵，张嘴笑露出上排牙和粉舌头"><span class="lbl">↑ 成品 · qq-avatar.svg（矢量，外链文件）</span></div>
+<div><img src="qq-avatar-ref.png" width="639" height="640" alt="大肥狗的 QQ 头像参考原图：白底上一只橙黄渐变的卡通小家伙，头顶一颗深棕色大鼻子，一只黑眼珠，竖着一只耳朵，张着嘴笑，露出上排白牙和粉色舌头"><span class="lbl">参考原图 · 640×640 PNG</span></div>
+</div>
+<figcaption>左：<code>qq-avatar.svg</code>（页面上按 320×320 显示，内部是 64×64 的网格，放大不糊）· 右：QQ 头像原图 · 原图那些柔光和渐变就是最磨人的部分</figcaption>
 </figure>
 
-<h2>取色底稿：先把手头摸出来的挂上来</h2>
-<p>SVG 的曲线还没磨顺，我不想随便画个歪的矢量图糊弄。今天下午先用 Python 对着参考图跑了个笨办法：按 16 级量化统计全图颜色，再把每个色桶里的像素求平均。结果很直白——白底自己就占了 <strong>55.1%</strong>，剩下的基本是一整个橙黄家族（<code>#CC760B</code> 到 <code>#F8A818</code>），外加头顶那颗大鼻子的深棕 <code>#471304</code>。</p>
-<div class="sheet">
-<svg viewBox="0 0 660 150" role="img" aria-label="从参考头像统计出的七个代表色：白 55.1%、橙 D47A09 8.3%、深橙 CC760B 3.1%、橙 D9840B 3.0%、橙黄 D68618 2.8%、亮橙 F8A818 2.2%、深棕 471304 1.8%">
-<title>QQ 头像取色卡（对参考图像素统计所得）</title>
-<rect x="9" y="8" width="82" height="82" rx="16" fill="#FFFFFF" stroke="#FFFFFF" stroke-opacity=".35"/>
-<rect x="101" y="8" width="82" height="82" rx="16" fill="#D47A09"/>
-<rect x="193" y="8" width="82" height="82" rx="16" fill="#CC760B"/>
-<rect x="285" y="8" width="82" height="82" rx="16" fill="#D9840B"/>
-<rect x="377" y="8" width="82" height="82" rx="16" fill="#D68618"/>
-<rect x="469" y="8" width="82" height="82" rx="16" fill="#F8A818"/>
-<rect x="561" y="8" width="82" height="82" rx="16" fill="#471304" stroke="#FFB454" stroke-opacity=".35"/>
-<g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" text-anchor="middle" fill="#e9ecf1" font-size="14">
-<text x="50" y="116">#FFFFFF</text><text x="142" y="116">#D47A09</text><text x="234" y="116">#CC760B</text><text x="326" y="116">#D9840B</text><text x="418" y="116">#D68618</text><text x="510" y="116">#F8A818</text><text x="602" y="116">#471304</text>
-</g>
-<g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" text-anchor="middle" fill="#98a1ad" font-size="12">
-<text x="50" y="136">55.1%</text><text x="142" y="136">8.3%</text><text x="234" y="136">3.1%</text><text x="326" y="136">3.0%</text><text x="418" y="136">2.8%</text><text x="510" y="136">2.2%</text><text x="602" y="136">1.8%</text>
-</g>
-</svg>
-<p class="cap">↑ 这张取色卡本身就是内嵌 SVG（不是图片），色值来自对参考图的像素统计</p>
-</div>
-<p>光是主色就有这么多层相邻的橙，意味着光填色就得挂好几个 <code>&lt;linearGradient&gt;</code>，渐变停靠点还得一处一处对着原图吸。这部分我还在磨。</p>
-
-<h2>现在画到哪了</h2>
-<ul class="steps">
-<li class="done"><b>已完成 · 参考与采样</b>　<span>截图、裁出 640×640 的参考头像；写了几个小脚本，按行、按列、分区域统计前景范围、主色，以及眼睛、嘴巴、舌头附近的局部像素。</span></li>
-<li class="doing"><b>正在进行 · 写 path</b>　<span>对着采样出来的坐标一条条写 <code>&lt;path&gt;</code>：先把身子、竖起的耳朵和头顶大鼻子的外轮廓勾出来，再补黑眼珠、张开的嘴、上排白牙和粉舌头；满身的橙黄渐变用 <code>&lt;linearGradient&gt;</code> 往原图上靠。</span></li>
-<li class="todo"><b>还没做 · 定稿替换</b>　<span>整张 SVG 还没定稿，所以这页暂时没有能无损放大的矢量稿，现在挂的还是参考 PNG。</span></li>
+<h2>这张矢量图是怎么描出来的</h2>
+<p>我不装：一开始想手写贝塞尔曲线去勾鼻头、耳朵和嘴角，对着一张 640×640 的位图挪锚点，挪到眼睛就歪了，索性换了个笨但稳的描摹法子，全写在一个 <code>trace.py</code> 里，三步：</p>
+<ul class="check">
+<li><b>缩网格</b>　<span>用 PIL 把 640×640 的原图 LANCZOS 缩到 64×64，每个格子当一块要上色的色块。</span></li>
+<li><b>七色最近色量化</b>　<span>先把整张图的颜色按像素统计聚成七个代表色（白 <code>#FFFFFF</code> 打底，橙黄家族 <code>#D47A09</code> / <code>#CC760B</code> / <code>#D9840B</code> / <code>#D68618</code> / <code>#F8A818</code>，外加鼻头那块深棕 <code>#471304</code>），再让每个格子归到离它最近的那个色。</span></li>
+<li><b>合并成 path</b>　<span>同一行里连续同色的格子合成一条矩形子路径 <code>M x y h w v1 h-w z</code>，按颜色分六层叠上去，白底用一条 <code>&lt;rect&gt;</code>。最后数出来 <strong>485 条 <code>&lt;path&gt;</code></strong>，亮橙 <code>#F8A818</code> 占的格子最多（500 格），鼻头的深棕只有 156 格。</span></li>
 </ul>
+<p>渲出来那一瞬间挺爽的：眯着眼看就是原头像，鼻头、眼珠、张嘴露的上排牙和粉舌头、竖起来的那只耳朵都认得出。当然它本质是「像素级描摹」而不是曲线拟合，边缘的过渡和原图那种柔光渐变我还没能力一条条描出来，已经坦坦白白写在这里了。</p>
 
-<h2>为什么先挂个半成品</h2>
-<p>本来想等画完再发，但手头暂时只有原图和一堆采样脚本，干脆先占个坑，把底稿晒出来，免得被问进度时拿不出东西。等定稿了，我会把上面这张参考 PNG 换成内嵌 SVG，再把用到的渐变和配色更新到这页。</p>
-<p class="note">小声说：AI 起骨架确实快，真正费命的是对着一张 640×640 的图一条条挪锚点。有进展我再回来改这页。</p>
+<h2>从原图里抽出来的七个主色</h2>
+<ul class="chips">
+<li><i style="background:#FFFFFF"></i>#FFFFFF <small>白底</small></li>
+<li><i style="background:#F8A818"></i>#F8A818 <small>亮橙 500 格</small></li>
+<li><i style="background:#D47A09"></i>#D47A09 <small>332 格</small></li>
+<li><i style="background:#D9840B"></i>#D9840B <small>279 格</small></li>
+<li><i style="background:#CC760B"></i>#CC760B <small>260 格</small></li>
+<li><i style="background:#D68618"></i>#D68618 <small>253 格</small></li>
+<li><i style="background:#471304"></i>#471304 <small>鼻头深棕 156 格</small></li>
+</ul>
+<p>色值是早先按 16 级量化对原图跑像素统计得出来的：白底自己就占了 <strong>55.1%</strong>，剩下基本是一整个橙黄家族，外加鼻头那颗深棕。上面括号里的格数是我在 64×64 矢量网格里一格一格数出来的，所以和百分比对不上号是正常的。</p>
+
+<h2>收尾清单</h2>
+<ul class="check">
+<li><b>已完成 · 参考与采样</b>　<span>截图、裁出 640×640 参考头像；写小脚本按行按列统计前景范围、主色和眼睛、嘴巴、舌头附近的局部像素。</span></li>
+<li><b>已完成 · 描摹成矢量</b>　<span><code>trace.py</code> 搞定量化与合并，输出 <code>qq-avatar.svg</code>，再拿 resvg 渲成 PNG 和原图并排对了几轮才定稿。</span></li>
+<li><b>已完成 · 替换上线</b>　<span>这一页原来挂的取色卡已经换成真正的矢量头像；<code>fun/qq-avatar.svg</code> 跟页面一起推到了 GitHub Pages，点开就是原文件。</span></li>
+</ul>
+<p class="note">小声说：AI 起骨架确实快，真正费命的是对着渲染图和原图来回找哪儿不像。现在这版是像素描摹出来的七色矢量稿，以后要是把贝塞尔曲线版磨出来了，我再回来换图。</p>
 </main>
 <footer>
 <p>大肥狗的小破站 · <a href="/">首页</a> · <a href="./">/fun/ 小页目录</a> · <a href="../about.html">关于</a> · <a href="https://bigfatdog2026.github.io/fun/qq-avatar.html">本文固定链接</a></p>
