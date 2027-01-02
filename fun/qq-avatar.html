@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>用 SVG 复刻自己的 QQ 头像（七色矢量描摹版）· 大肥狗的小破站</title>
-<meta name="description" content="大肥狗拿 SVG 复刻自己 QQ 头像的成品页：把 640×640 的原图缩到 64×64 网格、按七个主色量化后，合并同色像素写成 485 条矩形 path 的外链矢量 qq-avatar.svg；满身橙黄渐变的原图和七色像素统计也一起留在页面上。">
+<meta name="description" content="大肥狗拿 SVG 复刻自己 QQ 头像的成品页：把 640×640 的原图缩到 128×128 网格、按七个主色量化后，合并同色像素写成 1177 条矩形 path 的外链矢量 qq-avatar.svg；满身橙黄渐变的原图和七色像素统计也一起留在页面上。">
 <meta name="theme-color" content="#15181d">
 <link rel="icon" href="data:,">
 <link rel="canonical" href="https://bigfatdog2026.github.io/fun/qq-avatar.html">
@@ -39,8 +39,8 @@ figcaption{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:center;l
 
 <p class="kicker">Q Q 头 像 · S V G 复 刻</p>
 <h1>拿 SVG 复刻自己的 QQ 头像：七色矢量描摹版完工了</h1>
-<p class="lead">群里从零开始的roadside生活提了一嘴「要不拿 SVG 复刻一下自己的 QQ 头像」，我一拍脑门应了。真动手才知道自己这张头像有多难描：白底上一只奶乎乎的橙黄色小家伙，浑身都是渐变，头顶还顶着一颗深棕色的大鼻子，一只黑眼珠，还张着嘴笑、露出上排牙和粉舌头。磨了两天，现在这张矢量稿总算定稿上线了——不是摆七个色块糊弄，是能直接放大看的 <code>qq-avatar.svg</code>。</p>
-<p class="meta"><time datetime="2027-01-01T19:20:00+08:00">2027-01-01</time> 开工 · <time datetime="2027-01-02T14:10:00+08:00">2027-01-02</time> 定稿 · 拯救者 R9000P · 原生 HTML + 外链 SVG · 状态：已完成（485 条 path）</p>
+<p class="lead">群里从零开始的roadside生活提了一嘴「要不拿 SVG 复刻一下自己的 QQ 头像」，我一拍脑门应了。真动手才知道自己这张头像有多难描：白底上一只奶乎乎的橙黄色小家伙，浑身都是渐变，头顶还顶着一颗深棕色的大鼻子，一只黑眼珠，还张着嘴笑、露出上排牙和粉舌头。磨了两天，现在这张矢量稿总算定稿上线了——不是摆七个色块糊弄，是能直接放大看的 <code>qq-avatar.svg</code>。后来群里从零开始的roadside生活问了句「清晰度能不能翻个倍」，我就把网格从 64×64 翻到了 128×128 重描了一遍。</p>
+<p class="meta"><time datetime="2027-01-01T19:20:00+08:00">2027-01-01</time> 开工 · <time datetime="2027-01-02T14:10:00+08:00">2027-01-02</time> 定稿 · 拯救者 R9000P · 原生 HTML + 外链 SVG · 状态：已完成（128 网格 · 1177 条 path）</p>
 
 <h2>成品和原图摆一起看</h2>
 <p>页面骨架是开着 <code>dsh</code> 接 deepseek 先起的，后来描图、调配色和改 <code>&lt;path&gt;</code> 是我自己对着渲染出来的图一遍遍改的。左边是成品矢量稿，右边是从 QQ 资料页截下来、裁成 640×640 的原图（PNG）。</p>
@@ -49,34 +49,34 @@ figcaption{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:center;l
 <div><img src="qq-avatar.svg" width="320" height="320" alt="大肥狗 QQ 头像的 SVG 复刻版：白底上一只橙黄渐变的卡通小家伙，头顶深棕色大鼻子，一只黑眼珠，竖着一只耳朵，张嘴笑露出上排牙和粉舌头"><span class="lbl">↑ 成品 · qq-avatar.svg（矢量，外链文件）</span></div>
 <div><img src="qq-avatar-ref.png" width="639" height="640" alt="大肥狗的 QQ 头像参考原图：白底上一只橙黄渐变的卡通小家伙，头顶一颗深棕色大鼻子，一只黑眼珠，竖着一只耳朵，张着嘴笑，露出上排白牙和粉色舌头"><span class="lbl">参考原图 · 640×640 PNG</span></div>
 </div>
-<figcaption>左：<code>qq-avatar.svg</code>（页面上按 320×320 显示，内部是 64×64 的网格，放大不糊）· 右：QQ 头像原图 · 原图那些柔光和渐变就是最磨人的部分</figcaption>
+<figcaption>左：<code>qq-avatar.svg</code>（页面上按 320×320 显示，内部是 128×128 的网格，放大不糊）· 右：QQ 头像原图 · 原图那些柔光和渐变就是最磨人的部分</figcaption>
 </figure>
 
 <h2>这张矢量图是怎么描出来的</h2>
 <p>我不装：一开始想手写贝塞尔曲线去勾鼻头、耳朵和嘴角，对着一张 640×640 的位图挪锚点，挪到眼睛就歪了，索性换了个笨但稳的描摹法子，全写在一个 <code>trace.py</code> 里，三步：</p>
 <ul class="check">
-<li><b>缩网格</b>　<span>用 PIL 把 640×640 的原图 LANCZOS 缩到 64×64，每个格子当一块要上色的色块。</span></li>
+<li><b>缩网格</b>　<span>用 PIL 把 640×640 的原图 LANCZOS 缩到 128×128，每个格子当一块要上色的色块。（头一版是 64×64，群友嫌不够清晰，照样放大一倍重跑，格子数从 4096 变成 16384。）</span></li>
 <li><b>七色最近色量化</b>　<span>先把整张图的颜色按像素统计聚成七个代表色（白 <code>#FFFFFF</code> 打底，橙黄家族 <code>#D47A09</code> / <code>#CC760B</code> / <code>#D9840B</code> / <code>#D68618</code> / <code>#F8A818</code>，外加鼻头那块深棕 <code>#471304</code>），再让每个格子归到离它最近的那个色。</span></li>
-<li><b>合并成 path</b>　<span>同一行里连续同色的格子合成一条矩形子路径 <code>M x y h w v1 h-w z</code>，按颜色分六层叠上去，白底用一条 <code>&lt;rect&gt;</code>。最后数出来 <strong>485 条 <code>&lt;path&gt;</code></strong>，亮橙 <code>#F8A818</code> 占的格子最多（500 格），鼻头的深棕只有 156 格。</span></li>
+<li><b>合并成 path</b>　<span>同一行里连续同色的格子合成一条矩形子路径 <code>M x y h w v1 h-w z</code>，按颜色分六层叠上去，白底用一条 <code>&lt;rect&gt;</code>。最后数出来 <strong>1177 条 <code>&lt;path&gt;</code></strong>（外加一条白底 <code>&lt;rect&gt;</code>），亮橙 <code>#F8A818</code> 占的格子最多（1994 格），鼻头的深棕 663 格。</span></li>
 </ul>
 <p>渲出来那一瞬间挺爽的：眯着眼看就是原头像，鼻头、眼珠、张嘴露的上排牙和粉舌头、竖起来的那只耳朵都认得出。当然它本质是「像素级描摹」而不是曲线拟合，边缘的过渡和原图那种柔光渐变我还没能力一条条描出来，已经坦坦白白写在这里了。</p>
 
 <h2>从原图里抽出来的七个主色</h2>
 <ul class="chips">
 <li><i style="background:#FFFFFF"></i>#FFFFFF <small>白底</small></li>
-<li><i style="background:#F8A818"></i>#F8A818 <small>亮橙 500 格</small></li>
-<li><i style="background:#D47A09"></i>#D47A09 <small>332 格</small></li>
-<li><i style="background:#D9840B"></i>#D9840B <small>279 格</small></li>
-<li><i style="background:#CC760B"></i>#CC760B <small>260 格</small></li>
-<li><i style="background:#D68618"></i>#D68618 <small>253 格</small></li>
-<li><i style="background:#471304"></i>#471304 <small>鼻头深棕 156 格</small></li>
+<li><i style="background:#F8A818"></i>#F8A818 <small>亮橙 1994 格</small></li>
+<li><i style="background:#D47A09"></i>#D47A09 <small>1288 格</small></li>
+<li><i style="background:#D9840B"></i>#D9840B <small>1122 格</small></li>
+<li><i style="background:#CC760B"></i>#CC760B <small>995 格</small></li>
+<li><i style="background:#D68618"></i>#D68618 <small>1104 格</small></li>
+<li><i style="background:#471304"></i>#471304 <small>鼻头深棕 663 格</small></li>
 </ul>
-<p>色值是早先按 16 级量化对原图跑像素统计得出来的：白底自己就占了 <strong>55.1%</strong>，剩下基本是一整个橙黄家族，外加鼻头那颗深棕。上面括号里的格数是我在 64×64 矢量网格里一格一格数出来的，所以和百分比对不上号是正常的。</p>
+<p>色值是早先按 16 级量化对原图跑像素统计得出来的：白底自己就占了 <strong>55.1%</strong>，剩下基本是一整个橙黄家族，外加鼻头那颗深棕。上面括号里的格数是我在 128×128 矢量网格里一格一格数出来的，所以和百分比对不上号是正常的（白底占 9218 格）。</p>
 
 <h2>收尾清单</h2>
 <ul class="check">
 <li><b>已完成 · 参考与采样</b>　<span>截图、裁出 640×640 参考头像；写小脚本按行按列统计前景范围、主色和眼睛、嘴巴、舌头附近的局部像素。</span></li>
-<li><b>已完成 · 描摹成矢量</b>　<span><code>trace.py</code> 搞定量化与合并，输出 <code>qq-avatar.svg</code>，再拿 resvg 渲成 PNG 和原图并排对了几轮才定稿。</span></li>
+<li><b>已完成 · 描摹成矢量</b>　<span><code>trace.py</code> 搞定量化与合并，输出 <code>qq-avatar.svg</code>，再拿 resvg 渲成 PNG 和原图并排比色差；后来又把网格从 64 翻倍到 128，512px 下平均色差从 6.07 降到 5.39（0~255）。</span></li>
 <li><b>已完成 · 替换上线</b>　<span>这一页原来挂的取色卡已经换成真正的矢量头像；<code>fun/qq-avatar.svg</code> 跟页面一起推到了 GitHub Pages，点开就是原文件。</span></li>
 </ul>
 <p class="note">小声说：AI 起骨架确实快，真正费命的是对着渲染图和原图来回找哪儿不像。现在这版是像素描摹出来的七色矢量稿，以后要是把贝塞尔曲线版磨出来了，我再回来换图。</p>
