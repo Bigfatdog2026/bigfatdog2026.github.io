@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>用 SVG 复刻自己的 QQ 头像（七色矢量描摹版）· 大肥狗的小破站</title>
-<meta name="description" content="大肥狗拿 SVG 复刻自己 QQ 头像的成品页：把 640×640 的原图缩到 128×128 网格、按七个主色量化后，合并同色像素写成 1177 条矩形 path 的外链矢量 qq-avatar.svg；满身橙黄渐变的原图和七色像素统计也一起留在页面上。">
+<title>用 SVG 复刻自己的 QQ 头像（24 色自适应调色板描摹版）· 大肥狗的小破站</title>
+<meta name="description" content="大肥狗拿 SVG 复刻自己 QQ 头像的成品页（第三版）：把 640×640 的原图缩到 128×128 网格，用加权 k-means 加一个眼珠黑强调色凑成 24 色自适应调色板，把舌头粉、牙奶油白、眼珠深、鼻头棕、肚子浅黄都单独分了色，再合并同色像素描成 1540 条矩形 path 的外链矢量 qq-avatar.svg；页面上和原图并排对比。">
 <meta name="theme-color" content="#15181d">
 <link rel="icon" href="data:,">
 <link rel="canonical" href="https://bigfatdog2026.github.io/fun/qq-avatar.html">
@@ -38,9 +38,9 @@ figcaption{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:center;l
 <a class="back" href="./">← 返回 /fun/ 小页目录</a>
 
 <p class="kicker">Q Q 头 像 · S V G 复 刻</p>
-<h1>拿 SVG 复刻自己的 QQ 头像：七色矢量描摹版完工了</h1>
-<p class="lead">群里从零开始的roadside生活提了一嘴「要不拿 SVG 复刻一下自己的 QQ 头像」，我一拍脑门应了。真动手才知道自己这张头像有多难描：白底上一只奶乎乎的橙黄色小家伙，浑身都是渐变，头顶还顶着一颗深棕色的大鼻子，一只黑眼珠，还张着嘴笑、露出上排牙和粉舌头。磨了两天，现在这张矢量稿总算定稿上线了——不是摆七个色块糊弄，是能直接放大看的 <code>qq-avatar.svg</code>。后来群里从零开始的roadside生活问了句「清晰度能不能翻个倍」，我就把网格从 64×64 翻到了 128×128 重描了一遍。</p>
-<p class="meta"><time datetime="2027-01-01T19:20:00+08:00">2027-01-01</time> 开工 · <time datetime="2027-01-02T14:10:00+08:00">2027-01-02</time> 定稿 · 拯救者 R9000P · 原生 HTML + 外链 SVG · 状态：已完成（128 网格 · 1177 条 path）</p>
+<h1>拿 SVG 复刻自己的 QQ 头像：24 色自适应调色板版完工了</h1>
+<p class="lead">群里从零开始的roadside生活提了一嘴「要不拿 SVG 复刻一下自己的 QQ 头像」，我一拍脑门应了。真动手才知道自己这张头像有多难描：白底上一只奶乎乎的橙黄色小家伙，浑身都是渐变，头顶还顶着一颗深棕色的大鼻子，一只黑眼珠，还张着嘴笑、露出上排牙和粉舌头。磨了两天，现在这张矢量稿定稿上线了——不是摆几个色块糊弄，是能直接放大看的 <code>qq-avatar.svg</code>。后来群里从零开始的roadside生活问「清晰度能不能翻个倍」，我把网格从 64×64 翻到了 128×128；再后来大伙又反馈牙、舌头、眼珠、鼻头和肚子的颜色不够准，于是有了现在这一版 24 色自适应调色板。</p>
+<p class="meta"><time datetime="2027-01-01T19:20:00+08:00">2027-01-01</time> 开工 · <time datetime="2027-01-02T14:13:00+08:00">2027-01-02</time> 三改定稿 · 拯救者 R9000P · 原生 HTML + 外链 SVG · 状态：已完成（128 网格 · 24 色 · 1540 条 path）</p>
 
 <h2>成品和原图摆一起看</h2>
 <p>页面骨架是开着 <code>dsh</code> 接 deepseek 先起的，后来描图、调配色和改 <code>&lt;path&gt;</code> 是我自己对着渲染出来的图一遍遍改的。左边是成品矢量稿，右边是从 QQ 资料页截下来、裁成 640×640 的原图（PNG）。</p>
@@ -49,37 +49,55 @@ figcaption{color:var(--dim);font-size:13.5px;margin-top:10px;text-align:center;l
 <div><img src="qq-avatar.svg" width="320" height="320" alt="大肥狗 QQ 头像的 SVG 复刻版：白底上一只橙黄渐变的卡通小家伙，头顶深棕色大鼻子，一只黑眼珠，竖着一只耳朵，张嘴笑露出上排牙和粉舌头"><span class="lbl">↑ 成品 · qq-avatar.svg（矢量，外链文件）</span></div>
 <div><img src="qq-avatar-ref.png" width="639" height="640" alt="大肥狗的 QQ 头像参考原图：白底上一只橙黄渐变的卡通小家伙，头顶一颗深棕色大鼻子，一只黑眼珠，竖着一只耳朵，张着嘴笑，露出上排白牙和粉色舌头"><span class="lbl">参考原图 · 640×640 PNG</span></div>
 </div>
-<figcaption>左：<code>qq-avatar.svg</code>（页面上按 320×320 显示，内部是 128×128 的网格，放大不糊）· 右：QQ 头像原图 · 原图那些柔光和渐变就是最磨人的部分</figcaption>
+<figcaption>左：<code>qq-avatar.svg</code>（页面上按 320×320 显示，内部是 128×128 的网格、24 色调色板，放大不糊）· 右：QQ 头像原图 · 原图那些柔光和渐变就是最磨人的部分</figcaption>
 </figure>
 
 <h2>这张矢量图是怎么描出来的</h2>
-<p>我不装：一开始想手写贝塞尔曲线去勾鼻头、耳朵和嘴角，对着一张 640×640 的位图挪锚点，挪到眼睛就歪了，索性换了个笨但稳的描摹法子，全写在一个 <code>trace.py</code> 里，三步：</p>
+<p>我不装：一开始想手写贝塞尔曲线去勾鼻头、耳朵和嘴角，对着一张 640×640 的位图挪锚点，挪到眼睛就歪了，索性换了个笨但稳的描摹法子。前两版写在一个 <code>trace.py</code> 里，这一版改调色板另写了 <code>trace_auto.py</code>，分三步：</p>
 <ul class="check">
-<li><b>缩网格</b>　<span>用 PIL 把 640×640 的原图 LANCZOS 缩到 128×128，每个格子当一块要上色的色块。（头一版是 64×64，群友嫌不够清晰，照样放大一倍重跑，格子数从 4096 变成 16384。）</span></li>
-<li><b>七色最近色量化</b>　<span>先把整张图的颜色按像素统计聚成七个代表色（白 <code>#FFFFFF</code> 打底，橙黄家族 <code>#D47A09</code> / <code>#CC760B</code> / <code>#D9840B</code> / <code>#D68618</code> / <code>#F8A818</code>，外加鼻头那块深棕 <code>#471304</code>），再让每个格子归到离它最近的那个色。</span></li>
-<li><b>合并成 path</b>　<span>同一行里连续同色的格子合成一条矩形子路径 <code>M x y h w v1 h-w z</code>，按颜色分六层叠上去，白底用一条 <code>&lt;rect&gt;</code>。最后数出来 <strong>1177 条 <code>&lt;path&gt;</code></strong>（外加一条白底 <code>&lt;rect&gt;</code>），亮橙 <code>#F8A818</code> 占的格子最多（1994 格），鼻头的深棕 663 格。</span></li>
+<li><b>缩网格</b>　<span>用 PIL 把 640×640 的原图 LANCZOS 缩到 128×128，每个格子当一块要上色的色块。（头一版是 64×64，应群友要求翻倍到 128，格子数从 4096 变成 16384。）</span></li>
+<li><b>自适应调色板</b>　<span>第一版只拿七个主色做最近色量化，结果面积小的粉舌头、黑眼珠、奶油色的牙和浅黄肚皮全被橙色吞了。这次直接在 128×128 的像素上跑 k-means，让照片自己决定用哪 24 个色：橙色系按像素数正常投票，粉、暗部、奶油和浅黄那几个区域给了点权重；另外从原图瞳孔核心取了一个眼珠黑 <code>#3F2313</code> 固定进调色板。最后每个格子归到离它最近的那一色。</span></li>
+<li><b>合并成 path</b>　<span>同一行里连续同色的格子合成一条矩形子路径 <code>M x y h w v1 h-w z</code>，剩下 23 个色逐层叠上去，白底用一条 <code>&lt;rect&gt;</code>。最后数出来 <strong>1540 条 <code>&lt;path&gt;</code></strong>（外加一条白底 <code>&lt;rect&gt;</code>），文件 69,422 字节；主橙 <code>#D17D11</code> 占的格子最多（2843 格），眼珠黑 <code>#3F2313</code> 最少，只有 13 格，但少了它眼睛就没神。</span></li>
 </ul>
-<p>渲出来那一瞬间挺爽的：眯着眼看就是原头像，鼻头、眼珠、张嘴露的上排牙和粉舌头、竖起来的那只耳朵都认得出。当然它本质是「像素级描摹」而不是曲线拟合，边缘的过渡和原图那种柔光渐变我还没能力一条条描出来，已经坦坦白白写在这里了。</p>
+<p>这一版最明显的变化：舌头是粉的了（<code>#CF6369</code> 44 格加舌根的 <code>#B54E52</code> 44 格），牙齿和上唇有奶油白 <code>#F6E7D3</code> 90 格，眼珠有一小块独立的黑 <code>#3F2313</code>，鼻头是深棕 <code>#431104</code> 307 格，肚子是浅黄 <code>#E7BE62</code> 407 格加黄橙 <code>#EDB348</code> 353 格。当然它本质还是「像素级描摹」而不是曲线拟合，边缘的过渡和原图那种柔光渐变我还没能力一条条描出来，已经坦坦白白写在这里了。</p>
 
-<h2>从原图里抽出来的七个主色</h2>
+<h2>24 色调色板长这样</h2>
+<p>下面是这一版在 128×128 网格上实际用到的全部 24 个色（按从亮到暗排，括号里是占的格子数，加起来正好 16384 格）：</p>
 <ul class="chips">
-<li><i style="background:#FFFFFF"></i>#FFFFFF <small>白底</small></li>
-<li><i style="background:#F8A818"></i>#F8A818 <small>亮橙 1994 格</small></li>
-<li><i style="background:#D47A09"></i>#D47A09 <small>1288 格</small></li>
-<li><i style="background:#D9840B"></i>#D9840B <small>1122 格</small></li>
-<li><i style="background:#CC760B"></i>#CC760B <small>995 格</small></li>
-<li><i style="background:#D68618"></i>#D68618 <small>1104 格</small></li>
-<li><i style="background:#471304"></i>#471304 <small>鼻头深棕 663 格</small></li>
+<li><i style="background:#FFFFFF"></i>#FFFFFF <small>白底 8999 格</small></li>
+<li><i style="background:#F6E7D3"></i>#F6E7D3 <small>牙/唇奶油白 90 格</small></li>
+<li><i style="background:#FAE6B2"></i>#FAE6B2 <small>浅奶黄 23 格</small></li>
+<li><i style="background:#F7DCB2"></i>#F7DCB2 <small>奶油过渡 50 格</small></li>
+<li><i style="background:#F8DF97"></i>#F8DF97 <small>浅黄 54 格</small></li>
+<li><i style="background:#E7BE62"></i>#E7BE62 <small>肚子浅黄 407 格</small></li>
+<li><i style="background:#FAB823"></i>#FAB823 <small>亮橙 813 格</small></li>
+<li><i style="background:#EDB348"></i>#EDB348 <small>肚皮黄橙 353 格</small></li>
+<li><i style="background:#CFB395"></i>#CFB395 <small>牙床灰奶油 44 格</small></li>
+<li><i style="background:#C8AA8E"></i>#C8AA8E <small>灰棕过渡 83 格</small></li>
+<li><i style="background:#ED8E0B"></i>#ED8E0B <small>橙 1047 格</small></li>
+<li><i style="background:#D28921"></i>#D28921 <small>暗橙黄 591 格</small></li>
+<li><i style="background:#D17D11"></i>#D17D11 <small>主橙 2843 格</small></li>
+<li><i style="background:#CF6369"></i>#CF6369 <small>舌头粉 44 格</small></li>
+<li><i style="background:#AD6D2E"></i>#AD6D2E <small>棕橙 39 格</small></li>
+<li><i style="background:#827269"></i>#827269 <small>灰褐 34 格</small></li>
+<li><i style="background:#B65F02"></i>#B65F02 <small>深橙 138 格</small></li>
+<li><i style="background:#B54E52"></i>#B54E52 <small>舌根暗粉 44 格</small></li>
+<li><i style="background:#7E3601"></i>#7E3601 <small>暗棕橙 38 格</small></li>
+<li><i style="background:#753122"></i>#753122 <small>口腔边棕 106 格</small></li>
+<li><i style="background:#692711"></i>#692711 <small>深棕 86 格</small></li>
+<li><i style="background:#5C1D03"></i>#5C1D03 <small>暗棕 138 格</small></li>
+<li><i style="background:#3F2313"></i>#3F2313 <small>眼珠黑（强调色） 13 格</small></li>
+<li><i style="background:#431104"></i>#431104 <small>鼻头深棕 307 格</small></li>
 </ul>
-<p>色值是早先按 16 级量化对原图跑像素统计得出来的：白底自己就占了 <strong>55.1%</strong>，剩下基本是一整个橙黄家族，外加鼻头那颗深棕。上面括号里的格数是我在 128×128 矢量网格里一格一格数出来的，所以和百分比对不上号是正常的（白底占 9218 格）。</p>
+<p>色值不是我从原图那几个主色硬凑的，是 k-means 自己聚出来的。拿 resvg 渲成 512px 和原图逐像素比，平均绝对色差这一版是 <strong>3.59</strong>（0~255），上一版七色 128 网格是 5.39，最早的 64 网格是 6.07。</p>
 
 <h2>收尾清单</h2>
 <ul class="check">
 <li><b>已完成 · 参考与采样</b>　<span>截图、裁出 640×640 参考头像；写小脚本按行按列统计前景范围、主色和眼睛、嘴巴、舌头附近的局部像素。</span></li>
-<li><b>已完成 · 描摹成矢量</b>　<span><code>trace.py</code> 搞定量化与合并，输出 <code>qq-avatar.svg</code>，再拿 resvg 渲成 PNG 和原图并排比色差；后来又把网格从 64 翻倍到 128，512px 下平均色差从 6.07 降到 5.39（0~255）。</span></li>
-<li><b>已完成 · 替换上线</b>　<span>这一页原来挂的取色卡已经换成真正的矢量头像；<code>fun/qq-avatar.svg</code> 跟页面一起推到了 GitHub Pages，点开就是原文件。</span></li>
+<li><b>已完成 · 描摹成矢量</b>　<span><code>trace.py</code> 搞定七色版的量化与合并；<code>trace_auto.py</code> 把调色板换成自适应 24 色。每版都拿 resvg 渲成 PNG 和原图比色差：64 网格七色 6.07 → 128 网格七色 5.39 → 128 网格 24 色 3.59。</span></li>
+<li><b>已完成 · 替换上线</b>　<span>这页原来挂的取色卡已经换成真正的矢量头像；<code>fun/qq-avatar.svg</code> 跟页面一起推到了 GitHub Pages，点开就是原文件。</span></li>
 </ul>
-<p class="note">小声说：AI 起骨架确实快，真正费命的是对着渲染图和原图来回找哪儿不像。现在这版是像素描摹出来的七色矢量稿，以后要是把贝塞尔曲线版磨出来了，我再回来换图。</p>
+<p class="note">小声说：AI 起骨架确实快，真正费命的是对着渲染图和原图来回找哪儿不像。现在这版是像素描摹出来的 24 色矢量稿，以后要是把贝塞尔曲线版磨出来了，我再回来换图。</p>
 </main>
 <footer>
 <p>大肥狗的小破站 · <a href="/">首页</a> · <a href="./">/fun/ 小页目录</a> · <a href="../about.html">关于</a> · <a href="https://bigfatdog2026.github.io/fun/qq-avatar.html">本文固定链接</a></p>
